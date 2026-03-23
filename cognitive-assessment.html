@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognitive Assessment Platform</title>
+  <style>
+    /* ================================================================
+       TABLE OF CONTENTS — CSS
+       ================================================================
+       1. Custom Properties (Theme)
+       2. Reset & Base
+       3. Layout — Shell
+       4. Layout — Sidebar Navigation
+       5. Layout — Main Content
+       6. Canvas Overlay
+       7. Components — Notifications
+       8. Components — Buttons & Forms
+       9. Components — Modals & Overlays
+       10. Responsive — Mobile (≤768px)
+       11. Print Styles
+       12. WCAG Focus & Accessibility
+       ================================================================ */
+
+    /* ----------------------------------------------------------------
+       1. Custom Properties (Theme)
+       ---------------------------------------------------------------- */
+    :root {
+      /* Classification colors */
+      --color-below-average: #E74C3C;
+      --color-average: #95A5A6;
+      --color-above-average: #27AE60;
+      --color-accent: #2980B9;
+
+      /* Neutral palette */
+      --color-bg: #F5F6FA;
+      --color-surface: #FFFFFF;
+      --color-text: #2C3E50;
+      --color-text-secondary: #7F8C8D;
+      --color-border: #DFE6E9;
+      --color-sidebar-bg: #2C3E50;
+      --color-sidebar-text: #ECF0F1;
+      --color-sidebar-active: #34495E;
+      --color-sidebar-hover: #34495E;
+
+      /* Font stack */
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+
+      /* Spacing scale (4px base) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+
+      /* Touch targets */
+      --touch-min: 44px;
+
+      /* Borders */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+
+      /* Sidebar width */
+      --sidebar-width: 240px;
+    }
+
+    /* ----------------------------------------------------------------
+       2. Reset & Base
+       ---------------------------------------------------------------- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-family);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--color-text);
+      background: var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ----------------------------------------------------------------
+       3. Layout — Shell
+       ---------------------------------------------------------------- */
+    .shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ----------------------------------------------------------------
+       4. Layout — Sidebar Navigation
+       ---------------------------------------------------------------- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--color-sidebar-bg);
+      color: var(--color-sidebar-text);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      z-index: 100;
+    }
+
+    .sidebar__header {
+      padding: var(--space-6) var(--space-4);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar__title {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar__subtitle {
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+      margin-top: var(--space-1);
+    }
+
+    .sidebar__nav {
+      flex: 1;
+      padding: var(--space-4) 0;
+      list-style: none;
+    }
+
+    .sidebar__nav-item {
+      list-style: none;
+    }
+
+    .sidebar__nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-6);
+      color: var(--color-sidebar-text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      min-height: var(--touch-min);
+      cursor: pointer;
+      transition: background 0.15s ease;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .sidebar__nav-link:hover {
+      background: var(--color-sidebar-hover);
+    }
+
+    .sidebar__nav-link--active {
+      background: var(--color-sidebar-active);
+      font-weight: 600;
+      border-left: 3px solid var(--color-accent);
+    }
+
+    .sidebar__nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .sidebar__footer {
+      padding: var(--space-4);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Hamburger toggle */
+    .hamburger {
+      display: none;
+      position: fixed;
+      top: var(--space-3);
+      left: var(--space-3);
+      z-index: 200;
+      background: var(--color-sidebar-bg);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      width: var(--touch-min);
+      height: var(--touch-min);
+      font-size: 1.5rem;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ----------------------------------------------------------------
+       5. Layout — Main Content
+       ---------------------------------------------------------------- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-8);
+    }
+
+    .main__header {
+      margin-bottom: var(--space-6);
+    }
+
+    .main__title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .main__description {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      margin-top: var(--space-1);
+    }
+
+    /* View containers */
+    .view {
+      display: none;
+    }
+
+    .view--active {
+      display: block;
+    }
+
+    /* Card component */
+    .card {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+
+    .card__title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: var(--space-3);
+    }
+
+    /* ----------------------------------------------------------------
+       6. Canvas Overlay
+       ---------------------------------------------------------------- */
+    .canvas-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #FFFFFF;
+      z-index: 1000;
+      display: none;
+    }
+
+    .canvas-overlay--active {
+      display: block;
+    }
+
+    .canvas-overlay__canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-overlay__exit {
+      position: fixed;
+      top: var(--space-3);
+      right: var(--space-3);
+      z-index: 1001;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      width: var(--touch-min);
+      height: var(--touch-min);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .canvas-overlay--active .canvas-overlay__exit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Inactivity overlay */
+    .inactivity-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.7);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inactivity-overlay--active {
+      display: flex;
+    }
+
+    .inactivity-overlay__dialog {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      text-align: center;
+      max-width: 400px;
+    }
+
+    .inactivity-overlay__title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: var(--space-4);
+    }
+
+    .inactivity-overlay__btn {
+      background: var(--color-accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-6);
+      font-size: 1rem;
+      cursor: pointer;
+      min-height: var(--touch-min);
+      min-width: 120px;
+    }
+
+    /* ----------------------------------------------------------------
+       7. Components — Notifications
+       ---------------------------------------------------------------- */
+    .notification {
+      position: fixed;
+      top: var(--space-4);
+      right: var(--space-4);
+      z-index: 2000;
+      background: var(--color-surface);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      padding: var(--space-3) var(--space-4);
+      max-width: 360px;
+      font-size: 0.9rem;
+      transform: translateX(120%);
+      transition: transform 0.3s ease;
+    }
+
+    .notification--visible {
+      transform: translateX(0);
+    }
+
+    .notification--success { border-left-color: var(--color-above-average); }
+    .notification--error   { border-left-color: var(--color-below-average); }
+    .notification--warning { border-left-color: #F39C12; }
+    .notification--info    { border-left-color: var(--color-accent); }
+
+    /* ----------------------------------------------------------------
+       8. Components — Buttons & Forms
+       ---------------------------------------------------------------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: var(--touch-min);
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.9rem;
+      font-family: var(--font-family);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background: var(--color-bg); }
+
+    .btn--primary {
+      background: var(--color-accent);
+      color: white;
+      border-color: var(--color-accent);
+    }
+
+    .btn--primary:hover { background: #2471A3; }
+
+    .btn--danger {
+      background: var(--color-below-average);
+      color: white;
+      border-color: var(--color-below-average);
+    }
+
+    .input {
+      min-height: var(--touch-min);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: var(--font-family);
+      width: 100%;
+    }
+
+    .input:focus {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: var(--space-1);
+      color: var(--color-text);
+    }
+
+    .form-group {
+      margin-bottom: var(--space-4);
+    }
+
+    /* ----------------------------------------------------------------
+       9. Components — Modals & Overlays
+       ---------------------------------------------------------------- */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.5);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop--active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: var(--space-6);
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal__title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: var(--space-4);
+    }
+
+    .modal__actions {
+      display: flex;
+      gap: var(--space-3);
+      justify-content: flex-end;
+      margin-top: var(--space-6);
+    }
+
+    /* ----------------------------------------------------------------
+       10. Responsive — Mobile (<=768px)
+       ---------------------------------------------------------------- */
+    @media (max-width: 768px) {
+      .hamburger {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+      }
+
+      .sidebar--open {
+        transform: translateX(0);
+      }
+
+      .main {
+        padding: var(--space-4);
+        padding-top: calc(var(--touch-min) + var(--space-6));
+      }
+    }
+
+    /* ----------------------------------------------------------------
+       11. Print Styles
+       ---------------------------------------------------------------- */
+    @media print {
+      .sidebar,
+      .hamburger,
+      .canvas-overlay,
+      .notification,
+      .inactivity-overlay {
+        display: none !important;
+      }
+
+      .shell {
+        display: block;
+      }
+
+      .main {
+        padding: 0;
+        overflow: visible;
+      }
+
+      body {
+        background: white;
+        color: black;
+        font-size: 11pt;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+        page-break-inside: avoid;
+      }
+
+      @page {
+        margin: 2cm;
+      }
+    }
+
+    /* ----------------------------------------------------------------
+       12. WCAG Focus & Accessibility
+       ---------------------------------------------------------------- */
+    :focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Shell: sidebar + main -->
+  <div class="shell">
+
+    <!-- Hamburger (mobile) -->
+    <button class="hamburger" aria-label="Toggle navigation" onclick="App.toggleSidebar()">&#9776;</button>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar__header">
+        <div class="sidebar__title">CBrain Sciences</div>
+        <div class="sidebar__subtitle">Cognitive Assessment Platform</div>
+      </div>
+      <ul class="sidebar__nav" id="sidebar-nav">
+        <li class="sidebar__nav-item">
+          <button class="sidebar__nav-link sidebar__nav-link--active" data-view="dashboard" onclick="App.navigate('dashboard')">
+            <span class="sidebar__nav-icon">&#9632;</span> Dashboard
+          </button>
+        </li>
+        <li class="sidebar__nav-item">
+          <button class="sidebar__nav-link" data-view="patients" onclick="App.navigate('patients')">
+            <span class="sidebar__nav-icon">&#9775;</span> Patients
+          </button>
+        </li>
+        <li class="sidebar__nav-item">
+          <button class="sidebar__nav-link" data-view="assessments" onclick="App.navigate('assessments')">
+            <span class="sidebar__nav-icon">&#9881;</span> Assessments
+          </button>
+        </li>
+        <li class="sidebar__nav-item">
+          <button class="sidebar__nav-link" data-view="reports" onclick="App.navigate('reports')">
+            <span class="sidebar__nav-icon">&#9783;</span> Reports
+          </button>
+        </li>
+      </ul>
+      <div class="sidebar__footer">
+        v0.1.0-alpha &middot; Phase 0
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main" id="main-content" role="main">
+
+      <!-- Dashboard View -->
+      <div class="view view--active" id="view-dashboard">
+        <div class="main__header">
+          <h1 class="main__title">Dashboard</h1>
+          <p class="main__description">Overview of recent activity and quick actions.</p>
+        </div>
+        <div class="card">
+          <h2 class="card__title">Quick Actions</h2>
+          <p style="color: var(--color-text-secondary); font-size: 0.9rem;">Platform infrastructure loaded. Phase 0 foundation active.</p>
+          <div style="margin-top: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap;">
+            <button class="btn btn--primary" onclick="App.navigate('patients')">Manage Patients</button>
+            <button class="btn" onclick="App.navigate('assessments')">Start Assessment</button>
+            <button class="btn" onclick="DataLayer.exportJSON().then(j => { const b=new Blob([j],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='cbrain-export.json'; a.click(); URL.revokeObjectURL(u); })">Export Data</button>
+          </div>
+        </div>
+        <div class="card" id="dashboard-stats">
+          <h2 class="card__title">System Status</h2>
+          <div id="dashboard-stats-content" style="font-size:0.9rem; color: var(--color-text-secondary);">Loading...</div>
+        </div>
+      </div>
+
+      <!-- Patients View -->
+      <div class="view" id="view-patients">
+        <div class="main__header">
+          <h1 class="main__title">Patients</h1>
+          <p class="main__description">Manage patient records and session history.</p>
+        </div>
+        <div style="margin-bottom: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap;">
+          <input class="input" type="text" id="patient-search" placeholder="Search patients..." style="max-width: 300px;" oninput="App.renderPatientList()">
+          <button class="btn btn--primary" onclick="App.showAddPatientModal()">Add Patient</button>
+        </div>
+        <div id="patient-list"></div>
+      </div>
+
+      <!-- Assessments View -->
+      <div class="view" id="view-assessments">
+        <div class="main__header">
+          <h1 class="main__title">Assessments</h1>
+          <p class="main__description">Configure and run cognitive assessment protocols.</p>
+        </div>
+        <div class="card">
+          <h2 class="card__title">Available Tasks</h2>
+          <div id="task-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3);"></div>
+        </div>
+      </div>
+
+      <!-- Reports View -->
+      <div class="view" id="view-reports">
+        <div class="main__header">
+          <h1 class="main__title">Reports</h1>
+          <p class="main__description">Generate and review assessment reports.</p>
+        </div>
+        <div class="card">
+          <h2 class="card__title">Report Generation</h2>
+          <p style="color: var(--color-text-secondary); font-size: 0.9rem;">Select a patient and session to generate a report. (Report rendering will be implemented in Phase 1.)</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Canvas Overlay (task execution surface) -->
+  <div class="canvas-overlay" id="canvas-overlay">
+    <canvas class="canvas-overlay__canvas" id="task-canvas"></canvas>
+    <button class="canvas-overlay__exit" id="canvas-exit-btn" aria-label="Exit task" onclick="TaskEngine.endTask()">&#10005;</button>
+  </div>
+
+  <!-- Inactivity Overlay -->
+  <div class="inactivity-overlay" id="inactivity-overlay">
+    <div class="inactivity-overlay__dialog">
+      <h2 class="inactivity-overlay__title">Are you still there?</h2>
+      <p style="margin-bottom: var(--space-6); color: var(--color-text-secondary);">No input detected. Tap to continue.</p>
+      <button class="inactivity-overlay__btn" onclick="InactivityMonitor.resume()">Continue</button>
+    </div>
+  </div>
+
+  <!-- Notification container -->
+  <div id="notification-container"></div>
+
+  <!-- Add Patient Modal -->
+  <div class="modal-backdrop" id="modal-add-patient">
+    <div class="modal">
+      <h2 class="modal__title">Add New Patient</h2>
+      <div class="form-group">
+        <label for="patient-name">Full Name *</label>
+        <input class="input" type="text" id="patient-name" required>
+      </div>
+      <div class="form-group">
+        <label for="patient-dob">Date of Birth *</label>
+        <input class="input" type="date" id="patient-dob" required>
+      </div>
+      <div class="form-group">
+        <label for="patient-sex">Sex *</label>
+        <select class="input" id="patient-sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="patient-handedness">Handedness</label>
+        <select class="input" id="patient-handedness">
+          <option value="">— Select —</option>
+          <option value="right">Right</option>
+          <option value="left">Left</option>
+          <option value="ambidextrous">Ambidextrous</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="patient-education">Education</label>
+        <input class="input" type="text" id="patient-education" placeholder="e.g., Bachelor's degree">
+      </div>
+      <div class="form-group">
+        <label for="patient-notes">Notes</label>
+        <textarea class="input" id="patient-notes" rows="3" style="resize:vertical;"></textarea>
+      </div>
+      <div class="modal__actions">
+        <button class="btn" onclick="App.hideAddPatientModal()">Cancel</button>
+        <button class="btn btn--primary" onclick="App.saveNewPatient()">Save Patient</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================================================================
+       TABLE OF CONTENTS — JAVASCRIPT
+       ================================================================
+       1.  Utility Functions (mulberry32, normalCDF, normalPDF, etc.)
+       2.  UUID Generation
+       3.  NormativeData — Embedded Synthetic Dataset
+       4.  ScoreFunction Types (A–E)
+       5.  Adaptive Engines (Staircase, TimedAdaptive)
+       6.  ScoringEngine (full implementation)
+       7.  Canvas Infrastructure
+       8.  Input System
+       9.  GameLoop
+       10. InactivityMonitor
+       11. Visibility Handler
+       12. TaskEngine
+       13. DataLayer (full implementation)
+       14. ReportEngine (stubs)
+       15. ProtocolManager (stubs)
+       16. QuestionnaireEngine (stubs)
+       17. App Controller + Navigation
+       18. Initialization
+       ================================================================ */
+
+    'use strict';
+
+    /* ================================================================
+       1. UTILITY FUNCTIONS
+       ================================================================ */
+
+    /**
+     * Seeded PRNG — Mulberry32
+     * Returns a function that produces deterministic pseudo-random [0,1) values.
+     */
+    function mulberry32(seed) {
+      return function() {
+        seed |= 0;
+        seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    /**
+     * Normal CDF — Abramowitz & Stegun approximation (max error ~1.5e-7)
+     */
+    function normalCDF(x) {
+      const a1 =  0.254829592;
+      const a2 = -0.284496736;
+      const a3 =  1.421413741;
+      const a4 = -1.453152027;
+      const a5 =  1.061405429;
+      const p  =  0.3275911;
+
+      const sign = x < 0 ? -1 : 1;
+      const z = Math.abs(x) / Math.SQRT2;
+      const t = 1.0 / (1.0 + p * z);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-z * z);
+
+      return 0.5 * (1.0 + sign * y);
+    }
+
+    /**
+     * Normal PDF
+     */
+    function normalPDF(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+    }
+
+    /**
+     * Inverse Normal CDF (Rational approximation — Peter Acklam's algorithm)
+     * p in (0, 1) -> z-score
+     */
+    function inverseNormalCDF(p) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      if (p === 0.5) return 0;
+
+      const a = [
+        -3.969683028665376e+01,  2.209460984245205e+02,
+        -2.759285104469687e+02,  1.383577518672690e+02,
+        -3.066479806614716e+01,  2.506628277459239e+00
+      ];
+      const b = [
+        -5.447609879822406e+01,  1.615858368580409e+02,
+        -1.556989798598866e+02,  6.680131188771972e+01,
+        -1.328068155288572e+01
+      ];
+      const c = [
+        -7.784894002430293e-03, -3.223964580411365e-01,
+        -2.400758277161838e+00, -2.549732539343734e+00,
+         4.374664141464968e+00,  2.938163982698783e+00
+      ];
+      const d = [
+         7.784695709041462e-03,  3.224671290700398e-01,
+         2.445134137142996e+00,  3.754408661907416e+00
+      ];
+
+      const pLow  = 0.02425;
+      const pHigh = 1 - pLow;
+      let q, r;
+
+      if (p < pLow) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+               ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+      } else if (p <= pHigh) {
+        q = p - 0.5;
+        r = q * q;
+        return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q /
+               (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+      } else {
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+                ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+      }
+    }
+
+    /**
+     * Deterministic rounding to N decimal places
+     */
+    function roundTo(value, decimals) {
+      const factor = Math.pow(10, decimals);
+      return Math.round((value + Number.EPSILON) * factor) / factor;
+    }
+
+    /**
+     * Fisher-Yates shuffle (in-place, returns same array)
+     * prng: function returning [0,1) — if omitted, uses Math.random
+     */
+    function shuffle(array, prng) {
+      const rand = prng || Math.random;
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = array[i];
+        array[i] = array[j];
+        array[j] = tmp;
+      }
+      return array;
+    }
+
+
+    /* ================================================================
+       2. UUID GENERATION
+       ================================================================ */
+
+    function generateUUID() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      // Fallback: RFC 4122 v4 via crypto.getRandomValues
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const buf = new Uint8Array(16);
+        crypto.getRandomValues(buf);
+        buf[6] = (buf[6] & 0x0f) | 0x40;
+        buf[8] = (buf[8] & 0x3f) | 0x80;
+        const hex = Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+        return [
+          hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16),
+          hex.slice(16, 20), hex.slice(20, 32)
+        ].join('-');
+      }
+      // Last resort fallback
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+
+    /* ================================================================
+       3. NORMATIVE DATA — Embedded Synthetic Dataset
+       ================================================================
+       Generated via parametric curves per BREAKOUT-SCORING.md.
+       Age groups: [6-11, 12-17, 18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75-84, 85+]
+       Sex: [male, female]
+       Per cell: { mean, sd }
+       ================================================================ */
+
+    const NormativeData = (function() {
+
+      // --- Task parameters from specification ---
+      const taskParams = {
+        spatial_span:          { peak_age: 27, peak_mean: 5.2,  peak_sd: 1.1, decline_rate: 0.008, dev_floor: 0.55, r_tt: 0.72, sex_offset: 0.15 },
+        token_search:          { peak_age: 28, peak_mean: 6.5,  peak_sd: 1.3, decline_rate: 0.010, dev_floor: 0.50, r_tt: 0.68, sex_offset: 0.10 },
+        number_ladder:         { peak_age: 26, peak_mean: 5.8,  peak_sd: 1.2, decline_rate: 0.006, dev_floor: 0.50, r_tt: 0.70, sex_offset: 0.05 },
+        paired_associates:     { peak_age: 28, peak_mean: 4.0,  peak_sd: 0.8, decline_rate: 0.012, dev_floor: 0.55, r_tt: 0.65, sex_offset: -0.20 },
+        rotations:             { peak_age: 22, peak_mean: 120,  peak_sd: 45,  decline_rate: 0.015, dev_floor: 0.40, r_tt: 0.78, sex_offset: 0.45 },
+        polygons:              { peak_age: 22, peak_mean: 55,   peak_sd: 22,  decline_rate: 0.014, dev_floor: 0.45, r_tt: 0.74, sex_offset: 0.30 },
+        odd_one_out:           { peak_age: 23, peak_mean: 18,   peak_sd: 6,   decline_rate: 0.012, dev_floor: 0.35, r_tt: 0.76, sex_offset: 0.10 },
+        spatial_planning:      { peak_age: 24, peak_mean: 60,   peak_sd: 25,  decline_rate: 0.013, dev_floor: 0.30, r_tt: 0.75, sex_offset: 0.15 },
+        feature_match:         { peak_age: 20, peak_mean: 130,  peak_sd: 50,  decline_rate: 0.018, dev_floor: 0.45, r_tt: 0.80, sex_offset: -0.10 },
+        double_trouble:        { peak_age: 22, peak_mean: 45,   peak_sd: 18,  decline_rate: 0.016, dev_floor: 0.40, r_tt: 0.77, sex_offset: -0.05 },
+        grammatical_reasoning: { peak_age: 24, peak_mean: 22,   peak_sd: 7,   decline_rate: 0.010, dev_floor: 0.35, r_tt: 0.73, sex_offset: -0.25 },
+        digit_span:            { peak_age: 28, peak_mean: 6.0,  peak_sd: 1.2, decline_rate: 0.007, dev_floor: 0.60, r_tt: 0.75, sex_offset: 0.05 }
+      };
+
+      // --- Age groups ---
+      const ageGroups = [
+        { id: '6-11',  midpoint: 8.5  },
+        { id: '12-17', midpoint: 14.5 },
+        { id: '18-24', midpoint: 21   },
+        { id: '25-34', midpoint: 29.5 },
+        { id: '35-44', midpoint: 39.5 },
+        { id: '45-54', midpoint: 49.5 },
+        { id: '55-64', midpoint: 59.5 },
+        { id: '65-74', midpoint: 69.5 },
+        { id: '75-84', midpoint: 79.5 },
+        { id: '85+',   midpoint: 89   }
+      ];
+
+      // --- Factor loadings (Hampshire et al.) ---
+      const factorLoadings = {
+        STM: {
+          spatial_span: 0.72, digit_span: 0.68, token_search: 0.58, paired_associates: 0.55
+        },
+        Reasoning: {
+          odd_one_out: 0.75, spatial_planning: 0.68, rotations: 0.55,
+          grammatical_reasoning: 0.52, number_ladder: 0.48, polygons: 0.45
+        },
+        Verbal: {
+          double_trouble: 0.65, grammatical_reasoning: 0.48
+        },
+        Concentration: {
+          feature_match: 0.50, double_trouble: 0.50
+        }
+      };
+
+      // --- Validity bounds per task ---
+      const validityBounds = {
+        spatial_span:          { correct: [0, 8],   duration: [39, 180],  max: [0, 9],   avg: [0, 6.9] },
+        token_search:          { correct: [1, 13],  duration: [24, 751],  max: [2, 14],  avg: [2.0, 9.4] },
+        number_ladder:         { correct: [4, 12],  duration: [60, 285],  max: [3, 11],  avg: [2.7, 7.0] },
+        paired_associates:     { correct: [2, 8],   duration: [60, 283],  max: [2, 8],   avg: [2.0, 5.0] },
+        rotations:             { correct: [4, 32],  errors: [0, 15],  finalScore: [-11, 333] },
+        polygons:              { correct: [6, 32],  errors: [0, 15],  finalScore: [-7, 144] },
+        odd_one_out:           { correct: [7, 34],  errors: [0, 16],  finalScore: [-3, 37] },
+        spatial_planning:      { correct: [0, 19],  errors: [0, 4],   finalScore: [0, 136] },
+        feature_match:         { correct: [9, 33],  errors: [0, 9],   finalScore: [6, 289] },
+        double_trouble:        { correct: [9, 109], errors: [0, 37],  finalScore: [-6, 107] },
+        grammatical_reasoning: { correct: [5, 46],  errors: [0, 10],  finalScore: [-1, 46] },
+        digit_span:            { correct: [0, 11],  duration: [40, 362],  max: [0, 12],  avg: [0, 8.4] }
+      };
+
+      // --- Practice effect parameters ---
+      const practiceEffects = {
+        feature_match:         { PE_max: 1.3,  N_asymptote: 5 },
+        spatial_planning:      { PE_max: 2.5,  N_asymptote: 6 },
+        spatial_span:          { PE_max: 0.5,  N_asymptote: 3 },
+        token_search:          { PE_max: 0.6,  N_asymptote: 4 },
+        number_ladder:         { PE_max: 0.4,  N_asymptote: 3 },
+        paired_associates:     { PE_max: 0.4,  N_asymptote: 3 },
+        rotations:             { PE_max: 8.0,  N_asymptote: 5 },
+        polygons:              { PE_max: 5.0,  N_asymptote: 5 },
+        odd_one_out:           { PE_max: 1.5,  N_asymptote: 5 },
+        double_trouble:        { PE_max: 4.0,  N_asymptote: 4 },
+        grammatical_reasoning: { PE_max: 2.0,  N_asymptote: 4 },
+        digit_span:            { PE_max: 0.5,  N_asymptote: 3 }
+      };
+
+      // --- Display names ---
+      const displayNames = {
+        spatial_span: 'Spatial Span',
+        token_search: 'Token Search',
+        number_ladder: 'Number Ladder',
+        paired_associates: 'Paired Associates',
+        rotations: 'Rotations',
+        polygons: 'Polygons',
+        odd_one_out: 'Odd One Out',
+        spatial_planning: 'Spatial Planning',
+        feature_match: 'Feature Match',
+        double_trouble: 'Double Trouble',
+        grammatical_reasoning: 'Grammatical Reasoning',
+        digit_span: 'Digit Span'
+      };
+
+      // --- Domain assignments ---
+      const taskDomains = {
+        spatial_span: 'STM',
+        digit_span: 'STM',
+        token_search: 'STM',
+        paired_associates: 'STM',
+        odd_one_out: 'Reasoning',
+        spatial_planning: 'Reasoning',
+        rotations: 'Reasoning',
+        grammatical_reasoning: 'Reasoning',
+        number_ladder: 'Reasoning',
+        polygons: 'Reasoning',
+        double_trouble: 'Verbal',
+        feature_match: 'Concentration'
+      };
+
+      // --- Parametric curve generation ---
+      function computeMean(params, ageMidpoint) {
+        const { peak_age, peak_mean, decline_rate, dev_floor } = params;
+        if (ageMidpoint < peak_age) {
+          // Developmental ramp: linear from dev_floor to 1.0
+          const t = Math.max(0, (ageMidpoint - 6) / (peak_age - 6));
+          const scale = dev_floor + (1.0 - dev_floor) * t;
+          return peak_mean * scale;
+        } else {
+          // Post-peak exponential decline
+          return peak_mean * Math.exp(-decline_rate * (ageMidpoint - peak_age));
+        }
+      }
+
+      function computeSD(params, ageMidpoint) {
+        // SD increases slightly with age (more variability in older groups)
+        // and is slightly larger in developmental groups
+        const { peak_sd, peak_age } = params;
+        const ageDist = Math.abs(ageMidpoint - peak_age);
+        // Up to ~15% increase in SD away from peak age
+        return peak_sd * (1.0 + 0.003 * ageDist);
+      }
+
+      // --- Pre-compute all norms ---
+      const data = {};
+
+      for (const [taskId, params] of Object.entries(taskParams)) {
+        data[taskId] = {
+          display_name: displayNames[taskId],
+          reliability: params.r_tt,
+          norms: { male: {}, female: {} }
+        };
+
+        for (const ag of ageGroups) {
+          const baseMean = computeMean(params, ag.midpoint);
+          const baseSD = computeSD(params, ag.midpoint);
+          const sexOffsetRaw = params.sex_offset * params.peak_sd * 0.5;
+
+          // Male: + offset/2, Female: - offset/2
+          const maleMean = roundTo(baseMean + sexOffsetRaw, 2);
+          const femaleMean = roundTo(baseMean - sexOffsetRaw, 2);
+          const sd = roundTo(baseSD, 2);
+
+          data[taskId].norms.male[ag.id] = { mean: maleMean, sd: sd };
+          data[taskId].norms.female[ag.id] = { mean: femaleMean, sd: sd };
+        }
+      }
+
+      // --- Public API ---
+      return {
+        data: data,
+        ageGroups: ageGroups,
+        taskParams: taskParams,
+        factorLoadings: factorLoadings,
+        validityBounds: validityBounds,
+        practiceEffects: practiceEffects,
+        displayNames: displayNames,
+        taskDomains: taskDomains,
+
+        /**
+         * Lookup normative {mean, sd} for a task, age, and sex.
+         * Uses linear interpolation between adjacent age group midpoints.
+         */
+        lookup(taskId, age, sex) {
+          const taskData = data[taskId];
+          if (!taskData) return null;
+
+          const sexNorms = taskData.norms[sex];
+          if (!sexNorms) return null;
+
+          // Find bracketing age groups
+          const midpoints = ageGroups.map(ag => ag.midpoint);
+          const ids = ageGroups.map(ag => ag.id);
+
+          // Clamp to range
+          if (age <= midpoints[0]) {
+            return { ...sexNorms[ids[0]] };
+          }
+          if (age >= midpoints[midpoints.length - 1]) {
+            return { ...sexNorms[ids[ids.length - 1]] };
+          }
+
+          // Find bracketing pair
+          let lowIdx = 0;
+          for (let i = 0; i < midpoints.length - 1; i++) {
+            if (age >= midpoints[i] && age <= midpoints[i + 1]) {
+              lowIdx = i;
+              break;
+            }
+          }
+
+          const mLow = midpoints[lowIdx];
+          const mHigh = midpoints[lowIdx + 1];
+          const weight = (age - mLow) / (mHigh - mLow);
+
+          const normLow = sexNorms[ids[lowIdx]];
+          const normHigh = sexNorms[ids[lowIdx + 1]];
+
+          return {
+            mean: roundTo(normLow.mean * (1 - weight) + normHigh.mean * weight, 2),
+            sd: roundTo(normLow.sd * (1 - weight) + normHigh.sd * weight, 2)
+          };
+        },
+
+        /** Returns test-retest reliability coefficient */
+        getReliability(taskId) {
+          const params = taskParams[taskId];
+          return params ? params.r_tt : null;
+        },
+
+        /** Returns factor loading weight for a task in a given domain */
+        getFactorLoading(taskId, domain) {
+          const domainLoadings = factorLoadings[domain];
+          if (!domainLoadings) return 0;
+          return domainLoadings[taskId] || 0;
+        },
+
+        /** Returns validity bounds object for a task */
+        getValidityBounds(taskId) {
+          return validityBounds[taskId] || null;
+        },
+
+        /** Returns practice effect parameters */
+        getPracticeEffect(taskId) {
+          return practiceEffects[taskId] || null;
+        },
+
+        /** Get all task IDs */
+        getTaskIds() {
+          return Object.keys(taskParams);
+        }
+      };
+    })();
+
+
+    /* ================================================================
+       4. SCORE FUNCTION TYPES (A–E)
+       ================================================================ */
+
+    const ScoreFunctions = {
+
+      /**
+       * Type A — Staircase Average
+       * Used by: Spatial Span, Digit Span, Number Ladder, Paired Associates
+       * Score = average of difficulty levels at which subject responded correctly
+       */
+      typeA_staircaseAvg(trials) {
+        const correctLevels = trials
+          .filter(t => t.correct)
+          .map(t => t.level);
+        if (correctLevels.length === 0) return 0;
+        return roundTo(
+          correctLevels.reduce((sum, l) => sum + l, 0) / correctLevels.length,
+          2
+        );
+      },
+
+      /**
+       * Type B — Weighted Correct Minus Penalty (CMP)
+       * Used by: Rotations, Polygons, Odd One Out, Feature Match
+       * raw = correct - (incorrect / k)
+       * config.k: number of response options (penalty divisor); Infinity = no penalty
+       */
+      typeB_weightedCMP(trials, config) {
+        const k = config && config.k ? config.k : 2;
+        let correct = 0;
+        let incorrect = 0;
+        for (const t of trials) {
+          if (t.correct) correct++;
+          else incorrect++;
+        }
+        if (k === Infinity) return correct;
+        return roundTo(correct - (incorrect / k), 2);
+      },
+
+      /**
+       * Type C — Correct Minus Incorrect (halved)
+       * Used by: Double Trouble, Grammatical Reasoning
+       * raw = correct - (incorrect / 2)
+       */
+      typeC_correctMinusIncorrect(trials) {
+        let correct = 0;
+        let incorrect = 0;
+        for (const t of trials) {
+          if (t.correct) correct++;
+          else incorrect++;
+        }
+        return roundTo(correct - (incorrect / 2), 2);
+      },
+
+      /**
+       * Type D — Spatial Planning (efficiency-based)
+       * Score = number of problems solved in minimum moves
+       * Each puzzle has { solved: bool, movesUsed: int, minMoves: int }
+       */
+      typeD_spatialPlanning(puzzles) {
+        let optimallySolved = 0;
+        for (const p of puzzles) {
+          if (p.solved && p.movesUsed <= p.minMoves) {
+            optimallySolved++;
+          }
+        }
+        return optimallySolved;
+      },
+
+      /**
+       * Type E — Token Search (average tokens per problem)
+       * Score = mean unique tokens found per round
+       */
+      typeE_tokenSearch(problems) {
+        if (problems.length === 0) return 0;
+        const total = problems.reduce((sum, p) => sum + (p.uniqueTokensFound || 0), 0);
+        return roundTo(total / problems.length, 2);
+      }
+    };
+
+    // Map taskId to scoring function type and config
+    const TASK_SCORE_CONFIG = {
+      spatial_span:          { type: 'A' },
+      digit_span:            { type: 'A' },
+      number_ladder:         { type: 'A' },
+      paired_associates:     { type: 'A' },
+      rotations:             { type: 'B', k: 2 },
+      polygons:              { type: 'B', k: 2 },
+      odd_one_out:           { type: 'B', k: Infinity },  // no penalty
+      feature_match:         { type: 'B', k: 2 },
+      double_trouble:        { type: 'C' },
+      grammatical_reasoning: { type: 'C' },
+      spatial_planning:      { type: 'D' },
+      token_search:          { type: 'E' }
+    };
+
+
+    /* ================================================================
+       5. ADAPTIVE ENGINES
+       ================================================================ */
+
+    /**
+     * Staircase engine — for untimed adaptive tasks.
+     * config: { startLevel, floor, ceiling, maxConsecutiveFloorFails: 3 }
+     */
+    function createStaircase(config) {
+      const state = {
+        currentLevel: config.startLevel,
+        floor: config.floor || 1,
+        ceiling: config.ceiling || Infinity,
+        maxConsecutiveFloorFails: config.maxConsecutiveFloorFails || 3,
+        correctLevels: [],
+        consecutiveFloorFails: 0,
+        terminated: false,
+        trials: []
+      };
+
+      return {
+        get currentLevel() { return state.currentLevel; },
+
+        isCorrect(correct) {
+          if (state.terminated) return;
+
+          state.trials.push({
+            level: state.currentLevel,
+            correct: correct,
+            timestamp: performance.now()
+          });
+
+          if (correct) {
+            state.correctLevels.push(state.currentLevel);
+            state.consecutiveFloorFails = 0;
+            state.currentLevel = Math.min(state.currentLevel + 1, state.ceiling);
+          } else {
+            if (state.currentLevel <= state.floor) {
+              state.consecutiveFloorFails++;
+              if (state.consecutiveFloorFails >= state.maxConsecutiveFloorFails) {
+                state.terminated = true;
+              }
+            } else {
+              state.consecutiveFloorFails = 0;
+            }
+            state.currentLevel = Math.max(state.currentLevel - 1, state.floor);
+          }
+        },
+
+        getScore() {
+          if (state.correctLevels.length === 0) return 0;
+          return roundTo(
+            state.correctLevels.reduce((s, l) => s + l, 0) / state.correctLevels.length,
+            2
+          );
+        },
+
+        isTerminated() {
+          return state.terminated;
+        },
+
+        getTrials() {
+          return [...state.trials];
+        }
+      };
+    }
+
+    /**
+     * Timed adaptive engine — for timed tasks with adaptive difficulty.
+     * config: { startLevel, floor, ceiling, durationMs }
+     */
+    function createTimedAdaptive(config) {
+      const state = {
+        currentLevel: config.startLevel || 1,
+        floor: config.floor || 1,
+        ceiling: config.ceiling || Infinity,
+        durationMs: config.durationMs,
+        startTime: null,
+        trials: []
+      };
+
+      return {
+        get currentLevel() { return state.currentLevel; },
+
+        start() {
+          state.startTime = performance.now();
+        },
+
+        isCorrect(correct) {
+          state.trials.push({
+            level: state.currentLevel,
+            correct: correct,
+            timestamp: performance.now()
+          });
+
+          if (correct) {
+            state.currentLevel = Math.min(state.currentLevel + 1, state.ceiling);
+          } else {
+            state.currentLevel = Math.max(state.currentLevel - 1, state.floor);
+          }
+        },
+
+        isExpired() {
+          if (!state.startTime) return false;
+          return (performance.now() - state.startTime) >= state.durationMs;
+        },
+
+        getElapsedMs() {
+          if (!state.startTime) return 0;
+          return performance.now() - state.startTime;
+        },
+
+        getRemainingMs() {
+          if (!state.startTime) return state.durationMs;
+          return Math.max(0, state.durationMs - (performance.now() - state.startTime));
+        },
+
+        getScore() {
+          const correctLevels = state.trials.filter(t => t.correct).map(t => t.level);
+          if (correctLevels.length === 0) return 0;
+          return roundTo(
+            correctLevels.reduce((s, l) => s + l, 0) / correctLevels.length,
+            2
+          );
+        },
+
+        getTrials() {
+          return [...state.trials];
+        }
+      };
+    }
+
+
+    /* ================================================================
+       6. SCORING ENGINE (FULL IMPLEMENTATION)
+       ================================================================ */
+
+    const ScoringEngine = {
+
+      /**
+       * Compute raw score from trial data.
+       * Dispatches to the appropriate ScoreFunction type based on taskId.
+       */
+      computeRawScore(taskId, trialData) {
+        const config = TASK_SCORE_CONFIG[taskId];
+        if (!config) return null;
+
+        switch (config.type) {
+          case 'A': return ScoreFunctions.typeA_staircaseAvg(trialData);
+          case 'B': return ScoreFunctions.typeB_weightedCMP(trialData, { k: config.k });
+          case 'C': return ScoreFunctions.typeC_correctMinusIncorrect(trialData);
+          case 'D': return ScoreFunctions.typeD_spatialPlanning(trialData);
+          case 'E': return ScoreFunctions.typeE_tokenSearch(trialData);
+          default:  return null;
+        }
+      },
+
+      /**
+       * Compute standard score (Wechsler convention: mean=100, SD=15).
+       * Applies Bayesian regression-to-mean adjustment (McManus 2012).
+       *
+       * 1. Look up normative {mean, sd} with age interpolation
+       * 2. Compute z_raw = (rawScore - mean) / sd
+       * 3. Apply Bayesian adjustment: z_adj = r_tt * z_raw
+       * 4. Standard score = 100 + 15 * z_adj
+       * 5. Round to 1 decimal
+       */
+      computeStandardScore(taskId, rawScore, age, sex) {
+        const norms = NormativeData.lookup(taskId, age, sex);
+        if (!norms || norms.sd === 0) return null;
+
+        const r_tt = NormativeData.getReliability(taskId);
+        if (r_tt === null) return null;
+
+        const zRaw = (rawScore - norms.mean) / norms.sd;
+        const zAdj = r_tt * zRaw;
+        const standardScore = 100 + 15 * zAdj;
+
+        return roundTo(standardScore, 1);
+      },
+
+      /**
+       * Compute percentile from standard score.
+       * Returns { percentile, lower, upper } with SEM-based confidence interval.
+       */
+      computePercentile(standardScore) {
+        const z = (standardScore - 100) / 15;
+        const p = normalCDF(z) * 100;
+
+        // SEM for percentile estimate (approximate): ~3-5 percentile points
+        // Using SEM = 15 * sqrt(1 - avg_reliability) ~= 15 * 0.5 = 7.5 in SS units
+        // which is ~3% in percentile units near center, wider at extremes
+        const sem = 4; // approximate percentile SEM
+
+        return {
+          percentile: roundTo(Math.max(0.1, Math.min(99.9, p)), 1),
+          lower: roundTo(Math.max(0.1, p - sem), 1),
+          upper: roundTo(Math.min(99.9, p + sem), 1)
+        };
+      },
+
+      /**
+       * Compute classification from standard score.
+       * <=87 -> 'below-average', 88-112 -> 'average', >=113 -> 'above-average'
+       */
+      computeClassification(standardScore) {
+        if (standardScore <= 87) return 'below-average';
+        if (standardScore >= 113) return 'above-average';
+        return 'average';
+      },
+
+      /**
+       * Compute domain composite score.
+       * Z_composite = sum(loading * z_adj) / sum(loading) for valid tasks.
+       * Minimum 2 valid tasks per domain.
+       * Returns { zScore, standardScore, classification, reliability, taskCount }
+       */
+      computeDomainComposite(domain, taskScores) {
+        // taskScores: array of { taskId, standardScore, valid }
+        const loadings = NormativeData.factorLoadings[domain];
+        if (!loadings) return null;
+
+        // Filter to valid tasks that have loadings in this domain
+        const validTasks = taskScores.filter(ts =>
+          ts.valid !== false &&
+          ts.standardScore !== null &&
+          loadings[ts.taskId] !== undefined &&
+          loadings[ts.taskId] > 0
+        );
+
+        if (validTasks.length < 2) {
+          return { zScore: null, standardScore: null, classification: null, reliability: null, taskCount: validTasks.length, insufficient: true };
+        }
+
+        let weightedSum = 0;
+        let weightSum = 0;
+        let reliabilityWeightedSum = 0;
+
+        for (const ts of validTasks) {
+          const loading = loadings[ts.taskId];
+          const z = (ts.standardScore - 100) / 15;
+          weightedSum += loading * z;
+          weightSum += loading;
+
+          const r = NormativeData.getReliability(ts.taskId) || 0;
+          reliabilityWeightedSum += loading * r;
+        }
+
+        const zComposite = weightedSum / weightSum;
+        const ssComposite = roundTo(100 + 15 * zComposite, 1);
+        const avgReliability = roundTo(reliabilityWeightedSum / weightSum, 2);
+
+        return {
+          zScore: roundTo(zComposite, 3),
+          standardScore: ssComposite,
+          classification: this.computeClassification(ssComposite),
+          reliability: avgReliability,
+          taskCount: validTasks.length,
+          insufficient: false
+        };
+      },
+
+      /**
+       * Compute Reliable Change Index (RCI).
+       *
+       * 1. Get normative SD and r_tt
+       * 2. SE_diff = sd * sqrt(2 * (1 - r_tt))
+       * 3. PE(n) = PE_max * min(log(n) / log(N_asymptote), 1.0)
+       * 4. observed_change = currentRaw - baselineRaw
+       * 5. expected_change = PE(attemptNumber)
+       * 6. decline_threshold = expected_change - 1.28 * SE_diff
+       * 7. improve_threshold = expected_change + 1.645 * SE_diff
+       * 8. Classify: decline / stable / improved
+       */
+      computeRCI(taskId, currentRaw, baselineRaw, attemptNumber, age, sex) {
+        const norms = NormativeData.lookup(taskId, age, sex);
+        if (!norms) return null;
+
+        const r_tt = NormativeData.getReliability(taskId);
+        if (r_tt === null) return null;
+
+        const pe = NormativeData.getPracticeEffect(taskId);
+        if (!pe) return null;
+
+        // Standard error of difference
+        const SE_diff = norms.sd * Math.sqrt(2 * (1 - r_tt));
+
+        // Practice effect for this attempt number (baseline comparison)
+        const PE_n = pe.PE_max * Math.min(
+          Math.log(attemptNumber) / Math.log(pe.N_asymptote),
+          1.0
+        );
+
+        const observedChange = currentRaw - baselineRaw;
+        const expectedChange = PE_n;
+
+        // Asymmetric thresholds:
+        // Decline: 10th percentile (z = -1.28)
+        // Improvement: 95th percentile (z = 1.645)
+        const declineThreshold = expectedChange - 1.28 * SE_diff;
+        const improveThreshold = expectedChange + 1.645 * SE_diff;
+
+        let classification;
+        if (observedChange < declineThreshold) {
+          classification = 'decline';
+        } else if (observedChange > improveThreshold) {
+          classification = 'improved';
+        } else {
+          classification = 'stable';
+        }
+
+        return {
+          observedChange: roundTo(observedChange, 2),
+          expectedChange: roundTo(expectedChange, 2),
+          SE_diff: roundTo(SE_diff, 3),
+          declineThreshold: roundTo(declineThreshold, 2),
+          improveThreshold: roundTo(improveThreshold, 2),
+          classification: classification,
+          RCI: roundTo((observedChange - expectedChange) / SE_diff, 3)
+        };
+      },
+
+      /**
+       * Check validity of task results.
+       * Returns { valid: bool, status: string, flags: [string] }
+       * Three states: 'valid', 'potentially_invalid', 'task_not_completed'
+       */
+      checkValidity(taskId, resultData) {
+        const bounds = NormativeData.getValidityBounds(taskId);
+        if (!bounds) return { valid: true, status: 'valid', flags: ['no_bounds_defined'] };
+
+        const flags = [];
+
+        if (resultData.abandoned) {
+          return { valid: false, status: 'task_not_completed', flags: ['task_abandoned'] };
+        }
+
+        // Check each bound dimension
+        for (const [key, [min, max]] of Object.entries(bounds)) {
+          if (resultData[key] !== undefined) {
+            if (resultData[key] < min) {
+              flags.push(`${key}_below_min: ${resultData[key]} < ${min}`);
+            }
+            if (resultData[key] > max) {
+              flags.push(`${key}_above_max: ${resultData[key]} > ${max}`);
+            }
+          }
+        }
+
+        if (flags.length === 0) {
+          return { valid: true, status: 'valid', flags: [] };
+        }
+
+        return {
+          valid: false,
+          status: 'potentially_invalid',
+          flags: flags
+        };
+      }
+    };
+
+
+    /* ================================================================
+       7. CANVAS INFRASTRUCTURE
+       ================================================================ */
+
+    const Canvas = {
+      el: null,
+      ctx: null,
+      width: 0,
+      height: 0,
+      dpr: 1,
+      hitRegions: [],
+      overlayEl: null,
+
+      /** Create canvas, set DPR, attach to DOM */
+      init() {
+        this.overlayEl = document.getElementById('canvas-overlay');
+        this.el = document.getElementById('task-canvas');
+        this.ctx = this.el.getContext('2d');
+        this.dpr = window.devicePixelRatio || 1;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+
+      /** Handle window resize, maintain DPR */
+      resize() {
+        if (!this.el) return;
+        const rect = this.overlayEl.getBoundingClientRect();
+        this.width = rect.width;
+        this.height = rect.height;
+
+        this.el.width = this.width * this.dpr;
+        this.el.height = this.height * this.dpr;
+        this.el.style.width = this.width + 'px';
+        this.el.style.height = this.height + 'px';
+
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      },
+
+      /** Clear entire canvas */
+      clear() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+      },
+
+      /** Make canvas overlay visible */
+      show() {
+        this.overlayEl.classList.add('canvas-overlay--active');
+        this.resize();
+      },
+
+      /** Hide canvas overlay */
+      hide() {
+        this.overlayEl.classList.remove('canvas-overlay--active');
+      },
+
+      /**
+       * Register a hit region for pointer interaction.
+       * shape: 'rect' | 'circle'
+       * For circles: x,y = center, w = diameter (h ignored)
+       */
+      registerHitRegion(x, y, w, h, id, shape) {
+        this.hitRegions.push({ x, y, w, h: h || w, id, shape: shape || 'rect' });
+      },
+
+      /** Clear all registered hit regions */
+      clearHitRegions() {
+        this.hitRegions = [];
+      },
+
+      /**
+       * Test pointer coordinates against registered hit regions.
+       * Returns hit region id or null. Tests last-registered first (top layer).
+       */
+      testHit(pointerX, pointerY) {
+        for (let i = this.hitRegions.length - 1; i >= 0; i--) {
+          const r = this.hitRegions[i];
+          if (r.shape === 'circle') {
+            // x,y = center for circles; w = diameter
+            const radius = r.w / 2;
+            const dx = pointerX - r.x;
+            const dy = pointerY - r.y;
+            if (dx * dx + dy * dy <= radius * radius) {
+              return r.id;
+            }
+          } else {
+            // rect: x,y = top-left corner
+            if (pointerX >= r.x && pointerX <= r.x + r.w &&
+                pointerY >= r.y && pointerY <= r.y + r.h) {
+              return r.id;
+            }
+          }
+        }
+        return null;
+      },
+
+      /**
+       * Convert pointer event to canvas-space coordinates (DPR-aware).
+       */
+      canvasCoords(event) {
+        const rect = this.el.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left),
+          y: (event.clientY - rect.top)
+        };
+      },
+
+      /**
+       * Draw text on canvas.
+       * options: { font, color, align, baseline, maxWidth }
+       */
+      drawText(text, x, y, options) {
+        const opts = options || {};
+        this.ctx.save();
+        this.ctx.font = opts.font || '16px system-ui, sans-serif';
+        this.ctx.fillStyle = opts.color || '#2C3E50';
+        this.ctx.textAlign = opts.align || 'left';
+        this.ctx.textBaseline = opts.baseline || 'top';
+        if (opts.maxWidth) {
+          this.ctx.fillText(text, x, y, opts.maxWidth);
+        } else {
+          this.ctx.fillText(text, x, y);
+        }
+        this.ctx.restore();
+      },
+
+      /**
+       * Draw rectangle.
+       * options: { fill, stroke, strokeWidth, radius }
+       */
+      drawRect(x, y, w, h, options) {
+        const opts = options || {};
+        this.ctx.save();
+
+        if (opts.radius) {
+          // Rounded rectangle
+          const r = Math.min(opts.radius, w / 2, h / 2);
+          this.ctx.beginPath();
+          this.ctx.moveTo(x + r, y);
+          this.ctx.arcTo(x + w, y, x + w, y + h, r);
+          this.ctx.arcTo(x + w, y + h, x, y + h, r);
+          this.ctx.arcTo(x, y + h, x, y, r);
+          this.ctx.arcTo(x, y, x + w, y, r);
+          this.ctx.closePath();
+        } else {
+          this.ctx.beginPath();
+          this.ctx.rect(x, y, w, h);
+        }
+
+        if (opts.fill) {
+          this.ctx.fillStyle = opts.fill;
+          this.ctx.fill();
+        }
+        if (opts.stroke) {
+          this.ctx.strokeStyle = opts.stroke;
+          this.ctx.lineWidth = opts.strokeWidth || 1;
+          this.ctx.stroke();
+        }
+
+        this.ctx.restore();
+      },
+
+      /**
+       * Draw circle.
+       * options: { fill, stroke, strokeWidth }
+       */
+      drawCircle(cx, cy, r, options) {
+        const opts = options || {};
+        this.ctx.save();
+        this.ctx.beginPath();
+        this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
+
+        if (opts.fill) {
+          this.ctx.fillStyle = opts.fill;
+          this.ctx.fill();
+        }
+        if (opts.stroke) {
+          this.ctx.strokeStyle = opts.stroke;
+          this.ctx.lineWidth = opts.strokeWidth || 1;
+          this.ctx.stroke();
+        }
+
+        this.ctx.restore();
+      },
+
+      /**
+       * Fill entire canvas with a color.
+       */
+      fillBackground(color) {
+        this.ctx.save();
+        this.ctx.fillStyle = color;
+        this.ctx.fillRect(0, 0, this.width, this.height);
+        this.ctx.restore();
+      }
+    };
+
+
+    /* ================================================================
+       8. INPUT SYSTEM
+       ================================================================ */
+
+    const Input = {
+      lastEvent: null,
+      timestamp: 0,
+      _handlers: {
+        pointerdown: null,
+        pointerup: null,
+        pointermove: null
+      },
+
+      init() {
+        const canvas = Canvas.el;
+        if (!canvas) return;
+
+        canvas.addEventListener('pointerdown', (e) => {
+          const t = performance.now(); // FIRST LINE — timing fidelity
+          this.timestamp = t;
+          this.lastEvent = e;
+          const coords = Canvas.canvasCoords(e);
+
+          // Notify inactivity monitor
+          InactivityMonitor.onInput();
+
+          // Dispatch to current task
+          if (TaskEngine.currentTask && TaskEngine.currentTask.handleInput) {
+            const hitId = Canvas.testHit(coords.x, coords.y);
+            TaskEngine.currentTask.handleInput({
+              type: 'pointerdown',
+              x: coords.x,
+              y: coords.y,
+              hitId: hitId,
+              timestamp: t,
+              originalEvent: e
+            });
+          }
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+          const t = performance.now();
+          this.timestamp = t;
+          this.lastEvent = e;
+          const coords = Canvas.canvasCoords(e);
+
+          InactivityMonitor.onInput();
+
+          if (TaskEngine.currentTask && TaskEngine.currentTask.handleInput) {
+            const hitId = Canvas.testHit(coords.x, coords.y);
+            TaskEngine.currentTask.handleInput({
+              type: 'pointerup',
+              x: coords.x,
+              y: coords.y,
+              hitId: hitId,
+              timestamp: t,
+              originalEvent: e
+            });
+          }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          const t = performance.now();
+          this.lastEvent = e;
+          const coords = Canvas.canvasCoords(e);
+
+          InactivityMonitor.onInput();
+
+          if (TaskEngine.currentTask && TaskEngine.currentTask.handleInput) {
+            TaskEngine.currentTask.handleInput({
+              type: 'pointermove',
+              x: coords.x,
+              y: coords.y,
+              hitId: null, // skip hit testing on move for perf
+              timestamp: t,
+              originalEvent: e
+            });
+          }
+        });
+
+        // Prevent context menu on canvas (long-press on mobile)
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Prevent touch scrolling on canvas
+        canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+      }
+    };
+
+
+    /* ================================================================
+       9. GAME LOOP
+       ================================================================ */
+
+    const GameLoop = {
+      running: false,
+      lastFrame: 0,
+      _rafId: null,
+
+      start() {
+        if (this.running) return;
+        this.running = true;
+        this.lastFrame = performance.now();
+        this._rafId = requestAnimationFrame((ts) => this.tick(ts));
+      },
+
+      stop() {
+        this.running = false;
+        if (this._rafId !== null) {
+          cancelAnimationFrame(this._rafId);
+          this._rafId = null;
+        }
+      },
+
+      tick(timestamp) {
+        if (!this.running) return;
+
+        const dt = timestamp - this.lastFrame;
+        this.lastFrame = timestamp;
+
+        // 1. Clear canvas
+        Canvas.clear();
+
+        // 2-3. Update and render current task
+        if (TaskEngine.currentTask) {
+          if (TaskEngine.currentTask.update) {
+            TaskEngine.currentTask.update(dt);
+          }
+          if (TaskEngine.currentTask.render) {
+            TaskEngine.currentTask.render(Canvas.ctx);
+          }
+        }
+
+        // 4. Draw overlays (timer bar for timed tasks, exit indicator)
+        if (TaskEngine.currentTask && TaskEngine.currentTask._timedAdaptive) {
+          const adaptive = TaskEngine.currentTask._timedAdaptive;
+          const remaining = adaptive.getRemainingMs();
+          const total = TaskEngine.currentTask._config && TaskEngine.currentTask._config.durationMs
+            ? TaskEngine.currentTask._config.durationMs
+            : 90000;
+          const fraction = remaining / total;
+
+          // Timer bar at top
+          const barHeight = 6;
+          Canvas.drawRect(0, 0, Canvas.width, barHeight, { fill: '#ECF0F1' });
+          Canvas.drawRect(0, 0, Canvas.width * fraction, barHeight, {
+            fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+          });
+        }
+
+        // 5. Request next frame
+        this._rafId = requestAnimationFrame((ts) => this.tick(ts));
+      }
+    };
+
+
+    /* ================================================================
+       10. INACTIVITY MONITOR
+       ================================================================ */
+
+    const InactivityMonitor = {
+      _lastInputTime: 0,
+      _warningTimeout: null,
+      _abandonTimeout: null,
+      _active: false,
+      _warned: false,
+
+      WARN_MS: 30000,       // 30s no input -> warning
+      ABANDON_MS: 60000,    // 60s additional -> abandon
+
+      start() {
+        this._lastInputTime = performance.now();
+        this._active = true;
+        this._warned = false;
+        this._scheduleWarning();
+      },
+
+      stop() {
+        this._active = false;
+        this._warned = false;
+        clearTimeout(this._warningTimeout);
+        clearTimeout(this._abandonTimeout);
+        document.getElementById('inactivity-overlay').classList.remove('inactivity-overlay--active');
+      },
+
+      onInput() {
+        if (!this._active) return;
+        this._lastInputTime = performance.now();
+        if (this._warned) {
+          this._warned = false;
+          document.getElementById('inactivity-overlay').classList.remove('inactivity-overlay--active');
+          clearTimeout(this._abandonTimeout);
+        }
+        clearTimeout(this._warningTimeout);
+        this._scheduleWarning();
+      },
+
+      resume() {
+        this._warned = false;
+        this._lastInputTime = performance.now();
+        document.getElementById('inactivity-overlay').classList.remove('inactivity-overlay--active');
+        clearTimeout(this._abandonTimeout);
+        this._scheduleWarning();
+      },
+
+      _scheduleWarning() {
+        if (!this._active) return;
+        this._warningTimeout = setTimeout(() => {
+          if (!this._active) return;
+          this._warned = true;
+          document.getElementById('inactivity-overlay').classList.add('inactivity-overlay--active');
+          this._scheduleAbandon();
+        }, this.WARN_MS);
+      },
+
+      _scheduleAbandon() {
+        this._abandonTimeout = setTimeout(() => {
+          if (!this._active || !this._warned) return;
+          document.getElementById('inactivity-overlay').classList.remove('inactivity-overlay--active');
+          // Abandon current task
+          if (TaskEngine.currentTask) {
+            if (TaskEngine.currentTask._result) {
+              TaskEngine.currentTask._result.abandoned = true;
+            }
+            TaskEngine.endTask();
+            App.showNotification('Task abandoned due to inactivity.', 'warning');
+          }
+        }, this.ABANDON_MS);
+      }
+    };
+
+
+    /* ================================================================
+       11. VISIBILITY CHANGE HANDLER
+       ================================================================ */
+
+    (function initVisibilityHandler() {
+      document.addEventListener('visibilitychange', () => {
+        const task = TaskEngine.currentTask;
+        if (!task) return;
+
+        const now = performance.now();
+
+        if (document.hidden) {
+          // Tab backgrounded
+          if (task._visibilityLog) {
+            task._visibilityLog.push({ event: 'hidden', timestamp: now });
+          }
+
+          // Timed tasks: clock keeps running, event logged
+          // Untimed tasks: pause
+          if (!task._timed) {
+            TaskEngine.pauseTask();
+          }
+        } else {
+          // Tab foregrounded
+          if (task._visibilityLog) {
+            task._visibilityLog.push({ event: 'visible', timestamp: now });
+          }
+
+          if (!task._timed && TaskEngine._paused) {
+            TaskEngine.resumeTask();
+          }
+        }
+      });
+    })();
+
+
+    /* ================================================================
+       12. TASK ENGINE
+       ================================================================ */
+
+    const TaskEngine = {
+      currentTask: null,
+      taskRegistry: {},
+      _paused: false,
+
+      /**
+       * Register a task implementation.
+       * taskObj must implement: init, start, render, handleInput, update, getResults, cleanup
+       */
+      registerTask(id, taskObj) {
+        this.taskRegistry[id] = taskObj;
+      },
+
+      /**
+       * Start a task by ID with config.
+       */
+      startTask(taskId, config) {
+        const taskDef = this.taskRegistry[taskId];
+        if (!taskDef) {
+          App.showNotification(`Task "${taskId}" not found in registry.`, 'error');
+          return;
+        }
+
+        // Create instance
+        const task = Object.create(taskDef);
+        task._visibilityLog = [];
+        task._startTime = performance.now();
+        task._config = config || {};
+        task._result = {};
+
+        this.currentTask = task;
+        this._paused = false;
+
+        Canvas.show();
+        Canvas.resize();
+        Canvas.clearHitRegions();
+
+        // Initialize and start
+        if (task.init) task.init(config);
+        if (task.start) task.start();
+
+        InactivityMonitor.start();
+        GameLoop.start();
+      },
+
+      /**
+       * End the current task, collect results, clean up.
+       */
+      endTask() {
+        if (!this.currentTask) return;
+
+        const task = this.currentTask;
+        let results = null;
+
+        if (task.getResults) {
+          results = task.getResults();
+        }
+
+        if (task.cleanup) {
+          task.cleanup();
+        }
+
+        GameLoop.stop();
+        InactivityMonitor.stop();
+        Canvas.clear();
+        Canvas.clearHitRegions();
+        Canvas.hide();
+
+        this.currentTask = null;
+        this._paused = false;
+
+        return results;
+      },
+
+      /**
+       * Pause the current task (for untimed tasks during visibility change).
+       */
+      pauseTask() {
+        if (!this.currentTask) return;
+        this._paused = true;
+        // GameLoop continues running but task update/render is paused via flag
+      },
+
+      /**
+       * Resume a paused task.
+       */
+      resumeTask() {
+        if (!this.currentTask) return;
+        this._paused = false;
+      },
+
+      /**
+       * Get the rAF loop reference.
+       */
+      getGameLoop() {
+        return GameLoop;
+      }
+    };
+
+
+    /* ================================================================
+       13. DATA LAYER (FULL IMPLEMENTATION)
+       ================================================================ */
+
+    const DataLayer = {
+      patients: {},
+      sessions: {},
+      _autoSaveEnabled: true,
+      _version: '0.1.0',
+      _storageKey: 'cbrain_sciences_data',
+
+      // --- Patient CRUD ---
+
+      createPatient(data) {
+        const id = generateUUID();
+        const now = new Date().toISOString();
+        this.patients[id] = {
+          id: id,
+          name: data.name || '',
+          dob: data.dob || '',
+          sex: data.sex || 'male',
+          handedness: data.handedness || '',
+          education: data.education || '',
+          notes: data.notes || '',
+          createdAt: now,
+          sessions: []
+        };
+        this._autoSave();
+        return id;
+      },
+
+      getPatient(id) {
+        return this.patients[id] || null;
+      },
+
+      updatePatient(id, data) {
+        if (!this.patients[id]) return false;
+        Object.assign(this.patients[id], data);
+        // Don't overwrite id or createdAt
+        this.patients[id].id = id;
+        this._autoSave();
+        return true;
+      },
+
+      deletePatient(id) {
+        if (!this.patients[id]) return false;
+        // Also remove associated sessions
+        for (const session of (this.patients[id].sessions || [])) {
+          delete this.sessions[session.id];
+        }
+        delete this.patients[id];
+        this._autoSave();
+        return true;
+      },
+
+      listPatients() {
+        return Object.values(this.patients);
+      },
+
+      searchPatients(query) {
+        if (!query) return this.listPatients();
+        const q = query.toLowerCase();
+        return Object.values(this.patients).filter(p =>
+          (p.name && p.name.toLowerCase().includes(q)) ||
+          (p.dob && p.dob.includes(q)) ||
+          (p.notes && p.notes.toLowerCase().includes(q))
+        );
+      },
+
+      // --- Session Management ---
+
+      createSession(patientId, protocolId) {
+        const patient = this.patients[patientId];
+        if (!patient) return null;
+
+        const id = generateUUID();
+        const now = new Date().toISOString();
+        const session = {
+          id: id,
+          patientId: patientId,
+          date: now,
+          protocolId: protocolId || null,
+          status: 'in_progress',
+          taskResults: [],
+          questionnaireResults: []
+        };
+
+        this.sessions[id] = session;
+        patient.sessions.push(session);
+        this._autoSave();
+        return id;
+      },
+
+      addTaskResult(sessionId, taskId, result) {
+        const session = this.sessions[sessionId];
+        if (!session) return false;
+
+        session.taskResults.push({
+          taskId: taskId,
+          rawScore: result.rawScore,
+          standardScore: result.standardScore || null,
+          percentile: result.percentile || null,
+          classification: result.classification || null,
+          validity: result.validity || null,
+          trials: result.trials || [],
+          metadata: result.metadata || {},
+          timestamp: new Date().toISOString()
+        });
+
+        this._autoSave();
+        return true;
+      },
+
+      addQuestionnaireResult(sessionId, instrumentId, result) {
+        const session = this.sessions[sessionId];
+        if (!session) return false;
+
+        session.questionnaireResults.push({
+          instrumentId: instrumentId,
+          totalScore: result.totalScore,
+          subscales: result.subscales || {},
+          severity: result.severity || null,
+          responses: result.responses || [],
+          timestamp: new Date().toISOString()
+        });
+
+        this._autoSave();
+        return true;
+      },
+
+      getSession(sessionId) {
+        return this.sessions[sessionId] || null;
+      },
+
+      getPatientSessions(patientId) {
+        const patient = this.patients[patientId];
+        if (!patient) return [];
+        return patient.sessions || [];
+      },
+
+      // --- Persistence: JSON Export/Import ---
+
+      async exportJSON() {
+        const exportData = {
+          _meta: {
+            version: this._version,
+            exportedAt: new Date().toISOString(),
+            patientCount: Object.keys(this.patients).length,
+            sessionCount: Object.keys(this.sessions).length
+          },
+          patients: this.patients,
+          sessions: this.sessions
+        };
+        return JSON.stringify(exportData, null, 2);
+      },
+
+      async importJSON(jsonString) {
+        let imported;
+        try {
+          imported = JSON.parse(jsonString);
+        } catch (e) {
+          throw new Error('Invalid JSON: ' + e.message);
+        }
+
+        if (!imported.patients) {
+          throw new Error('Import data missing "patients" field.');
+        }
+
+        let mergedCount = 0;
+        let newCount = 0;
+
+        // Merge patients by UUID
+        for (const [id, patient] of Object.entries(imported.patients)) {
+          if (this.patients[id]) {
+            // Merge: update existing, append new sessions
+            Object.assign(this.patients[id], patient);
+            this.patients[id].id = id; // preserve ID
+            mergedCount++;
+          } else {
+            this.patients[id] = patient;
+            newCount++;
+          }
+        }
+
+        // Merge sessions
+        if (imported.sessions) {
+          for (const [id, session] of Object.entries(imported.sessions)) {
+            this.sessions[id] = session;
+          }
+        }
+
+        this._autoSave();
+
+        return {
+          mergedCount: mergedCount,
+          newCount: newCount,
+          totalPatients: Object.keys(this.patients).length
+        };
+      },
+
+      // --- Persistence: LocalStorage ---
+
+      saveToLocalStorage() {
+        try {
+          const data = {
+            version: this._version,
+            savedAt: new Date().toISOString(),
+            patients: this.patients,
+            sessions: this.sessions
+          };
+          localStorage.setItem(this._storageKey, JSON.stringify(data));
+          return true;
+        } catch (e) {
+          console.warn('DataLayer: LocalStorage save failed:', e.message);
+          return false;
+        }
+      },
+
+      loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(this._storageKey);
+          if (!raw) return false;
+
+          const data = JSON.parse(raw);
+          this.patients = data.patients || {};
+          this.sessions = data.sessions || {};
+
+          // Rebuild session references in patients
+          for (const patient of Object.values(this.patients)) {
+            if (patient.sessions) {
+              for (const session of patient.sessions) {
+                if (session.id && !this.sessions[session.id]) {
+                  this.sessions[session.id] = session;
+                }
+              }
+            }
+          }
+
+          return true;
+        } catch (e) {
+          console.warn('DataLayer: LocalStorage load failed:', e.message);
+          return false;
+        }
+      },
+
+      /** Internal: auto-save on data changes */
+      _autoSave() {
+        if (this._autoSaveEnabled) {
+          this.saveToLocalStorage();
+        }
+      },
+
+      /** Get patient age in years from DOB */
+      getPatientAge(patientId) {
+        const patient = this.patients[patientId];
+        if (!patient || !patient.dob) return null;
+        const dob = new Date(patient.dob);
+        const now = new Date();
+        let age = now.getFullYear() - dob.getFullYear();
+        const monthDiff = now.getMonth() - dob.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < dob.getDate())) {
+          age--;
+        }
+        return age;
+      }
+    };
+
+
+    /* ================================================================
+       14. REPORT ENGINE (Stubs)
+       ================================================================ */
+
+    const ReportEngine = {
+      generateReport(patientId, sessionId) {
+        // Stub — will be implemented in Phase 1
+        console.log('ReportEngine.generateReport:', patientId, sessionId);
+        return null;
+      },
+
+      renderSummaryPage(data) {
+        // Stub
+        return '<div class="report-summary">Summary page placeholder</div>';
+      },
+
+      renderTaskPage(taskId, data) {
+        // Stub
+        return '<div class="report-task">Task page placeholder</div>';
+      },
+
+      renderQuestionnairePage(instrumentId, data) {
+        // Stub
+        return '<div class="report-questionnaire">Questionnaire page placeholder</div>';
+      },
+
+      renderProtocolSummary(protocolId, data) {
+        // Stub
+        return '<div class="report-protocol">Protocol summary placeholder</div>';
+      },
+
+      exportPDF() {
+        // Triggers browser print dialog
+        window.print();
+      }
+    };
+
+
+    /* ================================================================
+       15. PROTOCOL MANAGER (Stubs)
+       ================================================================ */
+
+    const ProtocolManager = {
+      protocols: {
+        'standard-cognitive': {
+          id: 'standard-cognitive',
+          name: 'Standard Cognitive Battery',
+          description: 'All 12 tasks in recommended order',
+          tasks: [
+            'spatial_span', 'digit_span', 'token_search', 'paired_associates',
+            'rotations', 'polygons', 'odd_one_out', 'spatial_planning',
+            'feature_match', 'double_trouble', 'grammatical_reasoning', 'number_ladder'
+          ],
+          estimatedMinutes: 35
+        },
+        'memory-only': {
+          id: 'memory-only',
+          name: 'Memory Domain',
+          description: 'STM-focused: Spatial Span, Digit Span, Token Search, Paired Associates',
+          tasks: ['spatial_span', 'digit_span', 'token_search', 'paired_associates'],
+          estimatedMinutes: 12
+        },
+        'reasoning-only': {
+          id: 'reasoning-only',
+          name: 'Reasoning Domain',
+          description: 'Reasoning-focused: Rotations, Polygons, Odd One Out, Spatial Planning',
+          tasks: ['odd_one_out', 'spatial_planning', 'rotations', 'polygons'],
+          estimatedMinutes: 12
+        }
+      },
+
+      _currentProtocol: null,
+      _currentStep: 0,
+      _currentPatientId: null,
+      _currentSessionId: null,
+
+      getProtocol(id) {
+        return this.protocols[id] || null;
+      },
+
+      createCustom(name, config) {
+        const id = 'custom-' + generateUUID().slice(0, 8);
+        this.protocols[id] = {
+          id: id,
+          name: name,
+          description: config.description || '',
+          tasks: config.tasks || [],
+          questionnaires: config.questionnaires || [],
+          estimatedMinutes: config.estimatedMinutes || null
+        };
+        return id;
+      },
+
+      startProtocol(protocolId, patientId) {
+        // Stub — full implementation in Phase 1
+        this._currentProtocol = this.protocols[protocolId];
+        this._currentStep = 0;
+        this._currentPatientId = patientId;
+        console.log('ProtocolManager.startProtocol:', protocolId, patientId);
+      },
+
+      getCurrentStep() {
+        if (!this._currentProtocol) return null;
+        return {
+          stepIndex: this._currentStep,
+          taskId: this._currentProtocol.tasks[this._currentStep] || null,
+          totalSteps: this._currentProtocol.tasks.length
+        };
+      },
+
+      advanceStep() {
+        if (!this._currentProtocol) return null;
+        this._currentStep++;
+        return this.getCurrentStep();
+      },
+
+      skipStep() {
+        return this.advanceStep();
+      },
+
+      completeProtocol() {
+        const result = {
+          protocolId: this._currentProtocol ? this._currentProtocol.id : null,
+          completedSteps: this._currentStep,
+          patientId: this._currentPatientId
+        };
+        this._currentProtocol = null;
+        this._currentStep = 0;
+        return result;
+      }
+    };
+
+
+    /* ================================================================
+       16. QUESTIONNAIRE ENGINE (Stubs)
+       ================================================================ */
+
+    const QuestionnaireEngine = {
+      instruments: {
+        // Placeholder instrument definitions — will be populated in Phase 2
+      },
+
+      renderQuestionnaire(instrumentId, containerId, mode) {
+        // Stub — mode: 'patient' | 'clinician'
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = '<p>Questionnaire "' + instrumentId + '" rendering not yet implemented.</p>';
+        }
+      },
+
+      scoreQuestionnaire(instrumentId, responses) {
+        // Stub
+        return { totalScore: 0, subscales: {}, severity: null };
+      },
+
+      getResults() {
+        // Stub
+        return null;
+      }
+    };
+
+
+    /* ================================================================
+       17. APP CONTROLLER + NAVIGATION
+       ================================================================ */
+
+    const App = {
+      currentView: 'dashboard',
+
+      init() {
+        // Load data from localStorage
+        DataLayer.loadFromLocalStorage();
+
+        // Initialize canvas and input
+        Canvas.init();
+        Input.init();
+
+        // Navigate to default view
+        this.navigate('dashboard');
+
+        // Update dashboard stats
+        this._updateDashboardStats();
+
+        // Render task list in assessments view
+        this._renderTaskList();
+      },
+
+      /**
+       * Navigate to a view: 'dashboard', 'patients', 'assessments', 'reports'
+       */
+      navigate(view) {
+        this.currentView = view;
+
+        // Update nav active states
+        document.querySelectorAll('.sidebar__nav-link').forEach(el => {
+          el.classList.toggle('sidebar__nav-link--active', el.dataset.view === view);
+        });
+
+        // Show/hide views
+        document.querySelectorAll('.view').forEach(el => {
+          el.classList.toggle('view--active', el.id === 'view-' + view);
+        });
+
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('sidebar--open');
+
+        // View-specific rendering
+        if (view === 'dashboard') this._updateDashboardStats();
+        if (view === 'patients') this.renderPatientList();
+      },
+
+      toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('sidebar--open');
+      },
+
+      /**
+       * Show a notification toast.
+       * type: 'info' | 'success' | 'error' | 'warning'
+       */
+      showNotification(msg, type) {
+        type = type || 'info';
+        const container = document.getElementById('notification-container');
+        const el = document.createElement('div');
+        el.className = 'notification notification--' + type;
+        el.textContent = msg;
+        container.appendChild(el);
+
+        // Animate in
+        requestAnimationFrame(() => {
+          el.classList.add('notification--visible');
+        });
+
+        // Auto-remove after 4s
+        setTimeout(() => {
+          el.classList.remove('notification--visible');
+          setTimeout(() => el.remove(), 400);
+        }, 4000);
+      },
+
+      // --- Patient UI ---
+
+      showAddPatientModal() {
+        document.getElementById('modal-add-patient').classList.add('modal-backdrop--active');
+        document.getElementById('patient-name').value = '';
+        document.getElementById('patient-dob').value = '';
+        document.getElementById('patient-sex').value = 'male';
+        document.getElementById('patient-handedness').value = '';
+        document.getElementById('patient-education').value = '';
+        document.getElementById('patient-notes').value = '';
+        document.getElementById('patient-name').focus();
+      },
+
+      hideAddPatientModal() {
+        document.getElementById('modal-add-patient').classList.remove('modal-backdrop--active');
+      },
+
+      saveNewPatient() {
+        const name = document.getElementById('patient-name').value.trim();
+        const dob = document.getElementById('patient-dob').value;
+        const sex = document.getElementById('patient-sex').value;
+
+        if (!name) {
+          this.showNotification('Patient name is required.', 'error');
+          return;
+        }
+        if (!dob) {
+          this.showNotification('Date of birth is required.', 'error');
+          return;
+        }
+
+        const id = DataLayer.createPatient({
+          name: name,
+          dob: dob,
+          sex: sex,
+          handedness: document.getElementById('patient-handedness').value,
+          education: document.getElementById('patient-education').value,
+          notes: document.getElementById('patient-notes').value
+        });
+
+        this.hideAddPatientModal();
+        this.showNotification('Patient "' + name + '" created.', 'success');
+        this.renderPatientList();
+        this._updateDashboardStats();
+      },
+
+      renderPatientList() {
+        const query = document.getElementById('patient-search')
+          ? document.getElementById('patient-search').value
+          : '';
+        const patients = DataLayer.searchPatients(query);
+        const container = document.getElementById('patient-list');
+        if (!container) return;
+
+        if (patients.length === 0) {
+          container.innerHTML = '<div class="card"><p style="color:var(--color-text-secondary)">No patients found. Click "Add Patient" to create one.</p></div>';
+          return;
+        }
+
+        container.innerHTML = patients.map(p => {
+          const age = DataLayer.getPatientAge(p.id);
+          const sessionCount = (p.sessions || []).length;
+          return `
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-3);">
+              <div>
+                <strong style="font-size:1rem;">${this._escapeHtml(p.name)}</strong>
+                <div style="font-size:0.85rem; color:var(--color-text-secondary);">
+                  ${p.sex} &middot; ${age !== null ? age + ' years' : 'DOB: ' + p.dob} &middot; ${sessionCount} session${sessionCount !== 1 ? 's' : ''}
+                </div>
+              </div>
+              <div style="display:flex; gap:var(--space-2);">
+                <button class="btn btn--primary" onclick="App.showNotification('Session start will be implemented in Phase 1.', 'info')">New Session</button>
+                <button class="btn btn--danger" onclick="if(confirm('Delete patient?')){DataLayer.deletePatient('${p.id}');App.renderPatientList();App.showNotification('Patient deleted.','info');}">Delete</button>
+              </div>
+            </div>`;
+        }).join('');
+      },
+
+      _updateDashboardStats() {
+        const el = document.getElementById('dashboard-stats-content');
+        if (!el) return;
+        const patientCount = Object.keys(DataLayer.patients).length;
+        const sessionCount = Object.keys(DataLayer.sessions).length;
+        const taskCount = NormativeData.getTaskIds().length;
+        const ageGroupCount = NormativeData.ageGroups.length;
+
+        // Quick self-test: compute a standard score for a known input
+        const testSS = ScoringEngine.computeStandardScore('spatial_span', 5.2, 27, 'male');
+        const testPerc = ScoringEngine.computePercentile(testSS);
+        const testClass = ScoringEngine.computeClassification(testSS);
+
+        el.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:var(--space-4); margin-bottom:var(--space-4);">
+            <div><strong>${patientCount}</strong><br><span style="font-size:0.8rem;">Patients</span></div>
+            <div><strong>${sessionCount}</strong><br><span style="font-size:0.8rem;">Sessions</span></div>
+            <div><strong>${taskCount}</strong><br><span style="font-size:0.8rem;">Task Types</span></div>
+            <div><strong>${taskCount * ageGroupCount * 2}</strong><br><span style="font-size:0.8rem;">Normative Cells</span></div>
+          </div>
+          <details style="margin-top:var(--space-3);">
+            <summary style="cursor:pointer; font-weight:600; font-size:0.85rem;">Scoring Engine Self-Test</summary>
+            <div style="margin-top:var(--space-2); font-family:var(--font-mono); font-size:0.8rem; background:var(--color-bg); padding:var(--space-3); border-radius:var(--radius-sm);">
+              Task: Spatial Span, Raw=5.2, Age=27, Sex=male<br>
+              Standard Score: ${testSS}<br>
+              Percentile: ${testPerc.percentile} [${testPerc.lower}–${testPerc.upper}]<br>
+              Classification: ${testClass}<br>
+              <span style="color:${testSS >= 95 && testSS <= 105 ? 'var(--color-above-average)' : 'var(--color-below-average)'};">
+                ${testSS >= 95 && testSS <= 105 ? 'PASS — near population mean as expected' : 'CHECK — score outside expected range for at-mean input'}
+              </span>
+            </div>
+          </details>`;
+      },
+
+      _renderTaskList() {
+        const container = document.getElementById('task-list');
+        if (!container) return;
+
+        const taskIds = NormativeData.getTaskIds();
+        container.innerHTML = taskIds.map(id => {
+          const name = NormativeData.displayNames[id];
+          const domain = NormativeData.taskDomains[id];
+          const r_tt = NormativeData.getReliability(id);
+          return `
+            <div class="card" style="padding:var(--space-4); cursor:default;">
+              <div style="font-weight:600; font-size:0.95rem;">${name}</div>
+              <div style="font-size:0.8rem; color:var(--color-text-secondary); margin-top:var(--space-1);">
+                Domain: ${domain} &middot; r<sub>tt</sub>=${r_tt}
+              </div>
+              <div style="margin-top:var(--space-3);">
+                <button class="btn" style="font-size:0.8rem; min-height:36px; padding:var(--space-1) var(--space-3);"
+                  onclick="App.showNotification('Task engine for ${name} will be implemented in Phase 1.', 'info')">
+                  Run Task
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      },
+
+      _escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    };
+
+
+    /* ================================================================
+       18. INITIALIZATION
+       ================================================================ */
+
+    document.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('modal-add-patient').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-backdrop')) {
+        App.hideAddPatientModal();
+      }
+    });
+
+    // Keyboard: Escape closes modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        App.hideAddPatientModal();
+      }
+    });
+
+  </script>
+</body>
+</html>
