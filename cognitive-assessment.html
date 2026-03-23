@@ -593,7 +593,7 @@
         </li>
       </ul>
       <div class="sidebar__footer">
-        v0.1.0-alpha &middot; Phase 0
+        v0.2.0-alpha &middot; Phase 1 (4 tasks)
       </div>
     </nav>
 
@@ -638,11 +638,11 @@
       <div class="view" id="view-assessments">
         <div class="main__header">
           <h1 class="main__title">Assessments</h1>
-          <p class="main__description">Configure and run cognitive assessment protocols.</p>
+          <p class="main__description">Configure and run cognitive assessment tasks. Tasks marked with a green badge are fully playable.</p>
         </div>
         <div class="card">
           <h2 class="card__title">Available Tasks</h2>
-          <div id="task-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3);"></div>
+          <div id="task-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4);"></div>
         </div>
       </div>
 
@@ -726,24 +726,29 @@
     /* ================================================================
        TABLE OF CONTENTS — JAVASCRIPT
        ================================================================
-       1.  Utility Functions (mulberry32, normalCDF, normalPDF, etc.)
-       2.  UUID Generation
-       3.  NormativeData — Embedded Synthetic Dataset
-       4.  ScoreFunction Types (A–E)
-       5.  Adaptive Engines (Staircase, TimedAdaptive)
-       6.  ScoringEngine (full implementation)
-       7.  Canvas Infrastructure
-       8.  Input System
-       9.  GameLoop
-       10. InactivityMonitor
-       11. Visibility Handler
-       12. TaskEngine
-       13. DataLayer (full implementation)
-       14. ReportEngine (stubs)
-       15. ProtocolManager (stubs)
-       16. QuestionnaireEngine (stubs)
-       17. App Controller + Navigation
-       18. Initialization
+       1.   Utility Functions (mulberry32, normalCDF, normalPDF, etc.)
+       2.   UUID Generation
+       3.   NormativeData — Embedded Synthetic Dataset
+       4.   ScoreFunction Types (A–E)
+       5.   Adaptive Engines (Staircase, TimedAdaptive)
+       6.   ScoringEngine (full implementation)
+       7.   Canvas Infrastructure
+       8.   Input System
+       9.   GameLoop
+       10.  InactivityMonitor
+       11.  Visibility Handler
+       12a. Task: Spatial Span (Memory/STM)
+       12b. Task: Double Trouble (Concentration)
+       12c. Task: Rotations (Reasoning)
+       12d. Task: Digit Span (Verbal/STM)
+       12e. Task Scoring Integration
+       12.  TaskEngine
+       13.  DataLayer (full implementation)
+       14.  ReportEngine (stubs)
+       15.  ProtocolManager (stubs)
+       16.  QuestionnaireEngine (stubs)
+       17.  App Controller + Navigation + Task Launcher
+       18.  Initialization
        ================================================================ */
 
     'use strict';
@@ -2073,6 +2078,1901 @@
 
 
     /* ================================================================
+       12a. TASK: SPATIAL SPAN (Memory Domain)
+       ================================================================
+       Construct: Spatial short-term memory (Corsi Block Tapping Task)
+       Type: Untimed, adaptive (staircase), Scoring Type A
+       ================================================================ */
+
+    const TaskSpatialSpan = {
+      timed: false,
+      duration: null,
+
+      // State
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | STUDY | RECALL | FEEDBACK | COMPLETE
+      _staircase: null,
+      _prng: null,
+      _masterSeed: 0,
+      _trialIndex: 0,
+      _sequence: [],
+      _recallTaps: [],
+      _gridBoxes: [],        // [{x, y, w, h, idx}]
+      _flashIndex: 0,
+      _flashTimer: 0,
+      _preDelay: 0,
+      _feedbackTimer: 0,
+      _feedbackCorrect: false,
+      _instructionAck: false,
+      _trials: [],
+      _startTimestamp: 0,
+
+      // Layout constants
+      _GRID_COLS: 4,
+      _GRID_ROWS: 4,
+      _BOX_SIZE: 80,
+      _BOX_GAP: 12,
+      _FLASH_ON_MS: 800,
+      _FLASH_GAP_MS: 400,
+      _PRE_DELAY_MS: 1000,
+      _FEEDBACK_MS: 1200,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._staircase = createStaircase({ startLevel: 4, floor: 2, ceiling: 12 });
+        this._trialIndex = 0;
+        this._trials = [];
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._startTimestamp = performance.now();
+        this._timed = false;
+      },
+
+      start() {
+        // Wait for instruction acknowledgment
+      },
+
+      _buildGrid() {
+        this._gridBoxes = [];
+        const totalW = this._GRID_COLS * this._BOX_SIZE + (this._GRID_COLS - 1) * this._BOX_GAP;
+        const totalH = this._GRID_ROWS * this._BOX_SIZE + (this._GRID_ROWS - 1) * this._BOX_GAP;
+        const startX = (Canvas.width - totalW) / 2;
+        const startY = (Canvas.height - totalH) / 2;
+
+        for (let row = 0; row < this._GRID_ROWS; row++) {
+          for (let col = 0; col < this._GRID_COLS; col++) {
+            const idx = row * this._GRID_COLS + col;
+            this._gridBoxes.push({
+              x: startX + col * (this._BOX_SIZE + this._BOX_GAP),
+              y: startY + row * (this._BOX_SIZE + this._BOX_GAP),
+              w: this._BOX_SIZE,
+              h: this._BOX_SIZE,
+              idx: idx
+            });
+          }
+        }
+      },
+
+      _generateSequence(length) {
+        // Per-trial sub-seed from master PRNG
+        const subSeed = Math.floor(this._prng() * 2147483647);
+        const subPrng = mulberry32(subSeed);
+
+        // Fisher-Yates shuffle of indices 0-15, take first `length`
+        const indices = Array.from({ length: 16 }, (_, i) => i);
+        shuffle(indices, subPrng);
+        return indices.slice(0, length);
+      },
+
+      _startTrial() {
+        const level = this._staircase.currentLevel;
+        this._sequence = this._generateSequence(level);
+        this._recallTaps = [];
+        this._flashIndex = -1;
+        this._preDelay = this._PRE_DELAY_MS;
+        this._state = 'STUDY';
+        this._flashTimer = 0;
+        this._buildGrid();
+      },
+
+      update(dt) {
+        if (this._state === 'STUDY') {
+          if (this._preDelay > 0) {
+            this._preDelay -= dt;
+            return;
+          }
+
+          this._flashTimer += dt;
+
+          if (this._flashIndex === -1) {
+            // Start first flash
+            this._flashIndex = 0;
+            this._flashTimer = 0;
+            return;
+          }
+
+          // Current box is ON for FLASH_ON_MS, then GAP for FLASH_GAP_MS
+          const cycleTime = this._FLASH_ON_MS + this._FLASH_GAP_MS;
+          const elapsed = this._flashTimer;
+
+          if (elapsed >= cycleTime) {
+            this._flashIndex++;
+            this._flashTimer = 0;
+
+            if (this._flashIndex >= this._sequence.length) {
+              // Study phase complete, enter RECALL
+              this._state = 'RECALL';
+              this._recallTaps = [];
+              this._registerRecallHitRegions();
+            }
+          }
+        }
+
+        if (this._state === 'FEEDBACK') {
+          this._feedbackTimer -= dt;
+          if (this._feedbackTimer <= 0) {
+            if (this._staircase.isTerminated()) {
+              this._state = 'COMPLETE';
+            } else {
+              this._trialIndex++;
+              this._startTrial();
+            }
+          }
+        }
+      },
+
+      _registerRecallHitRegions() {
+        Canvas.clearHitRegions();
+        for (const box of this._gridBoxes) {
+          Canvas.registerHitRegion(box.x, box.y, box.w, box.h, 'box-' + box.idx, 'rect');
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          // Check if "Begin" button is hit
+          if (event.hitId === 'btn-begin') {
+            this._instructionAck = true;
+            Canvas.clearHitRegions();
+            this._startTrial();
+          }
+          return;
+        }
+
+        if (this._state === 'RECALL') {
+          if (event.hitId && event.hitId.startsWith('box-')) {
+            const boxIdx = parseInt(event.hitId.split('-')[1]);
+            // Prevent duplicate taps on same box
+            if (this._recallTaps.includes(boxIdx)) return;
+
+            this._recallTaps.push(boxIdx);
+
+            // Check if all taps collected
+            if (this._recallTaps.length >= this._sequence.length) {
+              this._evaluateRecall();
+            }
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          // Allow clicking to end
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      _evaluateRecall() {
+        const correct = this._sequence.every((s, i) => s === this._recallTaps[i]);
+
+        this._trials.push({
+          trialIndex: this._trialIndex,
+          level: this._staircase.currentLevel,
+          sequence: [...this._sequence],
+          response: [...this._recallTaps],
+          correct: correct,
+          timestamp: performance.now()
+        });
+
+        this._staircase.isCorrect(correct);
+        this._feedbackCorrect = correct;
+        this._feedbackTimer = this._FEEDBACK_MS;
+        this._state = 'FEEDBACK';
+        Canvas.clearHitRegions();
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Build grid if needed
+        if (this._gridBoxes.length === 0) this._buildGrid();
+
+        // Draw header info
+        const level = this._staircase.currentLevel;
+        Canvas.drawText('Spatial Span', Canvas.width / 2, 30, {
+          font: 'bold 24px system-ui, sans-serif',
+          color: '#2C3E50',
+          align: 'center'
+        });
+        Canvas.drawText('Sequence Length: ' + level + '  |  Trial: ' + (this._trialIndex + 1), Canvas.width / 2, 62, {
+          font: '16px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+
+        // Draw grid boxes
+        for (const box of this._gridBoxes) {
+          let fill = '#ECF0F1';
+          let stroke = '#BDC3C7';
+          let textOverlay = null;
+
+          if (this._state === 'STUDY') {
+            // Highlight the current flash box
+            if (this._flashIndex >= 0 && this._flashIndex < this._sequence.length) {
+              const currentBoxIdx = this._sequence[this._flashIndex];
+              const flashElapsed = this._flashTimer;
+              if (box.idx === currentBoxIdx && flashElapsed < this._FLASH_ON_MS) {
+                fill = '#2980B9';
+                stroke = '#2471A3';
+              }
+            }
+          }
+
+          if (this._state === 'RECALL') {
+            const tapIndex = this._recallTaps.indexOf(box.idx);
+            if (tapIndex !== -1) {
+              fill = '#3498DB';
+              stroke = '#2980B9';
+              textOverlay = String(tapIndex + 1);
+            }
+          }
+
+          if (this._state === 'FEEDBACK') {
+            const seqIndex = this._sequence.indexOf(box.idx);
+            const tapIndex = this._recallTaps.indexOf(box.idx);
+
+            if (seqIndex !== -1) {
+              if (this._feedbackCorrect) {
+                fill = '#27AE60';
+                stroke = '#1E8449';
+              } else {
+                // Show correct sequence in green, wrong taps in red
+                if (tapIndex !== -1 && tapIndex === seqIndex) {
+                  fill = '#27AE60';
+                  stroke = '#1E8449';
+                } else if (tapIndex !== -1) {
+                  fill = '#E74C3C';
+                  stroke = '#C0392B';
+                } else {
+                  fill = '#F39C12';
+                  stroke = '#D68910';
+                }
+              }
+              textOverlay = String(seqIndex + 1);
+            } else if (tapIndex !== -1) {
+              fill = '#E74C3C';
+              stroke = '#C0392B';
+              textOverlay = String(tapIndex + 1);
+            }
+          }
+
+          Canvas.drawRect(box.x, box.y, box.w, box.h, {
+            fill: fill,
+            stroke: stroke,
+            strokeWidth: 2,
+            radius: 8
+          });
+
+          if (textOverlay) {
+            Canvas.drawText(textOverlay, box.x + box.w / 2, box.y + box.h / 2 - 10, {
+              font: 'bold 24px system-ui, sans-serif',
+              color: '#FFFFFF',
+              align: 'center',
+              baseline: 'middle'
+            });
+          }
+        }
+
+        // State-specific text
+        if (this._state === 'STUDY') {
+          const msg = this._preDelay > 0 ? 'Watch carefully...' : 'Memorize the sequence';
+          Canvas.drawText(msg, Canvas.width / 2, Canvas.height - 60, {
+            font: '18px system-ui, sans-serif',
+            color: '#7F8C8D',
+            align: 'center'
+          });
+        }
+
+        if (this._state === 'RECALL') {
+          Canvas.drawText('Tap the boxes in the same order (' + this._recallTaps.length + '/' + this._sequence.length + ')',
+            Canvas.width / 2, Canvas.height - 60, {
+            font: '18px system-ui, sans-serif',
+            color: '#2C3E50',
+            align: 'center'
+          });
+        }
+
+        if (this._state === 'FEEDBACK') {
+          const msg = this._feedbackCorrect ? 'Correct!' : 'Incorrect';
+          const color = this._feedbackCorrect ? '#27AE60' : '#E74C3C';
+          Canvas.drawText(msg, Canvas.width / 2, Canvas.height - 60, {
+            font: 'bold 20px system-ui, sans-serif',
+            color: color,
+            align: 'center'
+          });
+        }
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Spatial Span', Canvas.width / 2, Canvas.height / 2 - 120, {
+          font: 'bold 32px system-ui, sans-serif',
+          color: '#2C3E50',
+          align: 'center'
+        });
+        Canvas.drawText('Boxes will flash in sequence.', Canvas.width / 2, Canvas.height / 2 - 60, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+        Canvas.drawText('Memorize the order, then tap the boxes', Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+        Canvas.drawText('in the same sequence.', Canvas.width / 2, Canvas.height / 2, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+
+        // Begin button
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 50;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, {
+          fill: '#2980B9',
+          radius: 8
+        });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif',
+          color: '#FFFFFF',
+          align: 'center',
+          baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const score = this._staircase.getScore();
+        Canvas.drawText('Task Complete', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: 'bold 32px system-ui, sans-serif',
+          color: '#2C3E50',
+          align: 'center'
+        });
+        Canvas.drawText('Average Span: ' + score, Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '22px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+        Canvas.drawText('Trials: ' + this._trials.length, Canvas.width / 2, Canvas.height / 2 + 5, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+
+        // Finish button
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 50;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, {
+          fill: '#27AE60',
+          radius: 8
+        });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif',
+          color: '#FFFFFF',
+          align: 'center',
+          baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        return {
+          taskId: 'spatial_span',
+          rawScore: this._staircase.getScore(),
+          trials: this._trials,
+          staircaseTrials: this._staircase.getTrials(),
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            maxLevel: Math.max(0, ...this._trials.map(t => t.level)),
+            duration: performance.now() - this._startTimestamp,
+            paradigmVariant: 'corsi_forward'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._gridBoxes = [];
+        this._sequence = [];
+        this._recallTaps = [];
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12b. TASK: DOUBLE TROUBLE (Concentration Domain)
+       ================================================================
+       Construct: Response inhibition (Stroop Color-Word Interference)
+       Type: Timed (90s), non-adaptive, Scoring Type C
+       ================================================================ */
+
+    const TaskDoubleTrouble = {
+      timed: true,
+      duration: 90000,
+
+      // Color set: [name, hex]
+      _COLORS: [
+        { name: 'RED',    hex: '#E74C3C' },
+        { name: 'BLUE',   hex: '#3498DB' },
+        { name: 'GREEN',  hex: '#27AE60' },
+        { name: 'YELLOW', hex: '#F1C40F' }
+      ],
+
+      // State
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | RUNNING | COMPLETE
+      _prng: null,
+      _masterSeed: 0,
+      _trials: [],
+      _pregenTrials: [],
+      _currentTrialIdx: 0,
+      _startTime: 0,
+      _trialOnset: 0,
+      _totalCorrect: 0,
+      _totalIncorrect: 0,
+      _instructionAck: false,
+      _startTimestamp: 0,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._trials = [];
+        this._currentTrialIdx = 0;
+        this._totalCorrect = 0;
+        this._totalIncorrect = 0;
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._timed = true;
+        this._startTimestamp = performance.now();
+
+        // Pre-generate 120 trials
+        this._pregenTrials = this._generateTrials(120);
+      },
+
+      _generateTrials(count) {
+        const trials = [];
+        const types = ['CC', 'CI', 'IC', 'II'];
+        const colors = this._COLORS;
+
+        // Block-balance in groups of 4
+        for (let block = 0; block < Math.ceil(count / 4); block++) {
+          const blockTypes = shuffle([...types], this._prng);
+          for (const trialType of blockTypes) {
+            if (trials.length >= count) break;
+
+            const trial = this._generateSingleTrial(trialType, colors);
+            trials.push(trial);
+          }
+        }
+        return trials;
+      },
+
+      _generateSingleTrial(trialType, colors) {
+        const prng = this._prng;
+
+        // Pick target word index
+        const targetWordIdx = Math.floor(prng() * colors.length);
+        const targetWord = colors[targetWordIdx];
+
+        // Determine target ink based on trial type
+        let targetInk;
+        if (trialType === 'CC' || trialType === 'CI') {
+          // Congruent target: ink matches word
+          targetInk = targetWord;
+        } else {
+          // Incongruent target: ink differs from word
+          let inkIdx;
+          do {
+            inkIdx = Math.floor(prng() * colors.length);
+          } while (inkIdx === targetWordIdx);
+          targetInk = colors[inkIdx];
+        }
+
+        // The correct response: player must pick the option whose INK COLOR
+        // matches the MEANING of the target word.
+        // Meaning of target word = targetWord.name
+        // So correct response must have ink = the color whose name is targetWord.name
+        // i.e., correct response ink hex = targetWord.hex (the color matching the word's meaning)
+        const correctInkHex = targetWord.hex;
+
+        // Correct response word and ink
+        let correctResponseWord, correctResponseInk;
+        if (trialType === 'CC' || trialType === 'IC') {
+          // Correct response: ink matches its own word (congruent response)
+          correctResponseWord = targetWord; // word whose name = targetWord.name
+          correctResponseInk = targetWord;  // ink = same color
+        } else {
+          // CI or II: correct response ink differs from its word
+          correctResponseWord = colors[Math.floor(prng() * colors.length)];
+          // But the ink must be correctInkHex (= targetWord.hex)
+          // So pick a word that is NOT targetWord.name if possible for incongruence
+          let wordIdx;
+          do {
+            wordIdx = Math.floor(prng() * colors.length);
+          } while (wordIdx === targetWordIdx && colors.length > 1);
+          correctResponseWord = colors[wordIdx];
+          correctResponseInk = targetWord; // ink = targetWord's color (matching meaning)
+        }
+
+        // Generate distractor: different word, different ink from correct answer's ink
+        let distractorWord, distractorInk;
+        let attempts = 0;
+        do {
+          const dWordIdx = Math.floor(prng() * colors.length);
+          const dInkIdx = Math.floor(prng() * colors.length);
+          distractorWord = colors[dWordIdx];
+          distractorInk = colors[dInkIdx];
+          attempts++;
+        } while (
+          (distractorInk.hex === correctInkHex || distractorWord.name === correctResponseWord.name) &&
+          attempts < 50
+        );
+
+        // Randomize left/right
+        const correctOnLeft = prng() < 0.5;
+
+        return {
+          trialType: trialType,
+          targetWord: targetWord.name,
+          targetInk: targetInk.hex,
+          correctWord: correctResponseWord.name,
+          correctInk: correctInkHex,
+          distractorWord: distractorWord.name,
+          distractorInk: distractorInk.hex,
+          correctOnLeft: correctOnLeft,
+          leftWord: correctOnLeft ? correctResponseWord.name : distractorWord.name,
+          leftInk: correctOnLeft ? correctInkHex : distractorInk.hex,
+          rightWord: correctOnLeft ? distractorWord.name : correctResponseWord.name,
+          rightInk: correctOnLeft ? distractorInk.hex : correctInkHex
+        };
+      },
+
+      start() {
+        // Wait for instruction ack
+      },
+
+      _beginTask() {
+        this._state = 'RUNNING';
+        this._startTime = performance.now();
+        this._trialOnset = performance.now();
+        Canvas.clearHitRegions();
+      },
+
+      update(dt) {
+        if (this._state !== 'RUNNING') return;
+
+        const elapsed = performance.now() - this._startTime;
+        if (elapsed >= this.duration) {
+          this._state = 'COMPLETE';
+          Canvas.clearHitRegions();
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            this._instructionAck = true;
+            this._beginTask();
+          }
+          return;
+        }
+
+        if (this._state === 'RUNNING') {
+          if (event.hitId === 'btn-left' || event.hitId === 'btn-right') {
+            const trial = this._pregenTrials[this._currentTrialIdx];
+            if (!trial) return;
+
+            const choseLeft = event.hitId === 'btn-left';
+            const correct = choseLeft === trial.correctOnLeft;
+            const rt = event.timestamp - this._trialOnset;
+
+            this._trials.push({
+              trialIndex: this._currentTrialIdx,
+              trialType: trial.trialType,
+              targetWord: trial.targetWord,
+              targetInk: trial.targetInk,
+              response: choseLeft ? 'left' : 'right',
+              correct: correct,
+              rt: roundTo(rt, 1),
+              stimulusOnset: this._trialOnset
+            });
+
+            if (correct) this._totalCorrect++;
+            else this._totalIncorrect++;
+
+            this._currentTrialIdx++;
+            this._trialOnset = performance.now();
+            Canvas.clearHitRegions();
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Timer bar
+        const elapsed = performance.now() - this._startTime;
+        const fraction = Math.max(0, 1 - elapsed / this.duration);
+        const barH = 8;
+        Canvas.drawRect(0, 0, Canvas.width, barH, { fill: '#ECF0F1' });
+        Canvas.drawRect(0, 0, Canvas.width * fraction, barH, {
+          fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+        });
+
+        // Time remaining text
+        const secsLeft = Math.max(0, Math.ceil((this.duration - elapsed) / 1000));
+        Canvas.drawText(secsLeft + 's', Canvas.width - 20, 16, {
+          font: '14px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'right'
+        });
+
+        // Score
+        Canvas.drawText('Score: ' + (this._totalCorrect - this._totalIncorrect), 20, 16, {
+          font: '14px system-ui, sans-serif',
+          color: '#2C3E50',
+          align: 'left'
+        });
+
+        const trial = this._pregenTrials[this._currentTrialIdx];
+        if (!trial) return;
+
+        // Target word (large, colored in its ink color)
+        const targetY = Canvas.height * 0.3;
+        Canvas.drawText(trial.targetWord, Canvas.width / 2, targetY, {
+          font: 'bold 56px system-ui, sans-serif',
+          color: trial.targetInk,
+          align: 'center',
+          baseline: 'middle'
+        });
+
+        // Instruction reminder
+        Canvas.drawText('Which option\'s INK COLOR matches the MEANING of the word above?',
+          Canvas.width / 2, targetY + 50, {
+          font: '14px system-ui, sans-serif',
+          color: '#95A5A6',
+          align: 'center'
+        });
+
+        // Response buttons
+        const btnW = 200, btnH = 80;
+        const gap = 40;
+        const totalBtnW = btnW * 2 + gap;
+        const btnY = Canvas.height * 0.6;
+        const leftBtnX = (Canvas.width - totalBtnW) / 2;
+        const rightBtnX = leftBtnX + btnW + gap;
+
+        // Left button
+        Canvas.drawRect(leftBtnX, btnY, btnW, btnH, {
+          fill: '#F8F9FA',
+          stroke: '#DFE6E9',
+          strokeWidth: 2,
+          radius: 8
+        });
+        Canvas.drawText(trial.leftWord, leftBtnX + btnW / 2, btnY + btnH / 2, {
+          font: 'bold 28px system-ui, sans-serif',
+          color: trial.leftInk,
+          align: 'center',
+          baseline: 'middle'
+        });
+
+        // Right button
+        Canvas.drawRect(rightBtnX, btnY, btnW, btnH, {
+          fill: '#F8F9FA',
+          stroke: '#DFE6E9',
+          strokeWidth: 2,
+          radius: 8
+        });
+        Canvas.drawText(trial.rightWord, rightBtnX + btnW / 2, btnY + btnH / 2, {
+          font: 'bold 28px system-ui, sans-serif',
+          color: trial.rightInk,
+          align: 'center',
+          baseline: 'middle'
+        });
+
+        // Register hit regions
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(leftBtnX, btnY, btnW, btnH, 'btn-left', 'rect');
+        Canvas.registerHitRegion(rightBtnX, btnY, btnW, btnH, 'btn-right', 'rect');
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Double Trouble', Canvas.width / 2, Canvas.height / 2 - 140, {
+          font: 'bold 32px system-ui, sans-serif',
+          color: '#2C3E50',
+          align: 'center'
+        });
+        Canvas.drawText('A color word will appear at the top.', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+        Canvas.drawText('Select the option whose INK COLOR matches', Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+        Canvas.drawText('the MEANING of the top word.', Canvas.width / 2, Canvas.height / 2 - 20, {
+          font: '18px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+        Canvas.drawText('You have 90 seconds. Be quick and accurate!', Canvas.width / 2, Canvas.height / 2 + 20, {
+          font: '16px system-ui, sans-serif',
+          color: '#95A5A6',
+          align: 'center'
+        });
+
+        // Example
+        Canvas.drawText('Example: if "RED" appears, pick the option', Canvas.width / 2, Canvas.height / 2 + 60, {
+          font: '14px system-ui, sans-serif',
+          color: '#95A5A6',
+          align: 'center'
+        });
+        Canvas.drawText('printed in red ink, regardless of what word it says.', Canvas.width / 2, Canvas.height / 2 + 80, {
+          font: '14px system-ui, sans-serif',
+          color: '#95A5A6',
+          align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 120;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif',
+          color: '#FFFFFF',
+          align: 'center',
+          baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const score = this._totalCorrect - this._totalIncorrect;
+        Canvas.drawText('Time\'s Up!', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: 'bold 32px system-ui, sans-serif',
+          color: '#2C3E50',
+          align: 'center'
+        });
+        Canvas.drawText('Score: ' + score + '  (Correct: ' + this._totalCorrect + '  Incorrect: ' + this._totalIncorrect + ')',
+          Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '20px system-ui, sans-serif',
+          color: '#7F8C8D',
+          align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 30;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif',
+          color: '#FFFFFF',
+          align: 'center',
+          baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        const rawScore = ScoreFunctions.typeC_correctMinusIncorrect(this._trials);
+        return {
+          taskId: 'double_trouble',
+          rawScore: rawScore,
+          trials: this._trials,
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            totalCorrect: this._totalCorrect,
+            totalIncorrect: this._totalIncorrect,
+            duration: this.duration,
+            paradigmVariant: 'stroop_color_word'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._trials = [];
+        this._pregenTrials = [];
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12c. TASK: ROTATIONS (Reasoning Domain)
+       ================================================================
+       Construct: Mental rotation (Shepard & Metzler)
+       Type: Timed (90s), adaptive, Scoring Type B
+       ================================================================ */
+
+    const TaskRotations = {
+      timed: true,
+      duration: 90000,
+
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | RUNNING | COMPLETE
+      _timedAdaptive: null,
+      _prng: null,
+      _masterSeed: 0,
+      _trials: [],
+      _currentTrial: null,
+      _trialOnset: 0,
+      _startTime: 0,
+      _instructionAck: false,
+      _startTimestamp: 0,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._timedAdaptive = createTimedAdaptive({
+          startLevel: 1, floor: 1, ceiling: 15, durationMs: 90000
+        });
+        this._trials = [];
+        this._currentTrial = null;
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._timed = true;
+        this._startTimestamp = performance.now();
+      },
+
+      _getLevelParams(level) {
+        // Level 1-5: 3x3, 2 colors
+        // Level 6-10: 4x4, 3 colors
+        // Level 11-15: 5x5, 4 colors
+        let gridSize, numColors;
+        if (level <= 5) { gridSize = 3; numColors = 2; }
+        else if (level <= 10) { gridSize = 4; numColors = 3; }
+        else { gridSize = 5; numColors = 4; }
+        return { gridSize, numColors };
+      },
+
+      _generateGrid(size, numColors, prng) {
+        const grid = [];
+        for (let r = 0; r < size; r++) {
+          const row = [];
+          for (let c = 0; c < size; c++) {
+            row.push(Math.floor(prng() * numColors));
+          }
+          grid.push(row);
+        }
+        return grid;
+      },
+
+      _rotateGrid90(grid) {
+        const size = grid.length;
+        const rotated = [];
+        for (let c = 0; c < size; c++) {
+          const row = [];
+          for (let r = size - 1; r >= 0; r--) {
+            row.push(grid[r][c]);
+          }
+          rotated.push(row);
+        }
+        return rotated;
+      },
+
+      _mirrorGridH(grid) {
+        return grid.map(row => [...row].reverse());
+      },
+
+      _gridsEqual(a, b) {
+        if (a.length !== b.length) return false;
+        for (let r = 0; r < a.length; r++) {
+          for (let c = 0; c < a[r].length; c++) {
+            if (a[r][c] !== b[r][c]) return false;
+          }
+        }
+        return true;
+      },
+
+      _hasRotationalSymmetry(grid) {
+        const r90 = this._rotateGrid90(grid);
+        return this._gridsEqual(grid, r90);
+      },
+
+      _isAnyRotation(grid, original) {
+        let rotated = original;
+        for (let i = 0; i < 4; i++) {
+          rotated = this._rotateGrid90(rotated);
+          if (this._gridsEqual(grid, rotated)) return true;
+        }
+        return false;
+      },
+
+      _generateTrial() {
+        const level = this._timedAdaptive.currentLevel;
+        const { gridSize, numColors } = this._getLevelParams(level);
+        const prng = this._prng;
+
+        // Generate original grid, ensure no rotational symmetry
+        let original;
+        let attempts = 0;
+        do {
+          original = this._generateGrid(gridSize, numColors, prng);
+          attempts++;
+        } while (this._hasRotationalSymmetry(original) && attempts < 50);
+
+        // Decide same or different (maintain ~50/50 balance per block of 10)
+        const recentSame = this._trials.slice(-9).filter(t => t.isSame).length;
+        let isSame;
+        if (recentSame >= 5) isSame = false;
+        else if (this._trials.length % 10 - recentSame >= 5) isSame = true;
+        else isSame = prng() < 0.5;
+
+        let transformed;
+        let rotationDeg = 0;
+
+        if (isSame) {
+          // Rotate by 90, 180, or 270
+          const rotations = [1, 2, 3];
+          const rotCount = rotations[Math.floor(prng() * 3)];
+          rotationDeg = rotCount * 90;
+          transformed = original;
+          for (let i = 0; i < rotCount; i++) {
+            transformed = this._rotateGrid90(transformed);
+          }
+        } else {
+          // Mirror, then optionally rotate. Ensure mirror isn't any rotation of original.
+          let mirrored = this._mirrorGridH(original);
+          let rotCount = Math.floor(prng() * 4); // 0-3
+          transformed = mirrored;
+          for (let i = 0; i < rotCount; i++) {
+            transformed = this._rotateGrid90(transformed);
+          }
+
+          // Validate: mirror result must not equal any rotation of original
+          let validationAttempts = 0;
+          while (this._isAnyRotation(transformed, original) && validationAttempts < 20) {
+            // Regenerate with different rotation
+            rotCount = Math.floor(prng() * 4);
+            transformed = mirrored;
+            for (let i = 0; i < rotCount; i++) {
+              transformed = this._rotateGrid90(transformed);
+            }
+            validationAttempts++;
+            if (validationAttempts >= 10) {
+              // Regenerate from scratch
+              original = this._generateGrid(gridSize, numColors, prng);
+              mirrored = this._mirrorGridH(original);
+              transformed = mirrored;
+            }
+          }
+        }
+
+        return {
+          level: level,
+          gridSize: gridSize,
+          numColors: numColors,
+          original: original,
+          transformed: transformed,
+          isSame: isSame,
+          rotationDeg: rotationDeg
+        };
+      },
+
+      start() {
+        // Wait for instructions
+      },
+
+      _beginTask() {
+        this._state = 'RUNNING';
+        this._timedAdaptive.start();
+        this._startTime = performance.now();
+        this._currentTrial = this._generateTrial();
+        this._trialOnset = performance.now();
+        Canvas.clearHitRegions();
+      },
+
+      update(dt) {
+        if (this._state !== 'RUNNING') return;
+        if (this._timedAdaptive.isExpired()) {
+          this._state = 'COMPLETE';
+          Canvas.clearHitRegions();
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            this._beginTask();
+          }
+          return;
+        }
+
+        if (this._state === 'RUNNING') {
+          if (event.hitId === 'btn-same' || event.hitId === 'btn-different') {
+            if (!this._currentTrial) return;
+            const answeredSame = event.hitId === 'btn-same';
+            const correct = answeredSame === this._currentTrial.isSame;
+            const rt = event.timestamp - this._trialOnset;
+
+            this._trials.push({
+              trialIndex: this._trials.length,
+              level: this._currentTrial.level,
+              isSame: this._currentTrial.isSame,
+              response: answeredSame ? 'same' : 'different',
+              correct: correct,
+              rt: roundTo(rt, 1),
+              stimulusOnset: this._trialOnset,
+              gridSize: this._currentTrial.gridSize
+            });
+
+            this._timedAdaptive.isCorrect(correct);
+
+            // Next trial
+            this._currentTrial = this._generateTrial();
+            this._trialOnset = performance.now();
+            Canvas.clearHitRegions();
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Timer bar
+        const remaining = this._timedAdaptive.getRemainingMs();
+        const fraction = remaining / this.duration;
+        const barH = 8;
+        Canvas.drawRect(0, 0, Canvas.width, barH, { fill: '#ECF0F1' });
+        Canvas.drawRect(0, 0, Canvas.width * fraction, barH, {
+          fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+        });
+
+        // Time remaining & level
+        const secsLeft = Math.max(0, Math.ceil(remaining / 1000));
+        Canvas.drawText(secsLeft + 's', Canvas.width - 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'right'
+        });
+        Canvas.drawText('Level: ' + this._timedAdaptive.currentLevel, 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#2C3E50', align: 'left'
+        });
+
+        if (!this._currentTrial) return;
+
+        const trial = this._currentTrial;
+        const gridColors = ['#3498DB', '#E74C3C', '#27AE60', '#F1C40F'];
+        const cellSize = Math.min(60, (Canvas.width * 0.35) / trial.gridSize);
+        const gridW = trial.gridSize * cellSize;
+        const gridH = trial.gridSize * cellSize;
+        const gap = 60;
+
+        // Left panel (original)
+        const leftX = Canvas.width / 2 - gap / 2 - gridW;
+        const gridY = 60;
+
+        Canvas.drawText('Original', leftX + gridW / 2, gridY - 8, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+
+        this._renderGrid(trial.original, leftX, gridY + 10, cellSize, gridColors);
+
+        // Separator
+        Canvas.drawRect(Canvas.width / 2 - 1, gridY, 2, gridH + 10, { fill: '#DFE6E9' });
+
+        // Right panel (transformed)
+        const rightX = Canvas.width / 2 + gap / 2;
+
+        Canvas.drawText('Rotated?', rightX + gridW / 2, gridY - 8, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+
+        this._renderGrid(trial.transformed, rightX, gridY + 10, cellSize, gridColors);
+
+        // Response buttons
+        const btnW = 180, btnH = 56;
+        const btnGap = 30;
+        const totalBtnW = btnW * 2 + btnGap;
+        const btnY = Math.max(gridY + gridH + 50, Canvas.height * 0.75);
+        const sameBtnX = (Canvas.width - totalBtnW) / 2;
+        const diffBtnX = sameBtnX + btnW + btnGap;
+
+        Canvas.drawRect(sameBtnX, btnY, btnW, btnH, {
+          fill: '#27AE60', radius: 8
+        });
+        Canvas.drawText('Same', sameBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+
+        Canvas.drawRect(diffBtnX, btnY, btnW, btnH, {
+          fill: '#E74C3C', radius: 8
+        });
+        Canvas.drawText('Different', diffBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(sameBtnX, btnY, btnW, btnH, 'btn-same', 'rect');
+        Canvas.registerHitRegion(diffBtnX, btnY, btnW, btnH, 'btn-different', 'rect');
+      },
+
+      _renderGrid(grid, startX, startY, cellSize, colors) {
+        for (let r = 0; r < grid.length; r++) {
+          for (let c = 0; c < grid[r].length; c++) {
+            const colorIdx = grid[r][c];
+            Canvas.drawRect(
+              startX + c * cellSize + 1,
+              startY + r * cellSize + 1,
+              cellSize - 2,
+              cellSize - 2,
+              {
+                fill: colors[colorIdx] || '#BDC3C7',
+                radius: 3
+              }
+            );
+          }
+        }
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Rotations', Canvas.width / 2, Canvas.height / 2 - 120, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Two grids will be shown side by side.', Canvas.width / 2, Canvas.height / 2 - 60, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Decide if the right grid is a ROTATION', Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('of the left grid, or if it is MIRRORED.', Canvas.width / 2, Canvas.height / 2, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('You have 90 seconds. Difficulty increases with correct answers.', Canvas.width / 2, Canvas.height / 2 + 40, {
+          font: '15px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 80;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const correctCount = this._trials.filter(t => t.correct).length;
+        const incorrectCount = this._trials.filter(t => !t.correct).length;
+        const score = ScoreFunctions.typeB_weightedCMP(this._trials, { k: 2 });
+
+        Canvas.drawText('Time\'s Up!', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Score: ' + score, Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '22px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Correct: ' + correctCount + '  |  Incorrect: ' + incorrectCount,
+          Canvas.width / 2, Canvas.height / 2 + 5, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+        Canvas.drawText('Max Level: ' + Math.max(1, ...this._trials.map(t => t.level)),
+          Canvas.width / 2, Canvas.height / 2 + 30, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 70;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        const rawScore = ScoreFunctions.typeB_weightedCMP(this._trials, { k: 2 });
+        return {
+          taskId: 'rotations',
+          rawScore: rawScore,
+          trials: this._trials,
+          adaptiveTrials: this._timedAdaptive.getTrials(),
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            correct: this._trials.filter(t => t.correct).length,
+            errors: this._trials.filter(t => !t.correct).length,
+            finalScore: rawScore,
+            maxLevel: Math.max(1, ...this._trials.map(t => t.level)),
+            duration: this.duration,
+            paradigmVariant: 'mental_rotation_grid'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._trials = [];
+        this._currentTrial = null;
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12d. TASK: DIGIT SPAN (Verbal Domain)
+       ================================================================
+       Construct: Verbal short-term memory (WAIS Digit Span Forward)
+       Type: Untimed, adaptive (staircase), Scoring Type A
+       ================================================================ */
+
+    const TaskDigitSpan = {
+      timed: false,
+      duration: null,
+
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | PRESENTATION | RECALL | FEEDBACK | COMPLETE
+      _staircase: null,
+      _prng: null,
+      _masterSeed: 0,
+      _trialIndex: 0,
+      _sequence: [],
+      _enteredDigits: [],
+      _presentIndex: 0,
+      _presentTimer: 0,
+      _presentBlank: false,
+      _feedbackTimer: 0,
+      _feedbackCorrect: false,
+      _trials: [],
+      _startTimestamp: 0,
+      _numpadButtons: [],
+
+      // Timing constants
+      _DIGIT_SHOW_MS: 1000,
+      _DIGIT_BLANK_MS: 300,
+      _FEEDBACK_MS: 1200,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._staircase = createStaircase({ startLevel: 4, floor: 3, ceiling: 12 });
+        this._trialIndex = 0;
+        this._trials = [];
+        this._state = 'INSTRUCTIONS';
+        this._timed = false;
+        this._startTimestamp = performance.now();
+      },
+
+      start() {
+        // Wait for instructions
+      },
+
+      _generateSequence(length) {
+        const subSeed = Math.floor(this._prng() * 2147483647);
+        const subPrng = mulberry32(subSeed);
+
+        const digits = [];
+        let lastDigit = -1;
+        for (let i = 0; i < length; i++) {
+          let d;
+          do {
+            d = Math.floor(subPrng() * 10); // 0-9
+          } while (d === lastDigit);
+          digits.push(d);
+          lastDigit = d;
+        }
+        return digits;
+      },
+
+      _startTrial() {
+        const level = this._staircase.currentLevel;
+        this._sequence = this._generateSequence(level);
+        this._enteredDigits = [];
+        this._presentIndex = 0;
+        this._presentTimer = 0;
+        this._presentBlank = false;
+        this._state = 'PRESENTATION';
+      },
+
+      _buildNumpad() {
+        this._numpadButtons = [];
+        const btnW = 80, btnH = 60, gap = 8;
+        const cols = 3;
+        const totalW = cols * btnW + (cols - 1) * gap;
+
+        // Digit buttons: 1-9 in 3x3 grid, then 0, backspace, submit
+        const labels = ['1','2','3','4','5','6','7','8','9','0','back','ok'];
+        const startX = (Canvas.width - totalW) / 2;
+        const startY = Canvas.height * 0.48;
+
+        for (let i = 0; i < labels.length; i++) {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          this._numpadButtons.push({
+            x: startX + col * (btnW + gap),
+            y: startY + row * (btnH + gap),
+            w: btnW,
+            h: btnH,
+            label: labels[i],
+            id: 'num-' + labels[i]
+          });
+        }
+      },
+
+      _registerNumpadHitRegions() {
+        Canvas.clearHitRegions();
+        for (const btn of this._numpadButtons) {
+          Canvas.registerHitRegion(btn.x, btn.y, btn.w, btn.h, btn.id, 'rect');
+        }
+      },
+
+      update(dt) {
+        if (this._state === 'PRESENTATION') {
+          this._presentTimer += dt;
+
+          if (this._presentBlank) {
+            if (this._presentTimer >= this._DIGIT_BLANK_MS) {
+              this._presentTimer = 0;
+              this._presentBlank = false;
+              this._presentIndex++;
+
+              if (this._presentIndex >= this._sequence.length) {
+                // Presentation done, go to recall
+                this._state = 'RECALL';
+                this._enteredDigits = [];
+                this._buildNumpad();
+                this._registerNumpadHitRegions();
+              }
+            }
+          } else {
+            if (this._presentTimer >= this._DIGIT_SHOW_MS) {
+              this._presentTimer = 0;
+              this._presentBlank = true;
+            }
+          }
+        }
+
+        if (this._state === 'FEEDBACK') {
+          this._feedbackTimer -= dt;
+          if (this._feedbackTimer <= 0) {
+            if (this._staircase.isTerminated()) {
+              this._state = 'COMPLETE';
+            } else {
+              this._trialIndex++;
+              this._startTrial();
+            }
+          }
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            Canvas.clearHitRegions();
+            this._startTrial();
+          }
+          return;
+        }
+
+        if (this._state === 'RECALL') {
+          if (!event.hitId || !event.hitId.startsWith('num-')) return;
+
+          const key = event.hitId.replace('num-', '');
+
+          if (key === 'back') {
+            if (this._enteredDigits.length > 0) {
+              this._enteredDigits.pop();
+            }
+          } else if (key === 'ok') {
+            // Submit
+            if (this._enteredDigits.length > 0) {
+              this._evaluateRecall();
+            }
+          } else {
+            // Digit 0-9
+            if (this._enteredDigits.length < this._sequence.length) {
+              this._enteredDigits.push(parseInt(key));
+            }
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      _evaluateRecall() {
+        const correct = this._sequence.length === this._enteredDigits.length &&
+          this._sequence.every((d, i) => d === this._enteredDigits[i]);
+
+        this._trials.push({
+          trialIndex: this._trialIndex,
+          level: this._staircase.currentLevel,
+          sequence: [...this._sequence],
+          response: [...this._enteredDigits],
+          correct: correct,
+          timestamp: performance.now()
+        });
+
+        this._staircase.isCorrect(correct);
+        this._feedbackCorrect = correct;
+        this._feedbackTimer = this._FEEDBACK_MS;
+        this._state = 'FEEDBACK';
+        Canvas.clearHitRegions();
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Header
+        const level = this._staircase.currentLevel;
+        Canvas.drawText('Digit Span', Canvas.width / 2, 30, {
+          font: 'bold 24px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Length: ' + level + '  |  Trial: ' + (this._trialIndex + 1),
+          Canvas.width / 2, 62, {
+          font: '16px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+
+        if (this._state === 'PRESENTATION') {
+          // Show current digit (or blank)
+          if (!this._presentBlank && this._presentIndex < this._sequence.length) {
+            const digit = this._sequence[this._presentIndex];
+            Canvas.drawText(String(digit), Canvas.width / 2, Canvas.height * 0.35, {
+              font: 'bold 96px system-ui, sans-serif',
+              color: '#2C3E50',
+              align: 'center',
+              baseline: 'middle'
+            });
+          }
+          // Progress dots
+          const dotY = Canvas.height * 0.55;
+          const dotGap = 20;
+          const totalDotsW = (this._sequence.length - 1) * dotGap;
+          const dotStartX = Canvas.width / 2 - totalDotsW / 2;
+          for (let i = 0; i < this._sequence.length; i++) {
+            const fill = i < this._presentIndex ? '#2980B9' :
+                         i === this._presentIndex && !this._presentBlank ? '#2980B9' : '#DFE6E9';
+            Canvas.drawCircle(dotStartX + i * dotGap, dotY, 5, { fill: fill });
+          }
+          Canvas.drawText('Watch the digits...', Canvas.width / 2, Canvas.height - 60, {
+            font: '16px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+          });
+        }
+
+        if (this._state === 'RECALL') {
+          // Show entered digits at top
+          const enteredStr = this._enteredDigits.map(String).join('  ');
+          const placeholder = this._enteredDigits.length === 0 ? 'Tap digits below' : enteredStr;
+          const placeholderColor = this._enteredDigits.length === 0 ? '#BDC3C7' : '#2C3E50';
+
+          // Entry box
+          const boxW = Math.min(400, Canvas.width * 0.8);
+          const boxH = 60;
+          const boxX = (Canvas.width - boxW) / 2;
+          const boxY = Canvas.height * 0.2;
+          Canvas.drawRect(boxX, boxY, boxW, boxH, {
+            fill: '#F8F9FA', stroke: '#DFE6E9', strokeWidth: 2, radius: 8
+          });
+          Canvas.drawText(placeholder, Canvas.width / 2, boxY + boxH / 2, {
+            font: 'bold 32px system-ui, sans-serif',
+            color: placeholderColor,
+            align: 'center',
+            baseline: 'middle'
+          });
+
+          // Counter
+          Canvas.drawText(this._enteredDigits.length + ' / ' + this._sequence.length,
+            Canvas.width / 2, boxY + boxH + 16, {
+            font: '14px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+          });
+
+          // Numpad
+          if (this._numpadButtons.length === 0) this._buildNumpad();
+          for (const btn of this._numpadButtons) {
+            let fill = '#F8F9FA';
+            let textColor = '#2C3E50';
+            let label = btn.label;
+
+            if (btn.label === 'back') {
+              fill = '#FEF0E7';
+              textColor = '#E67E22';
+              label = '\u232B';  // backspace symbol
+            } else if (btn.label === 'ok') {
+              fill = '#27AE60';
+              textColor = '#FFFFFF';
+              label = '\u2713';  // checkmark
+            }
+
+            Canvas.drawRect(btn.x, btn.y, btn.w, btn.h, {
+              fill: fill, stroke: '#DFE6E9', strokeWidth: 1, radius: 6
+            });
+            Canvas.drawText(label, btn.x + btn.w / 2, btn.y + btn.h / 2, {
+              font: btn.label === 'back' || btn.label === 'ok'
+                ? 'bold 24px system-ui, sans-serif'
+                : 'bold 28px system-ui, sans-serif',
+              color: textColor,
+              align: 'center',
+              baseline: 'middle'
+            });
+          }
+        }
+
+        if (this._state === 'FEEDBACK') {
+          const msg = this._feedbackCorrect ? 'Correct!' : 'Incorrect';
+          const color = this._feedbackCorrect ? '#27AE60' : '#E74C3C';
+          Canvas.drawText(msg, Canvas.width / 2, Canvas.height * 0.35, {
+            font: 'bold 36px system-ui, sans-serif', color: color,
+            align: 'center', baseline: 'middle'
+          });
+
+          // Show correct sequence
+          const seqStr = this._sequence.map(String).join('  ');
+          Canvas.drawText('Correct: ' + seqStr, Canvas.width / 2, Canvas.height * 0.35 + 50, {
+            font: '20px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+          });
+
+          if (!this._feedbackCorrect) {
+            const respStr = this._enteredDigits.map(String).join('  ');
+            Canvas.drawText('Your answer: ' + respStr, Canvas.width / 2, Canvas.height * 0.35 + 85, {
+              font: '18px system-ui, sans-serif', color: '#E74C3C', align: 'center'
+            });
+          }
+        }
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Digit Span', Canvas.width / 2, Canvas.height / 2 - 120, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Digits will appear one at a time.', Canvas.width / 2, Canvas.height / 2 - 60, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Memorize the sequence, then enter them', Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('in the same order using the number pad.', Canvas.width / 2, Canvas.height / 2, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 50;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const score = this._staircase.getScore();
+        Canvas.drawText('Task Complete', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Average Span: ' + score, Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '22px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Trials: ' + this._trials.length, Canvas.width / 2, Canvas.height / 2 + 5, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 50;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        return {
+          taskId: 'digit_span',
+          rawScore: this._staircase.getScore(),
+          trials: this._trials,
+          staircaseTrials: this._staircase.getTrials(),
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            maxLevel: Math.max(0, ...this._trials.map(t => t.level)),
+            duration: performance.now() - this._startTimestamp,
+            paradigmVariant: 'visual_sequential'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._sequence = [];
+        this._enteredDigits = [];
+        this._numpadButtons = [];
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12e. TASK SCORING INTEGRATION
+       ================================================================
+       Wires task completion to the scoring pipeline and data storage.
+       ================================================================ */
+
+    const TaskScoringIntegration = {
+      _activeSessionId: null,
+      _activePatientId: null,
+
+      /**
+       * Launch a task with full scoring pipeline.
+       * Creates a session if needed, runs the task, scores on completion.
+       */
+      launchTask(taskId, patientId, config) {
+        config = config || {};
+
+        // Get patient info for scoring context
+        const patient = patientId ? DataLayer.getPatient(patientId) : null;
+        const age = patient ? DataLayer.getPatientAge(patientId) : (config.patientAge || 30);
+        const sex = patient ? patient.sex : (config.patientSex || 'male');
+
+        // Create session if we have a patient
+        if (patientId) {
+          this._activePatientId = patientId;
+          this._activeSessionId = DataLayer.createSession(patientId, 'single-task');
+        } else {
+          this._activePatientId = null;
+          this._activeSessionId = null;
+        }
+
+        // Add scoring context to config
+        config.patientAge = age;
+        config.patientSex = sex;
+        config.seed = config.seed || Math.floor(Math.random() * 2147483647);
+
+        // Store original endTask to wrap with scoring
+        const originalEndTask = TaskEngine.endTask.bind(TaskEngine);
+        const self = this;
+
+        TaskEngine.endTask = function() {
+          const task = TaskEngine.currentTask;
+          let results = null;
+
+          if (task && task.getResults) {
+            results = task.getResults();
+          }
+
+          if (task && task.cleanup) {
+            task.cleanup();
+          }
+
+          GameLoop.stop();
+          InactivityMonitor.stop();
+          Canvas.clear();
+          Canvas.clearHitRegions();
+          Canvas.hide();
+
+          TaskEngine.currentTask = null;
+          TaskEngine._paused = false;
+
+          // Restore original endTask
+          TaskEngine.endTask = originalEndTask;
+
+          // Process scoring
+          if (results) {
+            self._processResults(results, taskId, age, sex);
+          }
+
+          return results;
+        };
+
+        // Start the task
+        TaskEngine.startTask(taskId, config);
+      },
+
+      _processResults(results, taskId, age, sex) {
+        // Compute standard score
+        const rawScore = results.rawScore;
+        const standardScore = ScoringEngine.computeStandardScore(taskId, rawScore, age, sex);
+        const percentile = standardScore !== null ? ScoringEngine.computePercentile(standardScore) : null;
+        const classification = standardScore !== null ? ScoringEngine.computeClassification(standardScore) : null;
+
+        // Build validity data
+        const validityData = {
+          correct: results.trials ? results.trials.filter(t => t.correct).length : 0,
+          errors: results.trials ? results.trials.filter(t => !t.correct).length : 0,
+          finalScore: rawScore,
+          duration: results.metadata ? results.metadata.duration : 0
+        };
+        const validity = ScoringEngine.checkValidity(taskId, validityData);
+
+        // Store in session
+        const scoredResult = {
+          rawScore: rawScore,
+          standardScore: standardScore,
+          percentile: percentile,
+          classification: classification,
+          validity: validity,
+          trials: results.trials,
+          metadata: results.metadata
+        };
+
+        if (this._activeSessionId) {
+          DataLayer.addTaskResult(this._activeSessionId, taskId, scoredResult);
+        }
+
+        // Show results overlay
+        this._showResultsOverlay(taskId, scoredResult);
+      },
+
+      _showResultsOverlay(taskId, result) {
+        const displayName = NormativeData.displayNames[taskId] || taskId;
+        const domain = NormativeData.taskDomains[taskId] || 'Unknown';
+
+        // Create overlay element
+        const overlay = document.createElement('div');
+        overlay.id = 'results-overlay';
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.6);z-index:1500;display:flex;align-items:center;justify-content:center;';
+
+        const classColor = result.classification === 'above-average' ? '#27AE60' :
+                           result.classification === 'below-average' ? '#E74C3C' : '#95A5A6';
+
+        const percText = result.percentile
+          ? result.percentile.percentile + 'th [' + result.percentile.lower + '-' + result.percentile.upper + ']'
+          : 'N/A';
+
+        const validityIcon = result.validity && result.validity.valid ? 'Valid' : 'Check Flags';
+        const validityColor = result.validity && result.validity.valid ? '#27AE60' : '#F39C12';
+
+        overlay.innerHTML = `
+          <div style="background:white;border-radius:12px;padding:32px;max-width:420px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+            <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:4px;color:#2C3E50;">${displayName}</h2>
+            <div style="font-size:0.85rem;color:#7F8C8D;margin-bottom:20px;">Domain: ${domain}</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+              <div style="text-align:center;padding:12px;background:#F8F9FA;border-radius:8px;">
+                <div style="font-size:0.75rem;color:#7F8C8D;text-transform:uppercase;letter-spacing:0.05em;">Raw Score</div>
+                <div style="font-size:1.8rem;font-weight:700;color:#2C3E50;">${result.rawScore}</div>
+              </div>
+              <div style="text-align:center;padding:12px;background:#F8F9FA;border-radius:8px;">
+                <div style="font-size:0.75rem;color:#7F8C8D;text-transform:uppercase;letter-spacing:0.05em;">Standard Score</div>
+                <div style="font-size:1.8rem;font-weight:700;color:#2C3E50;">${result.standardScore !== null ? result.standardScore : 'N/A'}</div>
+              </div>
+              <div style="text-align:center;padding:12px;background:#F8F9FA;border-radius:8px;">
+                <div style="font-size:0.75rem;color:#7F8C8D;text-transform:uppercase;letter-spacing:0.05em;">Percentile</div>
+                <div style="font-size:1.1rem;font-weight:600;color:#2C3E50;">${percText}</div>
+              </div>
+              <div style="text-align:center;padding:12px;background:#F8F9FA;border-radius:8px;">
+                <div style="font-size:0.75rem;color:#7F8C8D;text-transform:uppercase;letter-spacing:0.05em;">Classification</div>
+                <div style="font-size:1.1rem;font-weight:600;color:${classColor};">${result.classification || 'N/A'}</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.85rem;color:${validityColor};margin-bottom:20px;">
+              Validity: ${validityIcon}
+              ${result.validity && result.validity.flags && result.validity.flags.length > 0
+                ? '<br><span style="font-size:0.75rem;color:#95A5A6;">' + result.validity.flags.join(', ') + '</span>'
+                : ''}
+            </div>
+
+            <button onclick="document.getElementById('results-overlay').remove();"
+              style="width:100%;padding:12px;background:#2980B9;color:white;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;min-height:44px;">
+              Done
+            </button>
+          </div>`;
+
+        document.body.appendChild(overlay);
+      }
+    };
+
+
+    /* ================================================================
        12. TASK ENGINE
        ================================================================ */
 
@@ -2174,6 +4074,12 @@
         return GameLoop;
       }
     };
+
+    // --- Register Phase 1 tasks ---
+    TaskEngine.registerTask('spatial_span', TaskSpatialSpan);
+    TaskEngine.registerTask('double_trouble', TaskDoubleTrouble);
+    TaskEngine.registerTask('rotations', TaskRotations);
+    TaskEngine.registerTask('digit_span', TaskDigitSpan);
 
 
     /* ================================================================
@@ -2754,7 +4660,7 @@
                 </div>
               </div>
               <div style="display:flex; gap:var(--space-2);">
-                <button class="btn btn--primary" onclick="App.showNotification('Session start will be implemented in Phase 1.', 'info')">New Session</button>
+                <button class="btn btn--primary" onclick="App.navigate('assessments'); App.showNotification('Select a task to begin a session for ${this._escapeHtml(p.name)}.', 'info')">New Session</button>
                 <button class="btn btn--danger" onclick="if(confirm('Delete patient?')){DataLayer.deletePatient('${p.id}');App.renderPatientList();App.showNotification('Patient deleted.','info');}">Delete</button>
               </div>
             </div>`;
@@ -2799,25 +4705,86 @@
         const container = document.getElementById('task-list');
         if (!container) return;
 
+        // Implemented tasks with descriptions
+        const implementedTasks = {
+          spatial_span:  { description: 'Spatial short-term memory. Memorize and reproduce sequences of flashing boxes on a grid.', scoringType: 'A (Staircase Avg)' },
+          double_trouble: { description: 'Response inhibition (Stroop). Match ink colors to word meanings under time pressure.', scoringType: 'C (Correct - Incorrect)' },
+          rotations:     { description: 'Mental rotation. Determine if two grids are rotations or mirror images.', scoringType: 'B (Weighted CMP)' },
+          digit_span:    { description: 'Verbal short-term memory. Memorize and recall sequences of digits in order.', scoringType: 'A (Staircase Avg)' }
+        };
+
+        const domainColors = {
+          STM: '#2980B9',
+          Reasoning: '#8E44AD',
+          Verbal: '#27AE60',
+          Concentration: '#E67E22'
+        };
+
         const taskIds = NormativeData.getTaskIds();
         container.innerHTML = taskIds.map(id => {
           const name = NormativeData.displayNames[id];
           const domain = NormativeData.taskDomains[id];
           const r_tt = NormativeData.getReliability(id);
+          const domainColor = domainColors[domain] || '#95A5A6';
+          const isImplemented = !!implementedTasks[id];
+          const info = implementedTasks[id];
+
+          const description = info
+            ? info.description
+            : 'This task will be implemented in a future phase.';
+
+          const badgeHtml = isImplemented
+            ? '<span style="display:inline-block;background:#27AE60;color:white;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;">READY</span>'
+            : '<span style="display:inline-block;background:#BDC3C7;color:white;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;">PLANNED</span>';
+
+          const buttonHtml = isImplemented
+            ? `<button class="btn btn--primary" style="font-size:0.85rem; min-height:38px; padding:var(--space-1) var(--space-4);"
+                onclick="App.launchDemoTask('${id}')">
+                Start
+              </button>`
+            : `<button class="btn" style="font-size:0.85rem; min-height:38px; padding:var(--space-1) var(--space-4); opacity:0.5;" disabled>
+                Coming Soon
+              </button>`;
+
           return `
-            <div class="card" style="padding:var(--space-4); cursor:default;">
-              <div style="font-weight:600; font-size:0.95rem;">${name}</div>
-              <div style="font-size:0.8rem; color:var(--color-text-secondary); margin-top:var(--space-1);">
-                Domain: ${domain} &middot; r<sub>tt</sub>=${r_tt}
+            <div class="card" style="padding:var(--space-4); cursor:default; border-left:4px solid ${domainColor}; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="font-weight:600; font-size:0.95rem;">${name}${badgeHtml}</div>
+                <div style="margin-top:var(--space-1);">
+                  <span style="display:inline-block;background:${domainColor}15;color:${domainColor};font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:4px;">${domain}</span>
+                  <span style="font-size:0.75rem; color:var(--color-text-secondary); margin-left:6px;">r<sub>tt</sub>=${r_tt}</span>
+                </div>
+                <p style="font-size:0.8rem; color:var(--color-text-secondary); margin-top:var(--space-2); line-height:1.4;">${description}</p>
               </div>
               <div style="margin-top:var(--space-3);">
-                <button class="btn" style="font-size:0.8rem; min-height:36px; padding:var(--space-1) var(--space-3);"
-                  onclick="App.showNotification('Task engine for ${name} will be implemented in Phase 1.', 'info')">
-                  Run Task
-                </button>
+                ${buttonHtml}
               </div>
             </div>`;
         }).join('');
+      },
+
+      /**
+       * Launch a task in demo mode (no patient required).
+       * Creates a temporary demo patient for scoring context.
+       */
+      launchDemoTask(taskId) {
+        // Check if we have any patients; if so, ask which one
+        const patients = DataLayer.listPatients();
+        if (patients.length === 0) {
+          // Create a demo patient on the fly
+          const demoId = DataLayer.createPatient({
+            name: 'Demo Participant',
+            dob: '1990-01-15',
+            sex: 'male',
+            notes: 'Auto-created demo participant for task testing'
+          });
+          TaskScoringIntegration.launchTask(taskId, demoId);
+          this.showNotification('Demo participant created. Starting ' + (NormativeData.displayNames[taskId] || taskId) + '...', 'info');
+        } else {
+          // Use first patient
+          TaskScoringIntegration.launchTask(taskId, patients[0].id);
+          this.showNotification('Starting ' + (NormativeData.displayNames[taskId] || taskId) + ' for ' + patients[0].name + '...', 'info');
+        }
       },
 
       _escapeHtml(str) {
