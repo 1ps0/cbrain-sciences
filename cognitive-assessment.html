@@ -593,7 +593,7 @@
         </li>
       </ul>
       <div class="sidebar__footer">
-        v0.2.0-alpha &middot; Phase 1 (4 tasks)
+        v0.3.0-alpha &middot; All 12 tasks
       </div>
     </nav>
 
@@ -5716,6 +5716,1938 @@
 
 
     /* ================================================================
+       12j. TASK: SPATIAL PLANNING (Reasoning Domain)
+       ================================================================
+       Construct: Planning and executive function (Tower of London)
+       Type: Timed (180s), adaptive, Scoring Type D
+       ================================================================ */
+
+    const TaskSpatialPlanning = {
+      timed: true,
+      duration: 180000,
+
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | RUNNING | COMPLETE
+      _timedAdaptive: null,
+      _prng: null,
+      _masterSeed: 0,
+      _puzzles: [],            // completed puzzle records
+      _currentPuzzle: null,    // {startState, goalState, optimalMoves}
+      _pegs: [[], [], []],     // current ball positions: array of 3 arrays
+      _goalPegs: [[], [], []], // goal ball positions
+      _selectedBall: null,     // {peg, color} of picked-up ball
+      _moveCount: 0,
+      _puzzleOnset: 0,
+      _startTime: 0,
+      _instructionAck: false,
+      _startTimestamp: 0,
+      _difficulty: 2,          // starts at 2 optimal moves
+      _bfsTable: null,         // BFS optimal move lookup
+
+      // Peg capacities
+      _PEG_CAPS: [3, 2, 1],
+      _BALL_COLORS: ['#E74C3C', '#3498DB', '#27AE60'],  // red, blue, green
+      _BALL_NAMES: ['R', 'B', 'G'],
+      _FEEDBACK_MS: 800,
+      _feedbackTimer: 0,
+      _feedbackSolved: false,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._timedAdaptive = createTimedAdaptive({
+          startLevel: 2, floor: 2, ceiling: 7, durationMs: 180000
+        });
+        this._puzzles = [];
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._timed = true;
+        this._startTimestamp = performance.now();
+        this._difficulty = 2;
+        this._selectedBall = null;
+        this._moveCount = 0;
+
+        // Build BFS table at init time
+        this._bfsTable = this._buildBFS();
+      },
+
+      start() {},
+
+      // --- BFS Solver ---
+      // State encoding: 3 balls (R=0, B=1, G=2) each on a peg (0,1,2) at a position
+      // We encode state as a string: positions of each ball = "peg:pos" sorted
+      // Simpler: state = array of [pegIdx for ball0, pegIdx for ball1, pegIdx for ball2]
+      // But we need stack positions too. Use canonical: peg contents as arrays.
+
+      _stateKey(pegs) {
+        // Key: contents of each peg joined
+        return pegs.map(p => p.join('')).join('|');
+      },
+
+      _clonePegs(pegs) {
+        return pegs.map(p => [...p]);
+      },
+
+      _isValidMove(pegs, fromPeg, toPeg) {
+        if (fromPeg === toPeg) return false;
+        if (pegs[fromPeg].length === 0) return false;
+        if (pegs[toPeg].length >= this._PEG_CAPS[toPeg]) return false;
+        return true;
+      },
+
+      _applyMove(pegs, fromPeg, toPeg) {
+        const newPegs = this._clonePegs(pegs);
+        const ball = newPegs[fromPeg].pop();
+        newPegs[toPeg].push(ball);
+        return newPegs;
+      },
+
+      _buildBFS() {
+        // Generate all valid states and BFS from every state to compute
+        // distances between all pairs. We'll store: for each state key, its distance
+        // to every other state. But that's expensive.
+        // Better approach: for each puzzle, run BFS from goal to find optimal moves to start.
+        // But we want it cached. Since state space is small (~216 valid states max),
+        // we can build a full distance table.
+
+        // Actually, let's just build a function that does BFS on demand and cache results.
+        // The state space is small enough that BFS per puzzle is instant.
+        const self = this;
+        return {
+          _cache: {},
+          getOptimalMoves(startPegs, goalPegs) {
+            const startKey = self._stateKey(startPegs);
+            const goalKey = self._stateKey(goalPegs);
+            const cacheKey = startKey + '=>' + goalKey;
+            if (this._cache[cacheKey] !== undefined) return this._cache[cacheKey];
+
+            // BFS from start to goal
+            const queue = [{ pegs: startPegs, dist: 0 }];
+            const visited = new Set();
+            visited.add(startKey);
+
+            while (queue.length > 0) {
+              const { pegs, dist } = queue.shift();
+              const key = self._stateKey(pegs);
+
+              if (key === goalKey) {
+                this._cache[cacheKey] = dist;
+                return dist;
+              }
+
+              // Generate all possible moves
+              for (let from = 0; from < 3; from++) {
+                for (let to = 0; to < 3; to++) {
+                  if (self._isValidMove(pegs, from, to)) {
+                    const newPegs = self._applyMove(pegs, from, to);
+                    const newKey = self._stateKey(newPegs);
+                    if (!visited.has(newKey)) {
+                      visited.add(newKey);
+                      queue.push({ pegs: newPegs, dist: dist + 1 });
+                    }
+                  }
+                }
+              }
+            }
+
+            this._cache[cacheKey] = -1; // unreachable
+            return -1;
+          }
+        };
+      },
+
+      _generatePuzzle(targetMoves) {
+        const prng = this._prng;
+        const balls = [0, 1, 2]; // R, B, G
+
+        // Generate a random goal state
+        const goalPegs = [[], [], []];
+        const shuffledBalls = shuffle([...balls], prng);
+        for (const ball of shuffledBalls) {
+          // Place each ball on a random peg that has capacity
+          const availPegs = [0, 1, 2].filter(p => goalPegs[p].length < this._PEG_CAPS[p]);
+          const pegIdx = availPegs[Math.floor(prng() * availPegs.length)];
+          goalPegs[pegIdx].push(ball);
+        }
+
+        // Now find a start state that is exactly targetMoves away from goal
+        // Strategy: BFS outward from goal state, collect all states at distance = targetMoves
+        const goalKey = this._stateKey(goalPegs);
+        const queue = [{ pegs: goalPegs, dist: 0 }];
+        const visited = new Map(); // key -> dist
+        visited.set(goalKey, 0);
+        const candidatesAtTarget = [];
+
+        while (queue.length > 0) {
+          const { pegs, dist } = queue.shift();
+
+          if (dist === targetMoves) {
+            candidatesAtTarget.push(this._clonePegs(pegs));
+            continue; // don't expand further
+          }
+
+          if (dist > targetMoves) break;
+
+          for (let from = 0; from < 3; from++) {
+            for (let to = 0; to < 3; to++) {
+              if (this._isValidMove(pegs, from, to)) {
+                const newPegs = this._applyMove(pegs, from, to);
+                const newKey = this._stateKey(newPegs);
+                if (!visited.has(newKey)) {
+                  visited.set(newKey, dist + 1);
+                  queue.push({ pegs: newPegs, dist: dist + 1 });
+                }
+              }
+            }
+          }
+        }
+
+        if (candidatesAtTarget.length === 0) {
+          // Fallback: use any state we found at max distance
+          const allStates = Array.from(visited.entries());
+          allStates.sort((a, b) => b[1] - a[1]);
+          // Pick one at max distance
+          const maxDist = allStates[0][1];
+          const maxStates = allStates.filter(e => e[1] === maxDist);
+          const chosen = maxStates[Math.floor(prng() * maxStates.length)];
+          // Parse the key back to pegs
+          const startPegs = chosen[0].split('|').map(s => s ? s.split('').map(Number) : []);
+          return {
+            startPegs: startPegs,
+            goalPegs: this._clonePegs(goalPegs),
+            optimalMoves: chosen[1]
+          };
+        }
+
+        const startPegs = candidatesAtTarget[Math.floor(prng() * candidatesAtTarget.length)];
+        return {
+          startPegs: startPegs,
+          goalPegs: this._clonePegs(goalPegs),
+          optimalMoves: targetMoves
+        };
+      },
+
+      _nextPuzzle() {
+        const level = this._timedAdaptive.currentLevel;
+        this._currentPuzzle = this._generatePuzzle(level);
+        this._pegs = this._clonePegs(this._currentPuzzle.startPegs);
+        this._goalPegs = this._clonePegs(this._currentPuzzle.goalPegs);
+        this._moveCount = 0;
+        this._selectedBall = null;
+        this._puzzleOnset = performance.now();
+        this._state = 'RUNNING';
+      },
+
+      _checkSolved() {
+        return this._stateKey(this._pegs) === this._stateKey(this._goalPegs);
+      },
+
+      _beginTask() {
+        this._state = 'RUNNING';
+        this._startTime = performance.now();
+        this._timedAdaptive.start();
+        this._nextPuzzle();
+      },
+
+      update(dt) {
+        if (this._state === 'RUNNING' || this._state === 'FEEDBACK') {
+          if (this._timedAdaptive.isExpired()) {
+            this._state = 'COMPLETE';
+            Canvas.clearHitRegions();
+            return;
+          }
+        }
+
+        if (this._state === 'FEEDBACK') {
+          this._feedbackTimer -= dt;
+          if (this._feedbackTimer <= 0) {
+            this._nextPuzzle();
+          }
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            Canvas.clearHitRegions();
+            this._beginTask();
+          }
+          return;
+        }
+
+        if (this._state === 'RUNNING') {
+          // Handle peg clicks
+          if (event.hitId && event.hitId.startsWith('peg-')) {
+            const pegIdx = parseInt(event.hitId.split('-')[1]);
+
+            if (this._selectedBall !== null) {
+              // Placing a ball
+              if (pegIdx === this._selectedBall.peg) {
+                // Put it back
+                this._pegs[this._selectedBall.peg].push(this._selectedBall.ball);
+                this._selectedBall = null;
+              } else if (this._pegs[pegIdx].length < this._PEG_CAPS[pegIdx]) {
+                // Valid move
+                this._pegs[pegIdx].push(this._selectedBall.ball);
+                this._selectedBall = null;
+                this._moveCount++;
+
+                // Check if solved
+                if (this._checkSolved()) {
+                  const optimal = this._currentPuzzle.optimalMoves;
+                  const efficiency = Math.max(0, 3 - (this._moveCount - optimal));
+                  const solved = true;
+                  const firstMoveLatency = this._puzzles.length === 0 ? 0 : 0; // tracked below
+
+                  this._puzzles.push({
+                    solved: true,
+                    movesUsed: this._moveCount,
+                    minMoves: optimal,
+                    efficiency: efficiency,
+                    rt: performance.now() - this._puzzleOnset,
+                    level: this._timedAdaptive.currentLevel,
+                    correct: this._moveCount <= optimal
+                  });
+
+                  // Adaptive: correct if solved within optimal + 1
+                  this._timedAdaptive.isCorrect(this._moveCount <= optimal + 1);
+
+                  this._feedbackSolved = true;
+                  this._feedbackTimer = this._FEEDBACK_MS;
+                  this._state = 'FEEDBACK';
+                  Canvas.clearHitRegions();
+                }
+              }
+              // else: peg full, do nothing
+            } else {
+              // Picking up a ball
+              if (this._pegs[pegIdx].length > 0) {
+                const ball = this._pegs[pegIdx].pop();
+                this._selectedBall = { peg: pegIdx, ball: ball };
+              }
+            }
+          }
+
+          // Give up / skip button
+          if (event.hitId === 'btn-skip') {
+            this._puzzles.push({
+              solved: false,
+              movesUsed: this._moveCount,
+              minMoves: this._currentPuzzle.optimalMoves,
+              efficiency: 0,
+              rt: performance.now() - this._puzzleOnset,
+              level: this._timedAdaptive.currentLevel,
+              correct: false
+            });
+            this._timedAdaptive.isCorrect(false);
+            this._feedbackSolved = false;
+            this._feedbackTimer = this._FEEDBACK_MS;
+            this._state = 'FEEDBACK';
+            Canvas.clearHitRegions();
+          }
+
+          // Reset button
+          if (event.hitId === 'btn-reset') {
+            this._pegs = this._clonePegs(this._currentPuzzle.startPegs);
+            this._moveCount = 0;
+            this._selectedBall = null;
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Timer bar
+        const remaining = this._timedAdaptive.getRemainingMs();
+        const total = 180000;
+        const fraction = Math.max(0, remaining / total);
+        const barH = 8;
+        Canvas.drawRect(0, 0, Canvas.width, barH, { fill: '#ECF0F1' });
+        Canvas.drawRect(0, 0, Canvas.width * fraction, barH, {
+          fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+        });
+
+        const secsLeft = Math.max(0, Math.ceil(remaining / 1000));
+        Canvas.drawText(secsLeft + 's', Canvas.width - 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'right'
+        });
+
+        Canvas.drawText('Spatial Planning', Canvas.width / 2, 16, {
+          font: 'bold 18px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+
+        Canvas.drawText('Moves: ' + this._moveCount + ' / Optimal: ' + this._currentPuzzle.optimalMoves,
+          20, 16, {
+          font: '14px system-ui, sans-serif', color: '#2C3E50', align: 'left'
+        });
+
+        // Draw goal state (smaller, at top)
+        this._drawPegsState(ctx, this._goalPegs, Canvas.width / 2, 70, 0.45, 'GOAL');
+
+        // Draw current state (main)
+        const mainY = Canvas.height * 0.42;
+        this._drawPegsState(ctx, this._pegs, Canvas.width / 2, mainY, 1.0, null);
+
+        // Draw selected ball floating near cursor area
+        if (this._selectedBall !== null) {
+          const ballR = 24;
+          Canvas.drawCircle(Canvas.width / 2, mainY - 110, ballR, {
+            fill: this._BALL_COLORS[this._selectedBall.ball],
+            stroke: '#2C3E50', strokeWidth: 3
+          });
+          Canvas.drawText(this._BALL_NAMES[this._selectedBall.ball],
+            Canvas.width / 2, mainY - 110, {
+            font: 'bold 16px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+          Canvas.drawText('Tap a peg to place', Canvas.width / 2, mainY - 80, {
+            font: '13px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+          });
+        }
+
+        // Register peg hit regions
+        Canvas.clearHitRegions();
+        const pegSpacing = 130;
+        const pegBaseY = mainY + 100;
+        for (let i = 0; i < 3; i++) {
+          const pegX = Canvas.width / 2 + (i - 1) * pegSpacing;
+          const pegW = 80;
+          const pegH = 160;
+          Canvas.registerHitRegion(pegX - pegW / 2, pegBaseY - pegH, pegW, pegH, 'peg-' + i, 'rect');
+        }
+
+        // Feedback overlay
+        if (this._state === 'FEEDBACK') {
+          const msg = this._feedbackSolved ? 'Solved!' : 'Skipped';
+          const color = this._feedbackSolved ? '#27AE60' : '#E74C3C';
+          Canvas.drawText(msg, Canvas.width / 2, Canvas.height - 60, {
+            font: 'bold 22px system-ui, sans-serif', color: color, align: 'center'
+          });
+        } else {
+          // Instruction text and buttons
+          Canvas.drawText('Tap a peg to pick up or place the top ball',
+            Canvas.width / 2, Canvas.height - 90, {
+            font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+          });
+
+          // Skip and Reset buttons
+          const skipW = 90, skipH = 36;
+          const resetW = 90, resetH = 36;
+          const btnBaseY = Canvas.height - 50;
+          const skipX = Canvas.width / 2 - 100;
+          const resetX = Canvas.width / 2 + 10;
+
+          Canvas.drawRect(skipX, btnBaseY, skipW, skipH, {
+            fill: '#F8F9FA', stroke: '#DFE6E9', strokeWidth: 1, radius: 6
+          });
+          Canvas.drawText('Skip', skipX + skipW / 2, btnBaseY + skipH / 2, {
+            font: '14px system-ui, sans-serif', color: '#7F8C8D',
+            align: 'center', baseline: 'middle'
+          });
+
+          Canvas.drawRect(resetX, btnBaseY, resetW, resetH, {
+            fill: '#F8F9FA', stroke: '#DFE6E9', strokeWidth: 1, radius: 6
+          });
+          Canvas.drawText('Reset', resetX + resetW / 2, btnBaseY + resetH / 2, {
+            font: '14px system-ui, sans-serif', color: '#7F8C8D',
+            align: 'center', baseline: 'middle'
+          });
+
+          Canvas.registerHitRegion(skipX, btnBaseY, skipW, skipH, 'btn-skip', 'rect');
+          Canvas.registerHitRegion(resetX, btnBaseY, resetW, resetH, 'btn-reset', 'rect');
+        }
+      },
+
+      _drawPegsState(ctx, pegs, cx, cy, scale, label) {
+        const pegSpacing = 130 * scale;
+        const ballR = 24 * scale;
+        const pegW = 10 * scale;
+        const pegBaseY = cy + 50 * scale;
+
+        if (label) {
+          Canvas.drawText(label, cx, cy - 60 * scale, {
+            font: 'bold ' + Math.round(14 * scale) + 'px system-ui, sans-serif',
+            color: '#95A5A6', align: 'center'
+          });
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const pegX = cx + (i - 1) * pegSpacing;
+          const maxH = this._PEG_CAPS[i];
+
+          // Draw peg stick
+          const stickH = maxH * ballR * 2 + 10 * scale;
+          Canvas.drawRect(pegX - pegW / 2, pegBaseY - stickH, pegW, stickH, {
+            fill: '#BDC3C7', radius: 2
+          });
+
+          // Draw base
+          Canvas.drawRect(pegX - 35 * scale, pegBaseY, 70 * scale, 8 * scale, {
+            fill: '#95A5A6', radius: 3
+          });
+
+          // Draw balls stacked on peg
+          for (let j = 0; j < pegs[i].length; j++) {
+            const ballIdx = pegs[i][j];
+            const ballY = pegBaseY - ballR - j * ballR * 2;
+            Canvas.drawCircle(pegX, ballY, ballR, {
+              fill: this._BALL_COLORS[ballIdx],
+              stroke: '#2C3E50', strokeWidth: 2 * scale
+            });
+            Canvas.drawText(this._BALL_NAMES[ballIdx], pegX, ballY, {
+              font: 'bold ' + Math.round(14 * scale) + 'px system-ui, sans-serif',
+              color: '#FFFFFF', align: 'center', baseline: 'middle'
+            });
+          }
+
+          // Capacity indicator
+          Canvas.drawText('max ' + maxH, pegX, pegBaseY + 14 * scale, {
+            font: Math.round(11 * scale) + 'px system-ui, sans-serif',
+            color: '#BDC3C7', align: 'center'
+          });
+        }
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Spatial Planning', Canvas.width / 2, Canvas.height / 2 - 140, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Rearrange colored balls on pegs to match', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('the goal pattern shown at the top.', Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Tap a peg to pick up the top ball,', Canvas.width / 2, Canvas.height / 2 - 10, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('then tap another peg to place it.', Canvas.width / 2, Canvas.height / 2 + 20, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Pegs have different capacities (3, 2, 1).', Canvas.width / 2, Canvas.height / 2 + 50, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+        Canvas.drawText('You have 3 minutes. Solve in minimum moves!', Canvas.width / 2, Canvas.height / 2 + 80, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 120;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const solvedPuzzles = this._puzzles.filter(p => p.solved);
+        const optimalCount = this._puzzles.filter(p => p.solved && p.movesUsed <= p.minMoves).length;
+        const totalEfficiency = this._puzzles.reduce((sum, p) => sum + (p.efficiency || 0), 0);
+
+        Canvas.drawText('Time\'s Up!', Canvas.width / 2, Canvas.height / 2 - 100, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Puzzles Solved: ' + solvedPuzzles.length + ' / ' + this._puzzles.length,
+          Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '22px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Optimally Solved: ' + optimalCount,
+          Canvas.width / 2, Canvas.height / 2 - 15, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Total Efficiency: ' + totalEfficiency,
+          Canvas.width / 2, Canvas.height / 2 + 15, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 60;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        const optimalCount = this._puzzles.filter(p => p.solved && p.movesUsed <= p.minMoves).length;
+        const totalEfficiency = this._puzzles.reduce((sum, p) => sum + (p.efficiency || 0), 0);
+
+        return {
+          taskId: 'spatial_planning',
+          rawScore: optimalCount,
+          trials: this._puzzles,
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalPuzzles: this._puzzles.length,
+            solvedCount: this._puzzles.filter(p => p.solved).length,
+            optimalCount: optimalCount,
+            totalEfficiency: totalEfficiency,
+            duration: this.duration,
+            paradigmVariant: 'tower_of_london'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._puzzles = [];
+        this._selectedBall = null;
+        this._pegs = [[], [], []];
+        this._goalPegs = [[], [], []];
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12k. TASK: POLYGONS (Reasoning Domain)
+       ================================================================
+       Construct: Visuospatial processing
+       Type: Timed (90s), adaptive, Scoring Type B
+       ================================================================ */
+
+    const TaskPolygons = {
+      timed: true,
+      duration: 90000,
+
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | RUNNING | FEEDBACK | COMPLETE
+      _timedAdaptive: null,
+      _prng: null,
+      _masterSeed: 0,
+      _trials: [],
+      _currentShapes: [],      // array of polygon vertex arrays for left panel
+      _targetShape: null,       // polygon for right panel
+      _isSameTrial: false,
+      _trialOnset: 0,
+      _startTime: 0,
+      _feedbackTimer: 0,
+      _feedbackCorrect: false,
+      _instructionAck: false,
+      _startTimestamp: 0,
+
+      _SHAPE_COLORS: [
+        'rgba(231, 76, 60, 0.4)',   // red
+        'rgba(52, 152, 219, 0.4)',  // blue
+        'rgba(46, 204, 113, 0.4)',  // green
+        'rgba(241, 196, 15, 0.4)',  // yellow
+        'rgba(155, 89, 182, 0.4)',  // purple
+        'rgba(230, 126, 34, 0.4)'   // orange
+      ],
+      _SHAPE_STROKES: [
+        '#E74C3C', '#3498DB', '#2ECC71', '#F1C40F', '#9B59B6', '#E67E22'
+      ],
+      _FEEDBACK_MS: 800,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._timedAdaptive = createTimedAdaptive({
+          startLevel: 1, floor: 1, ceiling: 15, durationMs: 90000
+        });
+        this._trials = [];
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._timed = true;
+        this._startTimestamp = performance.now();
+      },
+
+      start() {},
+
+      _getLevelConfig(level) {
+        let numShapes, distractorDifficulty;
+        if (level <= 3) { numShapes = 2; distractorDifficulty = 'easy'; }
+        else if (level <= 7) { numShapes = 3; distractorDifficulty = 'medium'; }
+        else if (level <= 11) { numShapes = 4; distractorDifficulty = 'hard'; }
+        else { numShapes = 5; distractorDifficulty = 'extreme'; }
+        return { numShapes, distractorDifficulty };
+      },
+
+      _generatePolygon(sides, cx, cy, avgRadius, irregularity, prng) {
+        const vertices = [];
+        const angleStep = (Math.PI * 2) / sides;
+        const startAngle = prng() * Math.PI * 2;
+
+        for (let i = 0; i < sides; i++) {
+          const angle = startAngle + i * angleStep + (prng() - 0.5) * irregularity * angleStep;
+          const radius = avgRadius * (0.7 + prng() * 0.6);
+          vertices.push({
+            x: cx + Math.cos(angle) * radius,
+            y: cy + Math.sin(angle) * radius
+          });
+        }
+        return vertices;
+      },
+
+      _generateTrial(level) {
+        const prng = this._prng;
+        const config = this._getLevelConfig(level);
+        const isSame = prng() < 0.5;
+        this._isSameTrial = isSame;
+
+        // Generate overlapping shapes for left panel
+        const panelW = 200;
+        const panelH = 200;
+        const shapes = [];
+
+        for (let i = 0; i < config.numShapes; i++) {
+          const sides = 4 + Math.floor(prng() * 5); // 4-8 sides
+          const cx = panelW / 2 + (prng() - 0.5) * 60;
+          const cy = panelH / 2 + (prng() - 0.5) * 60;
+          const avgRadius = 40 + prng() * 25;
+          const irregularity = 0.2 + prng() * 0.3;
+          const vertices = this._generatePolygon(sides, cx, cy, avgRadius, irregularity, prng);
+          shapes.push({
+            vertices: vertices,
+            colorIdx: i % this._SHAPE_COLORS.length,
+            sides: sides
+          });
+        }
+
+        this._currentShapes = shapes;
+
+        if (isSame) {
+          // Target = exact copy of one of the shapes
+          const targetIdx = Math.floor(prng() * shapes.length);
+          this._targetShape = {
+            vertices: shapes[targetIdx].vertices.map(v => ({ x: v.x, y: v.y })),
+            colorIdx: shapes[targetIdx].colorIdx,
+            sides: shapes[targetIdx].sides
+          };
+        } else {
+          // Distractor: same side count as one shape but different vertices
+          const baseIdx = Math.floor(prng() * shapes.length);
+          const baseSides = shapes[baseIdx].sides;
+          const cx = panelW / 2 + (prng() - 0.5) * 40;
+          const cy = panelH / 2 + (prng() - 0.5) * 40;
+
+          let avgRadius, irregularity;
+          if (config.distractorDifficulty === 'easy') {
+            avgRadius = 30 + prng() * 40;  // noticeably different size
+            irregularity = 0.4 + prng() * 0.4;
+          } else if (config.distractorDifficulty === 'medium') {
+            avgRadius = 35 + prng() * 30;
+            irregularity = 0.3 + prng() * 0.3;
+          } else if (config.distractorDifficulty === 'hard') {
+            // Similar size to the base shape
+            const baseAvg = this._estimateAvgRadius(shapes[baseIdx].vertices, panelW / 2, panelH / 2);
+            avgRadius = baseAvg * (0.85 + prng() * 0.3);
+            irregularity = 0.2 + prng() * 0.25;
+          } else {
+            // Extreme: very similar
+            const baseAvg = this._estimateAvgRadius(shapes[baseIdx].vertices, panelW / 2, panelH / 2);
+            avgRadius = baseAvg * (0.92 + prng() * 0.16);
+            irregularity = 0.15 + prng() * 0.2;
+          }
+
+          const vertices = this._generatePolygon(baseSides, cx, cy, avgRadius, irregularity, prng);
+          this._targetShape = {
+            vertices: vertices,
+            colorIdx: shapes[baseIdx].colorIdx,
+            sides: baseSides
+          };
+        }
+
+        this._trialOnset = performance.now();
+        this._state = 'RUNNING';
+      },
+
+      _estimateAvgRadius(vertices, cx, cy) {
+        let sum = 0;
+        for (const v of vertices) {
+          sum += Math.sqrt((v.x - cx) ** 2 + (v.y - cy) ** 2);
+        }
+        return sum / vertices.length;
+      },
+
+      _beginTask() {
+        this._state = 'RUNNING';
+        this._startTime = performance.now();
+        this._timedAdaptive.start();
+        this._generateTrial(this._timedAdaptive.currentLevel);
+      },
+
+      update(dt) {
+        if (this._state === 'RUNNING' || this._state === 'FEEDBACK') {
+          if (this._timedAdaptive.isExpired()) {
+            this._state = 'COMPLETE';
+            Canvas.clearHitRegions();
+            return;
+          }
+        }
+
+        if (this._state === 'FEEDBACK') {
+          this._feedbackTimer -= dt;
+          if (this._feedbackTimer <= 0) {
+            this._generateTrial(this._timedAdaptive.currentLevel);
+          }
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            Canvas.clearHitRegions();
+            this._beginTask();
+          }
+          return;
+        }
+
+        if (this._state === 'RUNNING') {
+          if (event.hitId === 'btn-same' || event.hitId === 'btn-different') {
+            const respondedSame = event.hitId === 'btn-same';
+            const correct = respondedSame === this._isSameTrial;
+            const rt = event.timestamp - this._trialOnset;
+            const level = this._timedAdaptive.currentLevel;
+
+            this._trials.push({
+              trialIndex: this._trials.length,
+              level: level,
+              correct: correct,
+              isSameTrial: this._isSameTrial,
+              response: respondedSame ? 'same' : 'different',
+              rt: roundTo(rt, 1),
+              timestamp: performance.now()
+            });
+
+            this._timedAdaptive.isCorrect(correct);
+            this._feedbackCorrect = correct;
+            this._feedbackTimer = this._FEEDBACK_MS;
+            this._state = 'FEEDBACK';
+            Canvas.clearHitRegions();
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Timer bar
+        const remaining = this._timedAdaptive.getRemainingMs();
+        const total = 90000;
+        const fraction = Math.max(0, remaining / total);
+        const barH = 8;
+        Canvas.drawRect(0, 0, Canvas.width, barH, { fill: '#ECF0F1' });
+        Canvas.drawRect(0, 0, Canvas.width * fraction, barH, {
+          fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+        });
+
+        const secsLeft = Math.max(0, Math.ceil(remaining / 1000));
+        Canvas.drawText(secsLeft + 's', Canvas.width - 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'right'
+        });
+
+        Canvas.drawText('Level: ' + this._timedAdaptive.currentLevel, 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#2C3E50', align: 'left'
+        });
+
+        Canvas.drawText('Polygons', Canvas.width / 2, 16, {
+          font: 'bold 18px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+
+        // Draw two panels side by side
+        const panelW = 200;
+        const panelH = 200;
+        const gap = 80;
+        const totalW = panelW * 2 + gap;
+        const leftX = (Canvas.width - totalW) / 2;
+        const rightX = leftX + panelW + gap;
+        const panelY = (Canvas.height - panelH) / 2 - 20;
+
+        // Left panel: overlapping shapes
+        Canvas.drawRect(leftX, panelY, panelW, panelH, {
+          fill: '#FAFAFA', stroke: '#E0E0E0', strokeWidth: 1, radius: 8
+        });
+
+        for (const shape of this._currentShapes) {
+          this._drawPolygon(ctx, shape.vertices, leftX, panelY,
+            this._SHAPE_COLORS[shape.colorIdx], this._SHAPE_STROKES[shape.colorIdx]);
+        }
+
+        // Right panel: target shape
+        Canvas.drawRect(rightX, panelY, panelW, panelH, {
+          fill: '#FAFAFA', stroke: '#E0E0E0', strokeWidth: 1, radius: 8
+        });
+
+        if (this._targetShape) {
+          this._drawPolygon(ctx, this._targetShape.vertices, rightX, panelY,
+            this._SHAPE_COLORS[this._targetShape.colorIdx],
+            this._SHAPE_STROKES[this._targetShape.colorIdx]);
+        }
+
+        // Labels
+        Canvas.drawText('Overlapping Shapes', leftX + panelW / 2, panelY - 10, {
+          font: '13px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+        Canvas.drawText('Target Shape', rightX + panelW / 2, panelY - 10, {
+          font: '13px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        // Response buttons
+        const btnW = 140, btnH = 50;
+        const btnGap = 40;
+        const btnTotalW = btnW * 2 + btnGap;
+        const btnY = panelY + panelH + 30;
+        const sameBtnX = (Canvas.width - btnTotalW) / 2;
+        const diffBtnX = sameBtnX + btnW + btnGap;
+
+        if (this._state === 'FEEDBACK') {
+          const msg = this._feedbackCorrect ? 'Correct!' : 'Incorrect';
+          const color = this._feedbackCorrect ? '#27AE60' : '#E74C3C';
+          Canvas.drawText(msg, Canvas.width / 2, btnY + btnH / 2, {
+            font: 'bold 20px system-ui, sans-serif', color: color,
+            align: 'center', baseline: 'middle'
+          });
+        } else {
+          Canvas.drawRect(sameBtnX, btnY, btnW, btnH, {
+            fill: '#2980B9', radius: 8
+          });
+          Canvas.drawText('SAME', sameBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+            font: 'bold 18px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+
+          Canvas.drawRect(diffBtnX, btnY, btnW, btnH, {
+            fill: '#8E44AD', radius: 8
+          });
+          Canvas.drawText('DIFFERENT', diffBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+            font: 'bold 18px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+
+          Canvas.clearHitRegions();
+          Canvas.registerHitRegion(sameBtnX, btnY, btnW, btnH, 'btn-same', 'rect');
+          Canvas.registerHitRegion(diffBtnX, btnY, btnW, btnH, 'btn-different', 'rect');
+        }
+      },
+
+      _drawPolygon(ctx, vertices, panelX, panelY, fillColor, strokeColor) {
+        ctx.save();
+        ctx.translate(panelX, panelY);
+        ctx.beginPath();
+        for (let i = 0; i < vertices.length; i++) {
+          if (i === 0) ctx.moveTo(vertices[i].x, vertices[i].y);
+          else ctx.lineTo(vertices[i].x, vertices[i].y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Polygons', Canvas.width / 2, Canvas.height / 2 - 140, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Overlapping shapes appear on the left.', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('A single shape appears on the right.', Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Is the right shape identical to one on the left?', Canvas.width / 2, Canvas.height / 2 - 10, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('You have 90 seconds. Difficulty increases.', Canvas.width / 2, Canvas.height / 2 + 30, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 80;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const correctTrials = this._trials.filter(t => t.correct);
+        const score = ScoreFunctions.typeB_weightedCMP(this._trials, { k: 2 });
+        const totalTrials = this._trials.length;
+        const correctCount = correctTrials.length;
+
+        Canvas.drawText('Time\'s Up!', Canvas.width / 2, Canvas.height / 2 - 100, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Score: ' + score, Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '22px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Correct: ' + correctCount + '  |  Total: ' + totalTrials,
+          Canvas.width / 2, Canvas.height / 2 - 15, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Max Level: ' + Math.max(1, ...this._trials.map(t => t.level)),
+          Canvas.width / 2, Canvas.height / 2 + 15, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 60;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        const rawScore = ScoreFunctions.typeB_weightedCMP(this._trials, { k: 2 });
+
+        return {
+          taskId: 'polygons',
+          rawScore: rawScore,
+          trials: this._trials,
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            correctCount: this._trials.filter(t => t.correct).length,
+            maxLevel: Math.max(1, ...this._trials.map(t => t.level)),
+            duration: this.duration,
+            paradigmVariant: 'overlapping_figures'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._trials = [];
+        this._currentShapes = [];
+        this._targetShape = null;
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12l. TASK: FEATURE MATCH (Concentration Domain)
+       ================================================================
+       Construct: Attention / perceptual speed
+       Type: Timed (90s), adaptive, Scoring Type B
+       ================================================================ */
+
+    const TaskFeatureMatch = {
+      timed: true,
+      duration: 90000,
+
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | RUNNING | FEEDBACK | COMPLETE
+      _timedAdaptive: null,
+      _prng: null,
+      _masterSeed: 0,
+      _trials: [],
+      _leftGrid: [],           // 2D array of {shape, color, rotation}
+      _rightGrid: [],
+      _isSameTrial: false,
+      _diffCell: null,          // {row, col} of the differing cell
+      _gridSize: 2,
+      _trialOnset: 0,
+      _startTime: 0,
+      _feedbackTimer: 0,
+      _feedbackCorrect: false,
+      _instructionAck: false,
+      _startTimestamp: 0,
+      _trialBlockCount: 0,     // for block-balanced same/different
+
+      _SHAPES: ['circle', 'triangle', 'square', 'diamond', 'star', 'cross'],
+      _COLORS: ['#E74C3C', '#3498DB', '#27AE60', '#F1C40F', '#9B59B6', '#E67E22'],
+      _FEEDBACK_MS: 600,
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._timedAdaptive = createTimedAdaptive({
+          startLevel: 1, floor: 1, ceiling: 15, durationMs: 90000
+        });
+        this._trials = [];
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._timed = true;
+        this._startTimestamp = performance.now();
+        this._trialBlockCount = 0;
+      },
+
+      start() {},
+
+      _getGridSize(level) {
+        if (level <= 3) return 2;
+        if (level <= 7) return 3;
+        if (level <= 11) return 4;
+        return 5;
+      },
+
+      _generateTrial(level) {
+        const prng = this._prng;
+        this._gridSize = this._getGridSize(level);
+        const gs = this._gridSize;
+
+        // Block-balanced: alternate same/different in blocks of 10
+        this._trialBlockCount++;
+        const blockPos = ((this._trialBlockCount - 1) % 10);
+        // First 5 in block: predetermined pattern, last 5: inverse
+        const isSame = blockPos < 5 ? (blockPos % 2 === 0) : (blockPos % 2 === 1);
+        // Add randomness: 50% swap
+        this._isSameTrial = prng() < 0.5 ? isSame : !isSame;
+
+        // Generate left grid
+        this._leftGrid = [];
+        for (let r = 0; r < gs; r++) {
+          const row = [];
+          for (let c = 0; c < gs; c++) {
+            row.push({
+              shape: this._SHAPES[Math.floor(prng() * this._SHAPES.length)],
+              color: this._COLORS[Math.floor(prng() * this._COLORS.length)],
+              rotation: Math.floor(prng() * 4) * 90
+            });
+          }
+          this._leftGrid.push(row);
+        }
+
+        // Generate right grid
+        if (this._isSameTrial) {
+          // Identical copy
+          this._rightGrid = this._leftGrid.map(row =>
+            row.map(cell => ({ ...cell }))
+          );
+          this._diffCell = null;
+        } else {
+          // Copy then change one cell
+          this._rightGrid = this._leftGrid.map(row =>
+            row.map(cell => ({ ...cell }))
+          );
+          const diffR = Math.floor(prng() * gs);
+          const diffC = Math.floor(prng() * gs);
+          this._diffCell = { row: diffR, col: diffC };
+
+          // Type of difference depends on difficulty
+          if (level <= 5) {
+            // Easy: swap to a completely different shape
+            let newShape;
+            do {
+              newShape = this._SHAPES[Math.floor(prng() * this._SHAPES.length)];
+            } while (newShape === this._rightGrid[diffR][diffC].shape);
+            this._rightGrid[diffR][diffC].shape = newShape;
+            // Also change color for visibility
+            let newColor;
+            do {
+              newColor = this._COLORS[Math.floor(prng() * this._COLORS.length)];
+            } while (newColor === this._rightGrid[diffR][diffC].color);
+            this._rightGrid[diffR][diffC].color = newColor;
+          } else if (level <= 10) {
+            // Medium: change color only
+            let newColor;
+            do {
+              newColor = this._COLORS[Math.floor(prng() * this._COLORS.length)];
+            } while (newColor === this._rightGrid[diffR][diffC].color);
+            this._rightGrid[diffR][diffC].color = newColor;
+          } else {
+            // Hard: change rotation only (subtle)
+            const oldRot = this._rightGrid[diffR][diffC].rotation;
+            let newRot;
+            do {
+              newRot = Math.floor(prng() * 4) * 90;
+            } while (newRot === oldRot);
+            this._rightGrid[diffR][diffC].rotation = newRot;
+          }
+        }
+
+        this._trialOnset = performance.now();
+        this._state = 'RUNNING';
+      },
+
+      _beginTask() {
+        this._state = 'RUNNING';
+        this._startTime = performance.now();
+        this._timedAdaptive.start();
+        this._generateTrial(this._timedAdaptive.currentLevel);
+      },
+
+      update(dt) {
+        if (this._state === 'RUNNING' || this._state === 'FEEDBACK') {
+          if (this._timedAdaptive.isExpired()) {
+            this._state = 'COMPLETE';
+            Canvas.clearHitRegions();
+            return;
+          }
+        }
+
+        if (this._state === 'FEEDBACK') {
+          this._feedbackTimer -= dt;
+          if (this._feedbackTimer <= 0) {
+            this._generateTrial(this._timedAdaptive.currentLevel);
+          }
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            Canvas.clearHitRegions();
+            this._beginTask();
+          }
+          return;
+        }
+
+        if (this._state === 'RUNNING') {
+          if (event.hitId === 'btn-same' || event.hitId === 'btn-different') {
+            const respondedSame = event.hitId === 'btn-same';
+            const correct = respondedSame === this._isSameTrial;
+            const rt = event.timestamp - this._trialOnset;
+            const level = this._timedAdaptive.currentLevel;
+
+            this._trials.push({
+              trialIndex: this._trials.length,
+              level: level,
+              correct: correct,
+              isSameTrial: this._isSameTrial,
+              response: respondedSame ? 'same' : 'different',
+              gridSize: this._gridSize,
+              rt: roundTo(rt, 1),
+              timestamp: performance.now()
+            });
+
+            this._timedAdaptive.isCorrect(correct);
+            this._feedbackCorrect = correct;
+            this._feedbackTimer = this._FEEDBACK_MS;
+            this._state = 'FEEDBACK';
+            Canvas.clearHitRegions();
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Timer bar
+        const remaining = this._timedAdaptive.getRemainingMs();
+        const total = 90000;
+        const fraction = Math.max(0, remaining / total);
+        const barH = 8;
+        Canvas.drawRect(0, 0, Canvas.width, barH, { fill: '#ECF0F1' });
+        Canvas.drawRect(0, 0, Canvas.width * fraction, barH, {
+          fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+        });
+
+        const secsLeft = Math.max(0, Math.ceil(remaining / 1000));
+        Canvas.drawText(secsLeft + 's', Canvas.width - 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'right'
+        });
+
+        Canvas.drawText('Level: ' + this._timedAdaptive.currentLevel, 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#2C3E50', align: 'left'
+        });
+
+        Canvas.drawText('Feature Match', Canvas.width / 2, 16, {
+          font: 'bold 18px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+
+        // Draw two grids side by side
+        const gs = this._gridSize;
+        const cellSize = Math.min(60, Math.floor((Canvas.height - 200) / gs), Math.floor((Canvas.width / 2 - 80) / gs));
+        const gridW = gs * cellSize;
+        const gap = 50;
+        const totalW = gridW * 2 + gap;
+        const leftGridX = (Canvas.width - totalW) / 2;
+        const rightGridX = leftGridX + gridW + gap;
+        const gridY = 50;
+
+        // Left grid
+        this._drawGrid(ctx, this._leftGrid, leftGridX, gridY, cellSize);
+        // Right grid
+        this._drawGrid(ctx, this._rightGrid, rightGridX, gridY, cellSize);
+
+        // Labels
+        Canvas.drawText('Grid A', leftGridX + gridW / 2, gridY + gridW + 15, {
+          font: '13px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+        Canvas.drawText('Grid B', rightGridX + gridW / 2, gridY + gridW + 15, {
+          font: '13px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        // Response buttons
+        const btnW = 140, btnH = 50;
+        const btnGap = 40;
+        const btnTotalW = btnW * 2 + btnGap;
+        const btnY = gridY + gridW + 40;
+        const sameBtnX = (Canvas.width - btnTotalW) / 2;
+        const diffBtnX = sameBtnX + btnW + btnGap;
+
+        if (this._state === 'FEEDBACK') {
+          const msg = this._feedbackCorrect ? 'Correct!' : 'Incorrect';
+          const color = this._feedbackCorrect ? '#27AE60' : '#E74C3C';
+          Canvas.drawText(msg, Canvas.width / 2, btnY + btnH / 2, {
+            font: 'bold 20px system-ui, sans-serif', color: color,
+            align: 'center', baseline: 'middle'
+          });
+        } else {
+          Canvas.drawRect(sameBtnX, btnY, btnW, btnH, {
+            fill: '#2980B9', radius: 8
+          });
+          Canvas.drawText('SAME', sameBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+            font: 'bold 18px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+
+          Canvas.drawRect(diffBtnX, btnY, btnW, btnH, {
+            fill: '#E67E22', radius: 8
+          });
+          Canvas.drawText('DIFFERENT', diffBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+            font: 'bold 18px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+
+          Canvas.clearHitRegions();
+          Canvas.registerHitRegion(sameBtnX, btnY, btnW, btnH, 'btn-same', 'rect');
+          Canvas.registerHitRegion(diffBtnX, btnY, btnW, btnH, 'btn-different', 'rect');
+        }
+      },
+
+      _drawGrid(ctx, grid, ox, oy, cellSize) {
+        const gs = grid.length;
+        for (let r = 0; r < gs; r++) {
+          for (let c = 0; c < gs; c++) {
+            const x = ox + c * cellSize;
+            const y = oy + r * cellSize;
+            const cell = grid[r][c];
+
+            // Cell background
+            Canvas.drawRect(x, y, cellSize, cellSize, {
+              fill: '#F8F9FA', stroke: '#E0E0E0', strokeWidth: 1
+            });
+
+            // Draw shape centered in cell
+            const cx = x + cellSize / 2;
+            const cy = y + cellSize / 2;
+            const shapeSize = cellSize * 0.35;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((cell.rotation || 0) * Math.PI / 180);
+
+            ctx.fillStyle = cell.color;
+            ctx.strokeStyle = cell.color;
+            ctx.lineWidth = 2;
+
+            this._drawShape(ctx, cell.shape, shapeSize);
+
+            ctx.restore();
+          }
+        }
+      },
+
+      _drawShape(ctx, shape, size) {
+        ctx.beginPath();
+        switch (shape) {
+          case 'circle':
+            ctx.arc(0, 0, size, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          case 'triangle':
+            ctx.moveTo(0, -size);
+            ctx.lineTo(-size, size);
+            ctx.lineTo(size, size);
+            ctx.closePath();
+            ctx.fill();
+            break;
+          case 'square':
+            ctx.fillRect(-size, -size, size * 2, size * 2);
+            break;
+          case 'diamond':
+            ctx.moveTo(0, -size);
+            ctx.lineTo(size, 0);
+            ctx.lineTo(0, size);
+            ctx.lineTo(-size, 0);
+            ctx.closePath();
+            ctx.fill();
+            break;
+          case 'star': {
+            const spikes = 5;
+            const outerR = size;
+            const innerR = size * 0.4;
+            for (let i = 0; i < spikes * 2; i++) {
+              const r = i % 2 === 0 ? outerR : innerR;
+              const angle = -Math.PI / 2 + (Math.PI / spikes) * i;
+              if (i === 0) ctx.moveTo(r * Math.cos(angle), r * Math.sin(angle));
+              else ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+            }
+            ctx.closePath();
+            ctx.fill();
+            break;
+          }
+          case 'cross': {
+            const arm = size * 0.35;
+            ctx.fillRect(-arm, -size, arm * 2, size * 2);
+            ctx.fillRect(-size, -arm, size * 2, arm * 2);
+            break;
+          }
+        }
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Feature Match', Canvas.width / 2, Canvas.height / 2 - 140, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Two grids of shapes will appear side by side.', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('They are either identical or differ by ONE cell.', Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Decide if they are SAME or DIFFERENT.', Canvas.width / 2, Canvas.height / 2 - 10, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('You have 90 seconds. Grids get larger!', Canvas.width / 2, Canvas.height / 2 + 30, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 80;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const correctTrials = this._trials.filter(t => t.correct);
+        const score = ScoreFunctions.typeB_weightedCMP(this._trials, { k: 2 });
+        const totalTrials = this._trials.length;
+        const correctCount = correctTrials.length;
+
+        Canvas.drawText('Time\'s Up!', Canvas.width / 2, Canvas.height / 2 - 100, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Score: ' + score, Canvas.width / 2, Canvas.height / 2 - 50, {
+          font: '22px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Correct: ' + correctCount + '  |  Total: ' + totalTrials,
+          Canvas.width / 2, Canvas.height / 2 - 15, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Max Level: ' + Math.max(1, ...this._trials.map(t => t.level)),
+          Canvas.width / 2, Canvas.height / 2 + 15, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 60;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        const rawScore = ScoreFunctions.typeB_weightedCMP(this._trials, { k: 2 });
+
+        return {
+          taskId: 'feature_match',
+          rawScore: rawScore,
+          trials: this._trials,
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            correctCount: this._trials.filter(t => t.correct).length,
+            maxLevel: Math.max(1, ...this._trials.map(t => t.level)),
+            duration: this.duration,
+            paradigmVariant: 'visual_search_match'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._trials = [];
+        this._leftGrid = [];
+        this._rightGrid = [];
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
+       12m. TASK: GRAMMATICAL REASONING (Verbal Domain)
+       ================================================================
+       Construct: Verbal reasoning (Baddeley 1968)
+       Type: Timed (90s), non-adaptive, Scoring Type C
+       ================================================================ */
+
+    const TaskGrammaticalReasoning = {
+      timed: true,
+      duration: 90000,
+
+      _state: 'INSTRUCTIONS',  // INSTRUCTIONS | RUNNING | COMPLETE
+      _prng: null,
+      _masterSeed: 0,
+      _trials: [],
+      _pregenTrials: [],
+      _currentTrialIdx: 0,
+      _startTime: 0,
+      _trialOnset: 0,
+      _totalCorrect: 0,
+      _totalIncorrect: 0,
+      _instructionAck: false,
+      _startTimestamp: 0,
+
+      // Shapes
+      _CIRCLE_COLOR: '#3498DB',
+      _SQUARE_COLOR: '#E74C3C',
+
+      init(config) {
+        this._masterSeed = (config && config.seed) || Math.floor(Math.random() * 2147483647);
+        this._prng = mulberry32(this._masterSeed);
+        this._trials = [];
+        this._currentTrialIdx = 0;
+        this._totalCorrect = 0;
+        this._totalIncorrect = 0;
+        this._state = 'INSTRUCTIONS';
+        this._instructionAck = false;
+        this._timed = true;
+        this._startTimestamp = performance.now();
+
+        // Pre-generate 120 trials balanced across all conditions
+        this._pregenTrials = this._generateTrials(120);
+      },
+
+      _generateTrials(count) {
+        const prng = this._prng;
+        const trials = [];
+
+        // 8 syntactic conditions x 2 arrangements = 16 combinations
+        // Subject: 'circle' | 'square'
+        // Relation: 'above' | 'below'
+        // Negation: true | false
+        // Arrangement: 'circle_top' | 'square_top'
+        const conditions = [];
+        for (const subject of ['circle', 'square']) {
+          for (const relation of ['above', 'below']) {
+            for (const negated of [false, true]) {
+              for (const arrangement of ['circle_top', 'square_top']) {
+                conditions.push({ subject, relation, negated, arrangement });
+              }
+            }
+          }
+        }
+
+        // Generate balanced blocks of 16 conditions
+        for (let block = 0; block < Math.ceil(count / 16); block++) {
+          const blockConditions = shuffle([...conditions], prng);
+          for (const cond of blockConditions) {
+            if (trials.length >= count) break;
+
+            // Compute truth value
+            const { subject, relation, negated, arrangement } = cond;
+
+            // Physical reality: who is above whom?
+            const circleIsAbove = arrangement === 'circle_top';
+
+            // What does the statement claim?
+            // "Subject is [not] relation Object"
+            // Object is the other shape
+            let statementClaim;
+            if (subject === 'circle') {
+              // "Circle is [not] above/below square"
+              if (relation === 'above') {
+                statementClaim = circleIsAbove;
+              } else { // below
+                statementClaim = !circleIsAbove;
+              }
+            } else {
+              // "Square is [not] above/below circle"
+              if (relation === 'above') {
+                statementClaim = !circleIsAbove;
+              } else { // below
+                statementClaim = circleIsAbove;
+              }
+            }
+
+            // Apply negation
+            const isTrue = negated ? !statementClaim : statementClaim;
+
+            // Build statement text
+            const object = subject === 'circle' ? 'square' : 'circle';
+            const negText = negated ? ' not' : '';
+            const statement = subject.charAt(0).toUpperCase() + subject.slice(1) +
+              ' is' + negText + ' ' + relation + ' ' + object;
+
+            trials.push({
+              statement: statement,
+              arrangement: arrangement,
+              isTrue: isTrue,
+              subject: subject,
+              relation: relation,
+              negated: negated
+            });
+          }
+        }
+
+        return trials;
+      },
+
+      start() {},
+
+      _beginTask() {
+        this._state = 'RUNNING';
+        this._startTime = performance.now();
+        this._trialOnset = performance.now();
+        Canvas.clearHitRegions();
+      },
+
+      update(dt) {
+        if (this._state !== 'RUNNING') return;
+
+        const elapsed = performance.now() - this._startTime;
+        if (elapsed >= this.duration) {
+          this._state = 'COMPLETE';
+          Canvas.clearHitRegions();
+        }
+      },
+
+      handleInput(event) {
+        if (event.type !== 'pointerdown') return;
+
+        if (this._state === 'INSTRUCTIONS') {
+          if (event.hitId === 'btn-begin') {
+            this._instructionAck = true;
+            this._beginTask();
+          }
+          return;
+        }
+
+        if (this._state === 'RUNNING') {
+          if (event.hitId === 'btn-true' || event.hitId === 'btn-false') {
+            const trial = this._pregenTrials[this._currentTrialIdx];
+            if (!trial) return;
+
+            const respondedTrue = event.hitId === 'btn-true';
+            const correct = respondedTrue === trial.isTrue;
+            const rt = event.timestamp - this._trialOnset;
+
+            this._trials.push({
+              trialIndex: this._currentTrialIdx,
+              statement: trial.statement,
+              arrangement: trial.arrangement,
+              isTrue: trial.isTrue,
+              response: respondedTrue ? 'true' : 'false',
+              correct: correct,
+              rt: roundTo(rt, 1),
+              subject: trial.subject,
+              relation: trial.relation,
+              negated: trial.negated,
+              stimulusOnset: this._trialOnset
+            });
+
+            if (correct) this._totalCorrect++;
+            else this._totalIncorrect++;
+
+            this._currentTrialIdx++;
+            this._trialOnset = performance.now();
+            Canvas.clearHitRegions();
+          }
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          if (event.hitId === 'btn-finish') {
+            TaskEngine.endTask();
+          }
+          return;
+        }
+      },
+
+      render(ctx) {
+        Canvas.fillBackground('#FFFFFF');
+
+        if (this._state === 'INSTRUCTIONS') {
+          this._renderInstructions(ctx);
+          return;
+        }
+
+        if (this._state === 'COMPLETE') {
+          this._renderComplete(ctx);
+          return;
+        }
+
+        // Timer bar
+        const elapsed = performance.now() - this._startTime;
+        const fraction = Math.max(0, 1 - elapsed / this.duration);
+        const barH = 8;
+        Canvas.drawRect(0, 0, Canvas.width, barH, { fill: '#ECF0F1' });
+        Canvas.drawRect(0, 0, Canvas.width * fraction, barH, {
+          fill: fraction > 0.2 ? '#2980B9' : '#E74C3C'
+        });
+
+        const secsLeft = Math.max(0, Math.ceil((this.duration - elapsed) / 1000));
+        Canvas.drawText(secsLeft + 's', Canvas.width - 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#7F8C8D', align: 'right'
+        });
+
+        Canvas.drawText('Score: ' + (this._totalCorrect - this._totalIncorrect), 20, 16, {
+          font: '14px system-ui, sans-serif', color: '#2C3E50', align: 'left'
+        });
+
+        Canvas.drawText('Grammatical Reasoning', Canvas.width / 2, 16, {
+          font: 'bold 18px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+
+        const trial = this._pregenTrials[this._currentTrialIdx];
+        if (!trial) return;
+
+        // Draw the two shapes vertically arranged
+        const shapeCX = Canvas.width / 2;
+        const shapeSize = 40;
+        const shapeGap = 50;
+        const topY = Canvas.height * 0.28;
+        const botY = topY + shapeSize * 2 + shapeGap;
+
+        const topShape = trial.arrangement === 'circle_top' ? 'circle' : 'square';
+        const botShape = trial.arrangement === 'circle_top' ? 'square' : 'circle';
+        const topColor = topShape === 'circle' ? this._CIRCLE_COLOR : this._SQUARE_COLOR;
+        const botColor = botShape === 'circle' ? this._CIRCLE_COLOR : this._SQUARE_COLOR;
+
+        // Draw top shape
+        if (topShape === 'circle') {
+          Canvas.drawCircle(shapeCX, topY, shapeSize, { fill: topColor });
+          Canvas.drawText('Circle', shapeCX, topY, {
+            font: 'bold 16px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+        } else {
+          Canvas.drawRect(shapeCX - shapeSize, topY - shapeSize, shapeSize * 2, shapeSize * 2, {
+            fill: topColor, radius: 4
+          });
+          Canvas.drawText('Square', shapeCX, topY, {
+            font: 'bold 16px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+        }
+
+        // Draw bottom shape
+        if (botShape === 'circle') {
+          Canvas.drawCircle(shapeCX, botY, shapeSize, { fill: botColor });
+          Canvas.drawText('Circle', shapeCX, botY, {
+            font: 'bold 16px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+        } else {
+          Canvas.drawRect(shapeCX - shapeSize, botY - shapeSize, shapeSize * 2, shapeSize * 2, {
+            fill: botColor, radius: 4
+          });
+          Canvas.drawText('Square', shapeCX, botY, {
+            font: 'bold 16px system-ui, sans-serif', color: '#FFFFFF',
+            align: 'center', baseline: 'middle'
+          });
+        }
+
+        // Draw statement
+        const stmtY = botY + shapeSize + 50;
+        Canvas.drawText('"' + trial.statement + '"', Canvas.width / 2, stmtY, {
+          font: 'bold 24px system-ui, sans-serif', color: '#2C3E50',
+          align: 'center', baseline: 'middle'
+        });
+
+        // TRUE / FALSE buttons
+        const btnW = 160, btnH = 56;
+        const btnGap = 50;
+        const btnTotalW = btnW * 2 + btnGap;
+        const btnY = stmtY + 50;
+        const trueBtnX = (Canvas.width - btnTotalW) / 2;
+        const falseBtnX = trueBtnX + btnW + btnGap;
+
+        Canvas.drawRect(trueBtnX, btnY, btnW, btnH, {
+          fill: '#27AE60', radius: 8
+        });
+        Canvas.drawText('TRUE', trueBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 22px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+
+        Canvas.drawRect(falseBtnX, btnY, btnW, btnH, {
+          fill: '#E74C3C', radius: 8
+        });
+        Canvas.drawText('FALSE', falseBtnX + btnW / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 22px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(trueBtnX, btnY, btnW, btnH, 'btn-true', 'rect');
+        Canvas.registerHitRegion(falseBtnX, btnY, btnW, btnH, 'btn-false', 'rect');
+      },
+
+      _renderInstructions(ctx) {
+        Canvas.drawText('Grammatical Reasoning', Canvas.width / 2, Canvas.height / 2 - 150, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('A circle and a square are shown on screen.', Canvas.width / 2, Canvas.height / 2 - 90, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('A statement describes their arrangement.', Canvas.width / 2, Canvas.height / 2 - 60, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Decide if the statement is TRUE or FALSE.', Canvas.width / 2, Canvas.height / 2 - 20, {
+          font: '18px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+        Canvas.drawText('Example: "Circle is not below square"', Canvas.width / 2, Canvas.height / 2 + 20, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+        Canvas.drawText('You have 90 seconds. Be quick and accurate!', Canvas.width / 2, Canvas.height / 2 + 60, {
+          font: '16px system-ui, sans-serif', color: '#95A5A6', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 110;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#2980B9', radius: 8 });
+        Canvas.drawText('Begin', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-begin', 'rect');
+      },
+
+      _renderComplete(ctx) {
+        const score = this._totalCorrect - this._totalIncorrect;
+        Canvas.drawText('Time\'s Up!', Canvas.width / 2, Canvas.height / 2 - 80, {
+          font: 'bold 32px system-ui, sans-serif', color: '#2C3E50', align: 'center'
+        });
+        Canvas.drawText('Score: ' + score + '  (Correct: ' + this._totalCorrect +
+          '  Incorrect: ' + this._totalIncorrect + ')',
+          Canvas.width / 2, Canvas.height / 2 - 30, {
+          font: '20px system-ui, sans-serif', color: '#7F8C8D', align: 'center'
+        });
+
+        const btnW = 200, btnH = 56;
+        const btnX = (Canvas.width - btnW) / 2;
+        const btnY = Canvas.height / 2 + 30;
+        Canvas.drawRect(btnX, btnY, btnW, btnH, { fill: '#27AE60', radius: 8 });
+        Canvas.drawText('Finish', Canvas.width / 2, btnY + btnH / 2 - 1, {
+          font: 'bold 20px system-ui, sans-serif', color: '#FFFFFF',
+          align: 'center', baseline: 'middle'
+        });
+        Canvas.clearHitRegions();
+        Canvas.registerHitRegion(btnX, btnY, btnW, btnH, 'btn-finish', 'rect');
+      },
+
+      getResults() {
+        const rawScore = ScoreFunctions.typeC_correctMinusIncorrect(this._trials);
+        return {
+          taskId: 'grammatical_reasoning',
+          rawScore: rawScore,
+          trials: this._trials,
+          metadata: {
+            masterSeed: this._masterSeed,
+            totalTrials: this._trials.length,
+            totalCorrect: this._totalCorrect,
+            totalIncorrect: this._totalIncorrect,
+            duration: this.duration,
+            paradigmVariant: 'baddeley_1968'
+          }
+        };
+      },
+
+      cleanup() {
+        this._state = 'INSTRUCTIONS';
+        this._trials = [];
+        this._pregenTrials = [];
+        Canvas.clearHitRegions();
+      }
+    };
+
+    // Registration deferred to after TaskEngine definition
+
+
+    /* ================================================================
        12i. TASK SCORING INTEGRATION
        ================================================================
        Wires task completion to the scoring pipeline and data storage.
@@ -6001,6 +7933,12 @@
     TaskEngine.registerTask('number_ladder', TaskNumberLadder);
     TaskEngine.registerTask('paired_associates', TaskPairedAssociates);
     TaskEngine.registerTask('odd_one_out', TaskOddOneOut);
+
+    // --- Register Phase 3 tasks ---
+    TaskEngine.registerTask('spatial_planning', TaskSpatialPlanning);
+    TaskEngine.registerTask('polygons', TaskPolygons);
+    TaskEngine.registerTask('feature_match', TaskFeatureMatch);
+    TaskEngine.registerTask('grammatical_reasoning', TaskGrammaticalReasoning);
 
 
     /* ================================================================
@@ -6635,7 +8573,11 @@
           token_search:      { description: 'Working memory (self-ordered search). Find hidden tokens in boxes without revisiting collected ones.', scoringType: 'E (Avg Tokens/Problem)' },
           number_ladder:     { description: 'Visuospatial working memory. Remember numbered positions and tap them in ascending order.', scoringType: 'A (Staircase Avg)' },
           paired_associates: { description: 'Episodic memory. Memorize shape-location pairings and recall where each object was hidden.', scoringType: 'A (Staircase Avg)' },
-          odd_one_out:       { description: 'Deductive reasoning (Cattell). Identify which shape in a 3x3 grid differs from the rest.', scoringType: 'B (Level Sum)' }
+          odd_one_out:       { description: 'Deductive reasoning (Cattell). Identify which shape in a 3x3 grid differs from the rest.', scoringType: 'B (Level Sum)' },
+          spatial_planning:  { description: 'Planning and executive function (Tower of London). Rearrange balls on pegs to match goal state.', scoringType: 'D (Spatial Planning)' },
+          polygons:          { description: 'Visuospatial processing. Determine if a shape matches one of several overlapping polygons.', scoringType: 'B (Weighted CMP)' },
+          feature_match:     { description: 'Attention and perceptual speed. Compare two grids of shapes and decide if they are identical.', scoringType: 'B (Weighted CMP)' },
+          grammatical_reasoning: { description: 'Verbal reasoning (Baddeley). Evaluate if spatial statements about shapes are true or false.', scoringType: 'C (Correct - Incorrect)' }
         };
 
         const domainColors = {
