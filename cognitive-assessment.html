@@ -873,6 +873,8 @@
     .questionnaire-card--trauma { border-left-color: #C0392B; }
     .questionnaire-card--adhd { border-left-color: #2980B9; }
     .questionnaire-card--brain-injury { border-left-color: #16A085; }
+    .questionnaire-card--cognitive-impairment { border-left-color: #8E44AD; }
+    .questionnaire-card--substance-misuse { border-left-color: #E74C3C; }
     .questionnaire-card__name {
       font-weight: 700;
       font-size: 0.95rem;
@@ -1484,7 +1486,7 @@
        13.  DataLayer (full implementation)
        14.  ReportEngine (stubs)
        15.  ProtocolManager (stubs)
-       16.  QuestionnaireEngine (6 instruments: PHQ-9, GAD-7, PSS-10, PCL-5, ASRS, RPQ)
+       16.  QuestionnaireEngine (12 instruments: PHQ-9, GAD-7, PSS-10, PCL-5, ASRS, RPQ, SWAN, VADRS, IADL, IQCODE-SF, ORT, PMQ)
        17.  App Controller + Navigation + Task Launcher
        18.  Initialization
        ================================================================ */
@@ -10311,6 +10313,363 @@
             { min: 16, max: 32, label: 'Moderate Symptom Burden',  cssClass: 'moderate' },
             { min: 33, max: 64, label: 'High Symptom Burden',      cssClass: 'high' }
           ]
+        },
+
+        // ---------------------------------------------------------------
+        //  7. SWAN — Strengths and Weaknesses of ADHD Symptoms
+        // ---------------------------------------------------------------
+        swan: {
+          id: 'swan',
+          name: 'Strengths and Weaknesses of ADHD Symptoms and Normal Behavior',
+          abbreviation: 'SWAN',
+          category: 'ADHD',
+          categoryClass: 'adhd',
+          description: 'Rates ADHD-related behaviors on a strengths-to-weaknesses continuum. 18 items scored -3 to +3. Subscales: Inattention (1-9), Hyperactivity-Impulsivity (10-18).',
+          timeframe: 'Compared to other children/people of the same age, how does this person do in the following areas:',
+          renderer: 'likert',
+          responseOptions: [
+            { value: -3, label: 'Far below' },
+            { value: -2, label: 'Below' },
+            { value: -1, label: 'Slightly below' },
+            { value: 0,  label: 'Average' },
+            { value: 1,  label: 'Slightly above' },
+            { value: 2,  label: 'Above' },
+            { value: 3,  label: 'Far above' }
+          ],
+          items: [
+            { id: 1,  text: 'Give close attention to detail and avoid careless mistakes', subscale: 'inattention' },
+            { id: 2,  text: 'Sustain attention on tasks or play activities', subscale: 'inattention' },
+            { id: 3,  text: 'Listen when spoken to directly', subscale: 'inattention' },
+            { id: 4,  text: 'Follow through on instructions and finish schoolwork/chores', subscale: 'inattention' },
+            { id: 5,  text: 'Organize tasks and activities', subscale: 'inattention' },
+            { id: 6,  text: 'Engage in tasks that require sustained mental effort', subscale: 'inattention' },
+            { id: 7,  text: 'Keep track of things necessary for activities', subscale: 'inattention' },
+            { id: 8,  text: 'Ignore extraneous stimuli', subscale: 'inattention' },
+            { id: 9,  text: 'Remember daily activities', subscale: 'inattention' },
+            { id: 10, text: 'Sit still (control movement of hands/feet or squirming)', subscale: 'hyperactivity-impulsivity' },
+            { id: 11, text: 'Stay seated (when expected to)', subscale: 'hyperactivity-impulsivity' },
+            { id: 12, text: 'Modulate motor activity (inhibit inappropriate running or climbing)', subscale: 'hyperactivity-impulsivity' },
+            { id: 13, text: 'Play quietly', subscale: 'hyperactivity-impulsivity' },
+            { id: 14, text: 'Settle down and rest (control constant activity)', subscale: 'hyperactivity-impulsivity' },
+            { id: 15, text: 'Modulate verbal activity (control excess talking)', subscale: 'hyperactivity-impulsivity' },
+            { id: 16, text: 'Reflect on questions (control blurting out answers)', subscale: 'hyperactivity-impulsivity' },
+            { id: 17, text: 'Await turn (stand in line and take turns)', subscale: 'hyperactivity-impulsivity' },
+            { id: 18, text: 'Enter into conversations and games without interrupting or intruding', subscale: 'hyperactivity-impulsivity' }
+          ],
+          scoring: {
+            method: 'swan',
+            min: -54,
+            max: 54,
+            reverseItems: [],
+            subscales: {
+              'inattention': { name: 'Inattention', items: [1, 2, 3, 4, 5, 6, 7, 8, 9], min: -27, max: 27 },
+              'hyperactivity-impulsivity': { name: 'Hyperactivity-Impulsivity', items: [10, 11, 12, 13, 14, 15, 16, 17, 18], min: -27, max: 27 }
+            }
+          },
+          cutoffs: [
+            { min: -54, max: -1, label: 'Overall Weakness (Negative Sum)', cssClass: 'moderate' },
+            { min: 0,   max: 0,  label: 'Average',                        cssClass: 'minimal' },
+            { min: 1,   max: 54, label: 'Overall Strength (Positive Sum)', cssClass: 'low' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  8. VADRS — Vanderbilt ADHD Diagnostic Rating Scale (Parent)
+        // ---------------------------------------------------------------
+        vadrs: {
+          id: 'vadrs',
+          name: 'Vanderbilt ADHD Diagnostic Rating Scale — Parent Version',
+          abbreviation: 'VADRS',
+          category: 'ADHD',
+          categoryClass: 'adhd',
+          description: 'DSM-based ADHD diagnostic screen (parent report). 26 core items: 18 symptom items + 8 performance items. Positive screen = ≥6 symptoms rated ≥2 in a cluster + performance impairment.',
+          timeframe: 'Please rate this child\'s behavior over the past 6 months:',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Never' },
+            { value: 1, label: 'Occasionally' },
+            { value: 2, label: 'Often' },
+            { value: 3, label: 'Very Often' }
+          ],
+          items: [
+            // Section 1 — Inattention (items 1-9)
+            { id: 1,  text: 'Does not pay attention to details or makes careless mistakes with, for example, homework', section: 'symptoms', subscale: 'inattention' },
+            { id: 2,  text: 'Has difficulty sustaining attention to tasks or activities', section: 'symptoms', subscale: 'inattention' },
+            { id: 3,  text: 'Does not seem to listen when spoken to directly', section: 'symptoms', subscale: 'inattention' },
+            { id: 4,  text: 'Does not follow through on instructions and fails to finish schoolwork or chores', section: 'symptoms', subscale: 'inattention' },
+            { id: 5,  text: 'Has difficulty organizing tasks and activities', section: 'symptoms', subscale: 'inattention' },
+            { id: 6,  text: 'Avoids, dislikes, or is reluctant to engage in tasks that require sustained mental effort', section: 'symptoms', subscale: 'inattention' },
+            { id: 7,  text: 'Loses things necessary for tasks or activities (school assignments, pencils, books)', section: 'symptoms', subscale: 'inattention' },
+            { id: 8,  text: 'Is easily distracted by extraneous stimuli', section: 'symptoms', subscale: 'inattention' },
+            { id: 9,  text: 'Is forgetful in daily activities', section: 'symptoms', subscale: 'inattention' },
+            // Section 1 — Hyperactivity-Impulsivity (items 10-18)
+            { id: 10, text: 'Fidgets with hands or feet or squirms in seat', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 11, text: 'Leaves seat in classroom or in other situations in which remaining seated is expected', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 12, text: 'Runs about or climbs excessively in situations in which it is inappropriate', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 13, text: 'Has difficulty playing or engaging in leisure activities quietly', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 14, text: 'Is "on the go" or often acts as if "driven by a motor"', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 15, text: 'Talks excessively', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 16, text: 'Blurts out answers before questions have been completed', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 17, text: 'Has difficulty waiting his/her turn', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            { id: 18, text: 'Interrupts or intrudes on others (e.g., butts into conversations or games)', section: 'symptoms', subscale: 'hyperactivity-impulsivity' },
+            // Section 4 — Performance (items 19-26, using alternate response options)
+            { id: 19, text: 'Reading', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 20, text: 'Mathematics', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 21, text: 'Written Expression', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 22, text: 'Relationship with Peers', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 23, text: 'Following Directions', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 24, text: 'Disrupting Class', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 25, text: 'Assignment Completion', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] },
+            { id: 26, text: 'Organizational Skills', section: 'performance', responseOptions: [{ value: 1, label: 'Excellent' }, { value: 2, label: 'Above Average' }, { value: 3, label: 'Average' }, { value: 4, label: 'Somewhat of a Problem' }, { value: 5, label: 'Problematic' }] }
+          ],
+          scoring: {
+            method: 'vadrs',
+            min: 0,
+            max: 54,
+            reverseItems: [],
+            symptomThreshold: 2,
+            criteriaCount: 6,
+            performanceThreshold: 4,
+            subscales: {
+              'inattention': { name: 'Inattention', items: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+              'hyperactivity-impulsivity': { name: 'Hyperactivity-Impulsivity', items: [10, 11, 12, 13, 14, 15, 16, 17, 18] },
+              'performance': { name: 'Performance', items: [19, 20, 21, 22, 23, 24, 25, 26] }
+            }
+          },
+          cutoffs: [
+            { min: 0, max: 0, label: 'Criteria Not Met',     cssClass: 'minimal' },
+            { min: 1, max: 54, label: 'See Detailed Results', cssClass: 'moderate' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  9. IADL — Instrumental Activities of Daily Living (Lawton)
+        // ---------------------------------------------------------------
+        iadl: {
+          id: 'iadl',
+          name: 'Instrumental Activities of Daily Living — Lawton Scale',
+          abbreviation: 'IADL',
+          category: 'Cognitive Impairment',
+          categoryClass: 'cognitive-impairment',
+          description: 'Assesses functional independence across 8 domains of daily living. Score 0-8; higher = greater independence.',
+          timeframe: 'Rate the person\'s current level of functioning in each area:',
+          renderer: 'custom_iadl',
+          responseOptions: [],
+          items: [
+            { id: 1, text: 'Ability to use telephone', responseOptions: [
+              { value: 3, label: 'Operates telephone on own initiative; looks up and dials numbers', score: 1 },
+              { value: 2, label: 'Dials a few well-known numbers', score: 1 },
+              { value: 1, label: 'Answers telephone but does not dial', score: 1 },
+              { value: 0, label: 'Does not use telephone at all', score: 0 }
+            ]},
+            { id: 2, text: 'Shopping', responseOptions: [
+              { value: 3, label: 'Takes care of all shopping needs independently', score: 1 },
+              { value: 2, label: 'Shops independently for small purchases', score: 0 },
+              { value: 1, label: 'Needs to be accompanied on any shopping trip', score: 0 },
+              { value: 0, label: 'Completely unable to shop', score: 0 }
+            ]},
+            { id: 3, text: 'Food preparation', responseOptions: [
+              { value: 3, label: 'Plans, prepares, and serves adequate meals independently', score: 1 },
+              { value: 2, label: 'Prepares adequate meals if supplied with ingredients', score: 0 },
+              { value: 1, label: 'Heats and serves prepared meals, or prepares meals but does not maintain adequate diet', score: 0 },
+              { value: 0, label: 'Needs to have meals prepared and served', score: 0 }
+            ]},
+            { id: 4, text: 'Housekeeping', responseOptions: [
+              { value: 4, label: 'Maintains house alone or with occasional assistance (e.g., heavy work)', score: 1 },
+              { value: 3, label: 'Performs light daily tasks such as dishwashing and bed making', score: 1 },
+              { value: 2, label: 'Performs light daily tasks but cannot maintain acceptable level of cleanliness', score: 1 },
+              { value: 1, label: 'Needs help with all home maintenance tasks', score: 0 },
+              { value: 0, label: 'Does not participate in any housekeeping tasks', score: 0 }
+            ]},
+            { id: 5, text: 'Laundry', responseOptions: [
+              { value: 2, label: 'Does personal laundry completely', score: 1 },
+              { value: 1, label: 'Launders small items; rinses socks, stockings, etc.', score: 1 },
+              { value: 0, label: 'All laundry must be done by others', score: 0 }
+            ]},
+            { id: 6, text: 'Mode of transportation', responseOptions: [
+              { value: 4, label: 'Travels independently on public transportation or drives own car', score: 1 },
+              { value: 3, label: 'Arranges own travel via taxi, but does not otherwise use public transportation', score: 1 },
+              { value: 2, label: 'Travels on public transportation when assisted or accompanied by another', score: 1 },
+              { value: 1, label: 'Travel limited to taxi or automobile with assistance of another', score: 0 },
+              { value: 0, label: 'Does not travel at all', score: 0 }
+            ]},
+            { id: 7, text: 'Responsibility for own medications', responseOptions: [
+              { value: 2, label: 'Is responsible for taking medication in correct dosages at correct time', score: 1 },
+              { value: 1, label: 'Takes responsibility if medication is prepared in advance in separate dosages', score: 0 },
+              { value: 0, label: 'Is not capable of dispensing own medication', score: 0 }
+            ]},
+            { id: 8, text: 'Ability to handle finances', responseOptions: [
+              { value: 2, label: 'Manages financial matters independently (budgets, writes checks, pays rent and bills, goes to bank)', score: 1 },
+              { value: 1, label: 'Manages day-to-day purchases, but needs help with banking, major purchases, etc.', score: 1 },
+              { value: 0, label: 'Incapable of handling money', score: 0 }
+            ]}
+          ],
+          scoring: {
+            method: 'iadl',
+            min: 0,
+            max: 8,
+            reverseItems: []
+          },
+          cutoffs: [
+            { min: 0, max: 2, label: 'Severe Dependence',    cssClass: 'severe' },
+            { min: 3, max: 5, label: 'Moderate Dependence',   cssClass: 'moderate' },
+            { min: 6, max: 7, label: 'Mild Dependence',       cssClass: 'mild' },
+            { min: 8, max: 8, label: 'Full Independence',     cssClass: 'minimal' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  10. IQCODE-SF — Informant Questionnaire on Cognitive Decline (Short Form)
+        // ---------------------------------------------------------------
+        iqcode: {
+          id: 'iqcode',
+          name: 'Informant Questionnaire on Cognitive Decline — Short Form',
+          abbreviation: 'IQCODE-SF',
+          category: 'Cognitive Impairment',
+          categoryClass: 'cognitive-impairment',
+          description: 'Informant-rated measure of cognitive change over 2 years. 16 items averaged (1.0-5.0). Average ≥3.31 suggests significant decline.',
+          timeframe: 'Compared to 2 years ago, how has this person changed in:',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 1, label: 'Much improved' },
+            { value: 2, label: 'A bit improved' },
+            { value: 3, label: 'Not much changed' },
+            { value: 4, label: 'A bit worse' },
+            { value: 5, label: 'Much worse' }
+          ],
+          items: [
+            { id: 1,  text: 'Remembering things about family and friends (e.g., occupations, birthdays, addresses)' },
+            { id: 2,  text: 'Remembering things that have happened recently' },
+            { id: 3,  text: 'Recalling conversations a few days later' },
+            { id: 4,  text: 'Remembering his/her address and telephone number' },
+            { id: 5,  text: 'Remembering what day and month it is' },
+            { id: 6,  text: 'Remembering where things are usually kept' },
+            { id: 7,  text: 'Remembering where to find things which have been put in a different place from usual' },
+            { id: 8,  text: 'Knowing how to work familiar machines around the house' },
+            { id: 9,  text: 'Learning to use a new gadget or machine around the house' },
+            { id: 10, text: 'Learning new things in general' },
+            { id: 11, text: 'Following a story in a book or on TV' },
+            { id: 12, text: 'Making decisions on everyday matters' },
+            { id: 13, text: 'Handling money for shopping' },
+            { id: 14, text: 'Handling financial matters (e.g., pension, dealing with the bank)' },
+            { id: 15, text: 'Handling other everyday arithmetic problems (e.g., knowing how much food to buy, knowing how long between visits from family or friends)' },
+            { id: 16, text: 'Using his/her intelligence to understand what\'s going on and to reason things through' }
+          ],
+          scoring: {
+            method: 'iqcode',
+            min: 16,
+            max: 80,
+            reverseItems: [],
+            averageCutoff: 3.31,
+            specificCutoff: 3.44
+          },
+          cutoffs: [
+            { min: 16, max: 52, label: 'No Significant Decline',       cssClass: 'minimal' },
+            { min: 53, max: 54, label: 'Possible Decline (≥3.31 avg)', cssClass: 'moderate' },
+            { min: 55, max: 80, label: 'Significant Decline (≥3.44 avg)', cssClass: 'severe' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  11. ORT — Opioid Risk Tool
+        // ---------------------------------------------------------------
+        ort: {
+          id: 'ort',
+          name: 'Opioid Risk Tool',
+          abbreviation: 'ORT',
+          category: 'Substance Misuse',
+          categoryClass: 'substance-misuse',
+          description: 'Screens for risk of opioid misuse. Sex-dependent weighted scoring. Range 0-26. Requires patient sex for accurate scoring.',
+          timeframe: 'Please answer the following questions:',
+          renderer: 'ort',
+          responseOptions: [
+            { value: 0, label: 'No' },
+            { value: 1, label: 'Yes' }
+          ],
+          items: [
+            { id: 1,  text: 'Family history of substance abuse: Alcohol', group: 'family', weights: { female: 1, male: 3 } },
+            { id: 2,  text: 'Family history of substance abuse: Illegal drugs', group: 'family', weights: { female: 2, male: 3 } },
+            { id: 3,  text: 'Family history of substance abuse: Prescription drugs', group: 'family', weights: { female: 4, male: 4 } },
+            { id: 4,  text: 'Personal history of substance abuse: Alcohol', group: 'personal', weights: { female: 3, male: 3 } },
+            { id: 5,  text: 'Personal history of substance abuse: Illegal drugs', group: 'personal', weights: { female: 4, male: 4 } },
+            { id: 6,  text: 'Personal history of substance abuse: Prescription drugs', group: 'personal', weights: { female: 5, male: 5 } },
+            { id: 7,  text: 'Age between 16 and 45 years', group: 'demographics', weights: { female: 1, male: 1 } },
+            { id: 8,  text: 'History of preadolescent sexual abuse', group: 'history', weights: { female: 3, male: 0 } },
+            { id: 9,  text: 'Psychological disease: ADD/ADHD, OCD, bipolar disorder, or schizophrenia', group: 'psychological', weights: { female: 2, male: 2 } },
+            { id: 10, text: 'Psychological disease: Depression', group: 'psychological', weights: { female: 1, male: 1 } }
+          ],
+          scoring: {
+            method: 'ort',
+            min: 0,
+            max: 26,
+            reverseItems: [],
+            sexDependent: true
+          },
+          cutoffs: [
+            { min: 0, max: 3, label: 'Low Risk',      cssClass: 'low' },
+            { min: 4, max: 7, label: 'Moderate Risk',  cssClass: 'moderate' },
+            { min: 8, max: 26, label: 'High Risk',     cssClass: 'severe' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  12. PMQ — Pain Medication Questionnaire
+        // ---------------------------------------------------------------
+        pmq: {
+          id: 'pmq',
+          name: 'Pain Medication Questionnaire',
+          abbreviation: 'PMQ',
+          category: 'Substance Misuse',
+          categoryClass: 'substance-misuse',
+          description: 'Assesses risk of pain medication misuse. 26 items scored 0-4. Item 18 is reverse-scored. Total ≥30 suggests concern.',
+          timeframe: 'Please rate the following statements about your pain medication use:',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Never / Disagree' },
+            { value: 1, label: 'Seldom' },
+            { value: 2, label: 'Sometimes' },
+            { value: 3, label: 'Often' },
+            { value: 4, label: 'Always / Agree' }
+          ],
+          items: [
+            { id: 1,  text: 'Do you believe you need more pain medication than you currently receive?' },
+            { id: 2,  text: 'Do you ever take more pain medication than prescribed?' },
+            { id: 3,  text: 'Do you consider yourself to be "addicted" to pain medication?' },
+            { id: 4,  text: 'Have you ever been told you have a drug or alcohol problem?' },
+            { id: 5,  text: 'Do family members or friends ever tell you that you are taking too much pain medication?' },
+            { id: 6,  text: 'Have you ever sought pain medication from more than one doctor?' },
+            { id: 7,  text: 'Do you have trouble controlling the amount of medication you take?' },
+            { id: 8,  text: 'Have you noticed any personality or mood changes since you have been taking pain medication?' },
+            { id: 9,  text: 'Has your use of pain medication increased over time?' },
+            { id: 10, text: 'Have you ever been through a drug or alcohol detox program?' },
+            { id: 11, text: 'Have you ever gone to an emergency room to get pain medication?' },
+            { id: 12, text: 'Do you bring your pain medication with you wherever you go?' },
+            { id: 13, text: 'Have you ever been arrested for a drug-related offense?' },
+            { id: 14, text: 'Have you had legal problems related to your medication use?' },
+            { id: 15, text: 'How often do you run out of pain medication early?' },
+            { id: 16, text: 'Do you take pain medication for problems other than pain?' },
+            { id: 17, text: 'Have you ever felt the need to forge a prescription?' },
+            { id: 18, text: 'How often do you take your pain medication exactly as prescribed?', reverse: true },
+            { id: 19, text: 'Do you find yourself worrying about when you can take more pain medication?' },
+            { id: 20, text: 'How often do you feel the need to take your pain medication on a schedule rather than only when needed?' },
+            { id: 21, text: 'Have you ever been asked to take a drug test by your pain physician?' },
+            { id: 22, text: 'Have you ever used pain medication to cope with emotional problems?' },
+            { id: 23, text: 'Have you ever used pain medication as a reward?' },
+            { id: 24, text: 'Have you ever used someone else\'s pain medication?' },
+            { id: 25, text: 'Have you ever borrowed pain medication?' },
+            { id: 26, text: 'Have other doctors expressed concern about your pain medication use?' }
+          ],
+          scoring: {
+            method: 'sum',
+            min: 0,
+            max: 104,
+            reverseItems: [18],
+            reverseMax: 4
+          },
+          cutoffs: [
+            { min: 0,  max: 29,  label: 'Low Concern',       cssClass: 'low' },
+            { min: 30, max: 104, label: 'Concern for Misuse', cssClass: 'severe' }
+          ]
         }
       },
 
@@ -10396,7 +10755,27 @@
           return this._scoreRPQ(instrument, responses);
         }
 
-        // Standard sum scoring (PHQ-9, GAD-7, PSS-10, PCL-5)
+        if (scoring.method === 'swan') {
+          return this._scoreSWAN(instrument, responses);
+        }
+
+        if (scoring.method === 'vadrs') {
+          return this._scoreVADRS(instrument, responses);
+        }
+
+        if (scoring.method === 'iadl') {
+          return this._scoreIADL(instrument, responses);
+        }
+
+        if (scoring.method === 'iqcode') {
+          return this._scoreIQCODE(instrument, responses);
+        }
+
+        if (scoring.method === 'ort') {
+          return this._scoreORT(instrument, responses);
+        }
+
+        // Standard sum scoring (PHQ-9, GAD-7, PSS-10, PCL-5, PMQ)
         return this._scoreSum(instrument, responses);
       },
 
@@ -10559,6 +10938,252 @@
         return { label: 'Unknown', cssClass: 'minimal' };
       },
 
+      // ----------------------------------------------------------------
+      //  SWAN scoring: sum with bipolar scale (-3 to +3), subscales
+      // ----------------------------------------------------------------
+      _scoreSWAN(instrument, responses) {
+        let total = 0;
+        const itemScores = {};
+        const subscaleScores = {};
+
+        // Initialize subscales
+        for (const [key, sub] of Object.entries(instrument.scoring.subscales)) {
+          subscaleScores[key] = { name: sub.name, score: 0, items: sub.items, min: sub.min, max: sub.max };
+        }
+
+        for (const item of instrument.items) {
+          let raw = responses[item.id];
+          if (raw === undefined || raw === null) raw = 0;
+          raw = Number(raw);
+          itemScores[item.id] = raw;
+          total += raw;
+
+          if (item.subscale && subscaleScores[item.subscale]) {
+            subscaleScores[item.subscale].score += raw;
+          }
+        }
+
+        const severity = this._classifyScore(instrument, total);
+
+        const subscales = {};
+        for (const [key, data] of Object.entries(subscaleScores)) {
+          const avg = data.score / data.items.length;
+          subscales[data.name] = {
+            score: data.score,
+            average: Math.round(avg * 100) / 100,
+            range: data.min + ' to ' + data.max,
+            weakness: avg < 0
+          };
+        }
+
+        return {
+          totalScore: total,
+          maxScore: instrument.scoring.max,
+          subscales: subscales,
+          severity: severity,
+          itemScores: itemScores,
+          details: {
+            inattentionAvg: subscaleScores['inattention'] ? Math.round((subscaleScores['inattention'].score / 9) * 100) / 100 : 0,
+            hyperactivityAvg: subscaleScores['hyperactivity-impulsivity'] ? Math.round((subscaleScores['hyperactivity-impulsivity'].score / 9) * 100) / 100 : 0
+          }
+        };
+      },
+
+      // ----------------------------------------------------------------
+      //  VADRS scoring: DSM criteria count + performance impairment
+      // ----------------------------------------------------------------
+      _scoreVADRS(instrument, responses) {
+        const scoring = instrument.scoring;
+        const itemScores = {};
+        let symptomTotal = 0;
+        let performanceTotal = 0;
+
+        // Score all items
+        for (const item of instrument.items) {
+          let raw = responses[item.id];
+          if (raw === undefined || raw === null) raw = 0;
+          raw = Number(raw);
+          itemScores[item.id] = raw;
+          if (item.section === 'symptoms') symptomTotal += raw;
+          if (item.section === 'performance') performanceTotal += raw;
+        }
+
+        // Count items ≥ threshold per subscale
+        const inattItems = scoring.subscales['inattention'].items;
+        const hyperItems = scoring.subscales['hyperactivity-impulsivity'].items;
+        const perfItems = scoring.subscales['performance'].items;
+
+        let inattCount = 0;
+        for (const id of inattItems) {
+          if ((itemScores[id] || 0) >= scoring.symptomThreshold) inattCount++;
+        }
+
+        let hyperCount = 0;
+        for (const id of hyperItems) {
+          if ((itemScores[id] || 0) >= scoring.symptomThreshold) hyperCount++;
+        }
+
+        // Performance impairment: any item rated ≥ performanceThreshold
+        let perfImpaired = false;
+        for (const id of perfItems) {
+          if ((itemScores[id] || 0) >= scoring.performanceThreshold) {
+            perfImpaired = true;
+            break;
+          }
+        }
+
+        const inattCriteriaMet = inattCount >= scoring.criteriaCount;
+        const hyperCriteriaMet = hyperCount >= scoring.criteriaCount;
+
+        let presentation = 'Criteria Not Met';
+        let cssClass = 'minimal';
+        if (inattCriteriaMet && hyperCriteriaMet && perfImpaired) {
+          presentation = 'ADHD Combined Presentation — Positive Screen';
+          cssClass = 'severe';
+        } else if (inattCriteriaMet && perfImpaired) {
+          presentation = 'ADHD Predominantly Inattentive — Positive Screen';
+          cssClass = 'moderate';
+        } else if (hyperCriteriaMet && perfImpaired) {
+          presentation = 'ADHD Predominantly Hyperactive-Impulsive — Positive Screen';
+          cssClass = 'moderate';
+        } else if (inattCriteriaMet || hyperCriteriaMet) {
+          presentation = 'Symptom criteria met but no performance impairment';
+          cssClass = 'mild';
+        }
+
+        const subscales = {
+          'Inattention': { score: inattCount, totalItems: inattItems.length, criteriaMet: inattCriteriaMet },
+          'Hyperactivity-Impulsivity': { score: hyperCount, totalItems: hyperItems.length, criteriaMet: hyperCriteriaMet },
+          'Performance': { score: performanceTotal, impaired: perfImpaired }
+        };
+
+        return {
+          totalScore: symptomTotal,
+          maxScore: 54,
+          subscales: subscales,
+          severity: { label: presentation, cssClass: cssClass },
+          itemScores: itemScores,
+          details: {
+            inattentionCount: inattCount,
+            hyperactivityCount: hyperCount,
+            performanceImpaired: perfImpaired,
+            presentation: presentation
+          }
+        };
+      },
+
+      // ----------------------------------------------------------------
+      //  IADL scoring: each item has its own options with score property
+      // ----------------------------------------------------------------
+      _scoreIADL(instrument, responses) {
+        let total = 0;
+        const itemScores = {};
+
+        for (const item of instrument.items) {
+          const raw = responses[item.id];
+          if (raw === undefined || raw === null) {
+            itemScores[item.id] = 0;
+            continue;
+          }
+          const rawNum = Number(raw);
+          // Find the matching response option to get its score
+          const opt = item.responseOptions.find(o => o.value === rawNum);
+          const scored = opt ? opt.score : 0;
+          itemScores[item.id] = scored;
+          total += scored;
+        }
+
+        const severity = this._classifyScore(instrument, total);
+
+        return {
+          totalScore: total,
+          maxScore: instrument.scoring.max,
+          subscales: {},
+          severity: severity,
+          itemScores: itemScores,
+          details: {
+            independentDomains: total,
+            totalDomains: 8
+          }
+        };
+      },
+
+      // ----------------------------------------------------------------
+      //  IQCODE scoring: sum + average
+      // ----------------------------------------------------------------
+      _scoreIQCODE(instrument, responses) {
+        let total = 0;
+        const itemScores = {};
+        let answeredCount = 0;
+
+        for (const item of instrument.items) {
+          let raw = responses[item.id];
+          if (raw === undefined || raw === null) raw = 3; // default to "not changed"
+          raw = Number(raw);
+          itemScores[item.id] = raw;
+          total += raw;
+          answeredCount++;
+        }
+
+        const average = answeredCount > 0 ? Math.round((total / answeredCount) * 100) / 100 : 3.0;
+        const severity = this._classifyScore(instrument, total);
+
+        return {
+          totalScore: total,
+          maxScore: instrument.scoring.max,
+          subscales: {},
+          severity: severity,
+          itemScores: itemScores,
+          details: {
+            average: average,
+            suggestsDecline: average >= instrument.scoring.averageCutoff,
+            significantDecline: average >= instrument.scoring.specificCutoff
+          }
+        };
+      },
+
+      // ----------------------------------------------------------------
+      //  ORT scoring: sex-dependent weighted binary
+      // ----------------------------------------------------------------
+      _scoreORT(instrument, responses) {
+        // Determine sex from active patient or default to female (more conservative)
+        let sex = 'female';
+        if (this._activePatientId) {
+          const patient = DataLayer.getPatient(this._activePatientId);
+          if (patient && patient.sex) {
+            sex = patient.sex.toLowerCase();
+          }
+        }
+        // Also check for stored sex override in responses (item id 'sex')
+        if (responses['sex']) {
+          sex = responses['sex'] === 'male' ? 'male' : 'female';
+        }
+
+        let total = 0;
+        const itemScores = {};
+
+        for (const item of instrument.items) {
+          const raw = Number(responses[item.id] || 0);
+          const weight = (raw === 1 && item.weights) ? (item.weights[sex] || 0) : 0;
+          itemScores[item.id] = weight;
+          total += weight;
+        }
+
+        const severity = this._classifyScore(instrument, total);
+
+        return {
+          totalScore: total,
+          maxScore: instrument.scoring.max,
+          subscales: {},
+          severity: severity,
+          itemScores: itemScores,
+          details: {
+            sexUsed: sex,
+            riskLevel: severity ? severity.label : 'Unknown'
+          }
+        };
+      },
+
       // ================================================================
       //  RENDERING
       // ================================================================
@@ -10592,8 +11217,8 @@
         html += '<div class="questionnaire-header__instruction">' + this._esc(instrument.timeframe) + '</div>';
         html += '</div>';
 
-        // Progress bar
-        const answeredCount = Object.keys(this._activeResponses).length;
+        // Progress bar (exclude non-item keys like 'sex' for ORT)
+        const answeredCount = Object.keys(this._activeResponses).filter(k => !isNaN(Number(k))).length;
         const totalItems = instrument.items.length;
         const pct = Math.round((answeredCount / totalItems) * 100);
         html += '<div class="questionnaire-progress">';
@@ -10612,8 +11237,36 @@
           html += '</div>';
         }
 
-        // Items
+        // ORT sex selector (needed for weighted scoring)
+        if (instrument.scoring.method === 'ort' && isFirstPage) {
+          const curSex = this._activeResponses['sex'] || '';
+          html += '<div class="questionnaire-item" style="background: #f0f4f8; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">';
+          html += '<div class="questionnaire-item__text" style="font-weight:600;">Patient Sex (required for accurate scoring):</div>';
+          html += '<div class="questionnaire-likert-h">';
+          html += '<div class="questionnaire-likert-h__option">';
+          html += '<button class="questionnaire-likert-h__btn' + (curSex === 'female' ? ' questionnaire-likert-h__btn--selected' : '') + '" ';
+          html += 'onclick="QuestionnaireEngine._selectResponse(\'sex\', \'female\')">Female</button>';
+          html += '</div>';
+          html += '<div class="questionnaire-likert-h__option">';
+          html += '<button class="questionnaire-likert-h__btn' + (curSex === 'male' ? ' questionnaire-likert-h__btn--selected' : '') + '" ';
+          html += 'onclick="QuestionnaireEngine._selectResponse(\'sex\', \'male\')">Male</button>';
+          html += '</div>';
+          html += '</div></div>';
+        }
+
+        // Items (with section headers for multi-section instruments)
+        let lastSection = null;
         for (const item of pageItems) {
+          // Render section headers for VADRS and similar instruments
+          if (item.section && item.section !== lastSection) {
+            lastSection = item.section;
+            const sectionLabels = {
+              'symptoms': 'Symptom Items',
+              'performance': 'Performance Items (rate 1-5)'
+            };
+            const label = sectionLabels[item.section] || item.section;
+            html += '<div style="margin-top: var(--space-4); margin-bottom: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--color-bg); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.85rem; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">' + this._esc(label) + '</div>';
+          }
           html += this._renderItem(instrument, item);
         }
 
@@ -10661,7 +11314,7 @@
 
       _renderItem(instrument, item) {
         const selected = this._activeResponses[item.id];
-        const options = instrument.responseOptions;
+        const options = item.responseOptions || instrument.responseOptions;
         const useHorizontal = options.length <= 4;
 
         let html = '<div class="questionnaire-item">';
@@ -10784,9 +11437,9 @@
         const instrument = this.instruments[this._activeInstrumentId];
         if (!instrument) return;
 
-        // Check all items answered
+        // Check all items answered (exclude non-item keys like 'sex' for ORT)
         const totalItems = instrument.items.length;
-        const answeredCount = Object.keys(this._activeResponses).length;
+        const answeredCount = Object.keys(this._activeResponses).filter(k => !isNaN(Number(k))).length;
         if (answeredCount < totalItems) {
           App.showNotification('Please answer all items before submitting.', 'warning');
           return;
@@ -10873,11 +11526,27 @@
               if (data.endorsedItems !== undefined) {
                 html += ' (' + data.endorsedItems + '/' + data.totalItems + ' endorsed)';
               }
+              if (data.average !== undefined) {
+                html += ' (avg: ' + data.average + ')';
+              }
+              if (data.range !== undefined) {
+                html += ' [' + data.range + ']';
+              }
+              html += '</td>';
+              // Show criteria met / weakness / impairment indicator
+              html += '<td>';
+              if (data.criteriaMet !== undefined) {
+                html += data.criteriaMet ? '<span style="color:#c0392b;">Criteria Met</span>' : '<span style="color:#1e8449;">Not Met</span>';
+              } else if (data.weakness !== undefined) {
+                html += data.weakness ? '<span style="color:#e67e22;">Weakness</span>' : '<span style="color:#1e8449;">Strength</span>';
+              } else if (data.impaired !== undefined) {
+                html += data.impaired ? '<span style="color:#c0392b;">Impaired</span>' : '<span style="color:#1e8449;">Not Impaired</span>';
+              }
               html += '</td>';
             } else {
               html += '<td>' + data + '</td>';
+              html += '<td></td>';
             }
-            html += '<td></td>';
             html += '</tr>';
           }
 
@@ -10895,6 +11564,45 @@
               html += '<p style="font-size:0.85rem;">';
               html += '<strong>Provisional PTSD Diagnosis:</strong> ';
               html += result.details.provisionalDiagnosis ? '<span style="color:#c0392b;">Meets threshold (\u226531)</span>' : '<span style="color:#1e8449;">Below threshold</span>';
+              html += '</p>';
+            }
+            // IQCODE average
+            if (result.details.average !== undefined) {
+              html += '<p style="margin-top:var(--space-3); font-size:0.85rem;">';
+              html += '<strong>Average Score:</strong> ' + result.details.average + ' / 5.0';
+              html += '</p>';
+              if (result.details.significantDecline) {
+                html += '<p style="font-size:0.85rem;"><span style="color:#c0392b;">Suggests significant cognitive decline (\u22653.44 avg)</span></p>';
+              } else if (result.details.suggestsDecline) {
+                html += '<p style="font-size:0.85rem;"><span style="color:#e67e22;">Possible cognitive decline (\u22653.31 avg)</span></p>';
+              }
+            }
+            // ORT sex info
+            if (result.details.sexUsed !== undefined) {
+              html += '<p style="margin-top:var(--space-3); font-size:0.85rem;">';
+              html += '<strong>Scoring based on sex:</strong> ' + result.details.sexUsed;
+              html += '</p>';
+            }
+            // VADRS presentation
+            if (result.details.presentation !== undefined) {
+              html += '<p style="margin-top:var(--space-3); font-size:0.85rem;">';
+              html += '<strong>ADHD Presentation:</strong> ' + this._esc(result.details.presentation);
+              html += '</p>';
+              if (result.details.performanceImpaired !== undefined) {
+                html += '<p style="font-size:0.85rem;"><strong>Performance Impairment:</strong> ' + (result.details.performanceImpaired ? '<span style="color:#c0392b;">Present</span>' : '<span style="color:#1e8449;">Not present</span>') + '</p>';
+              }
+            }
+            // SWAN subscale averages
+            if (result.details.inattentionAvg !== undefined) {
+              html += '<p style="margin-top:var(--space-3); font-size:0.85rem;">';
+              html += '<strong>Inattention Average:</strong> ' + result.details.inattentionAvg + ' &nbsp; ';
+              html += '<strong>Hyperactivity Average:</strong> ' + result.details.hyperactivityAvg;
+              html += '</p>';
+            }
+            // IADL domain count
+            if (result.details.independentDomains !== undefined) {
+              html += '<p style="margin-top:var(--space-3); font-size:0.85rem;">';
+              html += '<strong>Independent Domains:</strong> ' + result.details.independentDomains + ' / ' + result.details.totalDomains;
               html += '</p>';
             }
           }
@@ -11525,12 +12233,14 @@
 
         const instrumentIds = QuestionnaireEngine.listInstruments();
         const categoryColors = {
-          depression:     '#8E44AD',
-          anxiety:        '#E67E22',
-          stress:         '#D35400',
-          trauma:         '#C0392B',
-          adhd:           '#2980B9',
-          'brain-injury': '#16A085'
+          depression:             '#8E44AD',
+          anxiety:                '#E67E22',
+          stress:                 '#D35400',
+          trauma:                 '#C0392B',
+          adhd:                   '#2980B9',
+          'brain-injury':         '#16A085',
+          'cognitive-impairment': '#8E44AD',
+          'substance-misuse':     '#E74C3C'
         };
 
         container.innerHTML = instrumentIds.map(id => {
