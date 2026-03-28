@@ -473,6 +473,206 @@
     }
 
     /* ----------------------------------------------------------------
+       10a. Analytics & Dashboard Components
+       ---------------------------------------------------------------- */
+    .analytics-toolbar {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-4);
+    }
+    .analytics-toolbar select {
+      min-height: var(--touch-min);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: var(--font-family);
+      background: var(--color-surface);
+      min-width: 180px;
+    }
+    .patient-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-4);
+    }
+    .patient-overview__stat {
+      text-align: center;
+      padding: var(--space-3);
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+    }
+    .patient-overview__stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .patient-overview__stat-label {
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .score-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-secondary);
+      border-bottom: 2px solid var(--color-border);
+      padding: var(--space-2) var(--space-3);
+      white-space: nowrap;
+    }
+    .score-table td {
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+    .score-table tr:last-child td { border-bottom: none; }
+    .score-table tr:hover td { background: var(--color-bg); }
+    .classification-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .classification-badge--below-average {
+      background: rgba(231,76,60,0.12);
+      color: var(--color-below-average);
+    }
+    .classification-badge--average {
+      background: rgba(149,165,166,0.15);
+      color: #5D6D7E;
+    }
+    .classification-badge--above-average {
+      background: rgba(39,174,96,0.12);
+      color: var(--color-above-average);
+    }
+    .trend-arrow {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .trend-arrow--up { color: var(--color-above-average); }
+    .trend-arrow--down { color: var(--color-below-average); }
+    .trend-arrow--stable { color: var(--color-text-secondary); }
+    .domain-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-4);
+      border-left: 4px solid var(--color-accent);
+    }
+    .domain-card__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-3);
+    }
+    .domain-card__title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .domain-card__composite {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .domain-card__tasks {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+    }
+    .domain-card__tasks div {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px solid var(--color-bg);
+    }
+    .domain-card__tasks div:last-child { border-bottom: none; }
+    .chart-container {
+      margin: var(--space-4) 0;
+    }
+    .chart-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .report-section {
+      margin-bottom: var(--space-8);
+    }
+    .report-section__title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 2px solid var(--color-border);
+    }
+    .report-task-detail {
+      margin-bottom: var(--space-6);
+      page-break-inside: avoid;
+    }
+    .report-task-detail__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-3);
+    }
+    .data-actions {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .sidebar__data-actions {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+    .sidebar__data-actions button {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      color: var(--color-sidebar-text);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius-sm);
+      padding: var(--space-1) var(--space-2);
+      font-size: 0.7rem;
+      cursor: pointer;
+      min-height: 30px;
+      font-family: var(--font-family);
+      transition: background 0.15s ease;
+    }
+    .sidebar__data-actions button:hover {
+      background: rgba(255,255,255,0.15);
+    }
+    .import-summary {
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin: var(--space-4) 0;
+      font-size: 0.9rem;
+    }
+    .import-summary dt {
+      font-weight: 600;
+      display: inline;
+    }
+    .import-summary dd {
+      display: inline;
+      margin-left: var(--space-2);
+      margin-right: var(--space-4);
+    }
+    .last-saved-indicator {
+      font-size: 0.7rem;
+      color: var(--color-text-secondary);
+      margin-top: var(--space-1);
+    }
+
+    /* ----------------------------------------------------------------
        10. Responsive — Mobile (<=768px)
        ---------------------------------------------------------------- */
     @media (max-width: 768px) {
@@ -506,7 +706,14 @@
       .hamburger,
       .canvas-overlay,
       .notification,
-      .inactivity-overlay {
+      .inactivity-overlay,
+      .analytics-toolbar,
+      .btn,
+      .data-actions,
+      .sidebar__data-actions,
+      #modal-add-patient,
+      #modal-import-confirm,
+      .no-print {
         display: none !important;
       }
 
@@ -518,6 +725,9 @@
         padding: 0;
         overflow: visible;
       }
+
+      .view { display: none !important; }
+      .view--active { display: block !important; }
 
       body {
         background: white;
@@ -531,9 +741,54 @@
         page-break-inside: avoid;
       }
 
+      .report-section {
+        page-break-before: auto;
+      }
+
+      .report-task-detail {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+
+      .chart-container svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      .score-table th,
+      .score-table td {
+        padding: 4px 8px;
+      }
+
+      .classification-badge {
+        border: 1px solid currentColor;
+      }
+
+      /* Running header for reports */
+      .print-header {
+        display: block !important;
+        position: running(header);
+        font-size: 9pt;
+        color: #666;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 4px;
+        margin-bottom: 12px;
+      }
+
       @page {
         margin: 2cm;
+        @top-center {
+          content: element(header);
+        }
       }
+
+      @page :first {
+        margin-top: 2cm;
+      }
+    }
+
+    .print-header {
+      display: none;
     }
 
     /* ----------------------------------------------------------------
@@ -593,7 +848,13 @@
         </li>
       </ul>
       <div class="sidebar__footer">
-        v0.3.0-alpha &middot; All 12 tasks
+        <div>v0.4.0-alpha &middot; All 12 tasks</div>
+        <div class="sidebar__data-actions">
+          <button onclick="App.exportAllData()" title="Export all data as JSON">Export</button>
+          <button onclick="App.showImportDialog()" title="Import data from JSON">Import</button>
+          <button onclick="App.clearAllData()" title="Clear all data">Clear</button>
+        </div>
+        <div class="last-saved-indicator" id="last-saved-indicator">Not yet saved</div>
       </div>
     </nav>
 
@@ -604,17 +865,28 @@
       <div class="view view--active" id="view-dashboard">
         <div class="main__header">
           <h1 class="main__title">Dashboard</h1>
-          <p class="main__description">Overview of recent activity and quick actions.</p>
+          <p class="main__description">Patient analytics and assessment overview.</p>
         </div>
-        <div class="card">
-          <h2 class="card__title">Quick Actions</h2>
-          <p style="color: var(--color-text-secondary); font-size: 0.9rem;">Platform infrastructure loaded. Phase 0 foundation active.</p>
-          <div style="margin-top: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap;">
-            <button class="btn btn--primary" onclick="App.navigate('patients')">Manage Patients</button>
-            <button class="btn" onclick="App.navigate('assessments')">Start Assessment</button>
-            <button class="btn" onclick="DataLayer.exportJSON().then(j => { const b=new Blob([j],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='cbrain-export.json'; a.click(); URL.revokeObjectURL(u); })">Export Data</button>
-          </div>
+
+        <!-- Patient Selector for Dashboard -->
+        <div class="analytics-toolbar no-print">
+          <select id="dashboard-patient-select" onchange="App.renderDashboardAnalytics()">
+            <option value="">-- Select Patient --</option>
+          </select>
+          <button class="btn btn--primary" onclick="App.navigate('patients')">Manage Patients</button>
+          <button class="btn" onclick="App.navigate('assessments')">Start Assessment</button>
         </div>
+
+        <!-- Patient Overview Card (shown when patient selected) -->
+        <div id="dashboard-patient-overview" style="display:none;"></div>
+
+        <!-- Score Summary Table -->
+        <div id="dashboard-score-summary" style="display:none;"></div>
+
+        <!-- Domain Composite Cards -->
+        <div id="dashboard-domain-composites" style="display:none;"></div>
+
+        <!-- System Status (shown when no patient selected) -->
         <div class="card" id="dashboard-stats">
           <h2 class="card__title">System Status</h2>
           <div id="dashboard-stats-content" style="font-size:0.9rem; color: var(--color-text-secondary);">Loading...</div>
@@ -648,14 +920,25 @@
 
       <!-- Reports View -->
       <div class="view" id="view-reports">
+        <div class="print-header" id="report-print-header"></div>
         <div class="main__header">
           <h1 class="main__title">Reports</h1>
-          <p class="main__description">Generate and review assessment reports.</p>
+          <p class="main__description">Generate clinical assessment reports with visualizations.</p>
         </div>
-        <div class="card">
-          <h2 class="card__title">Report Generation</h2>
-          <p style="color: var(--color-text-secondary); font-size: 0.9rem;">Select a patient and session to generate a report. (Report rendering will be implemented in Phase 1.)</p>
+
+        <div class="analytics-toolbar no-print">
+          <select id="report-patient-select" onchange="App.populateReportSessions()">
+            <option value="">-- Select Patient --</option>
+          </select>
+          <select id="report-session-select">
+            <option value="">-- Select Session --</option>
+          </select>
+          <button class="btn btn--primary" onclick="App.generateReport()">Generate Report</button>
+          <button class="btn" onclick="window.print()" id="btn-print-report" style="display:none;">Print Report</button>
         </div>
+
+        <!-- Report content rendered here -->
+        <div id="report-content"></div>
       </div>
 
     </main>
@@ -721,6 +1004,21 @@
       </div>
     </div>
   </div>
+
+  <!-- Import Confirmation Modal -->
+  <div class="modal-backdrop" id="modal-import-confirm">
+    <div class="modal">
+      <h2 class="modal__title">Import Data</h2>
+      <div id="import-summary-content"></div>
+      <div class="modal__actions">
+        <button class="btn" onclick="App.hideImportModal()">Cancel</button>
+        <button class="btn btn--primary" onclick="App.confirmImport()">Confirm Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="App.handleImportFile(event)">
 
   <script>
     /* ================================================================
@@ -7949,8 +8247,9 @@
       patients: {},
       sessions: {},
       _autoSaveEnabled: true,
-      _version: '0.1.0',
+      _version: '0.2.0',
       _storageKey: 'cbrain_sciences_data',
+      _lastSavedAt: null,
 
       // --- Patient CRUD ---
 
@@ -7979,7 +8278,6 @@
       updatePatient(id, data) {
         if (!this.patients[id]) return false;
         Object.assign(this.patients[id], data);
-        // Don't overwrite id or createdAt
         this.patients[id].id = id;
         this._autoSave();
         return true;
@@ -7987,7 +8285,6 @@
 
       deletePatient(id) {
         if (!this.patients[id]) return false;
-        // Also remove associated sessions
         for (const session of (this.patients[id].sessions || [])) {
           delete this.sessions[session.id];
         }
@@ -8081,6 +8378,82 @@
         return patient.sessions || [];
       },
 
+      /**
+       * Get all task results for a patient across all sessions, grouped by taskId.
+       * Returns { taskId: [{ sessionId, sessionDate, rawScore, standardScore, percentile, classification, validity, attemptNumber }, ...] }
+       */
+      getPatientTaskHistory(patientId) {
+        const sessions = this.getPatientSessions(patientId);
+        const history = {};
+
+        for (const session of sessions) {
+          for (const tr of (session.taskResults || [])) {
+            if (!history[tr.taskId]) history[tr.taskId] = [];
+            history[tr.taskId].push({
+              sessionId: session.id,
+              sessionDate: session.date,
+              rawScore: tr.rawScore,
+              standardScore: tr.standardScore,
+              percentile: tr.percentile,
+              classification: tr.classification,
+              validity: tr.validity,
+              metadata: tr.metadata,
+              timestamp: tr.timestamp
+            });
+          }
+        }
+
+        // Sort each task's history by date and assign attempt numbers
+        for (const taskId of Object.keys(history)) {
+          history[taskId].sort((a, b) => new Date(a.sessionDate) - new Date(b.sessionDate));
+          history[taskId].forEach((entry, i) => { entry.attemptNumber = i + 1; });
+        }
+
+        return history;
+      },
+
+      /**
+       * Get the latest task result for each task for a given patient.
+       * Returns array of { taskId, rawScore, standardScore, percentile, classification, validity, sessionDate, sessionCount, trend }
+       */
+      getPatientLatestScores(patientId) {
+        const history = this.getPatientTaskHistory(patientId);
+        const patient = this.getPatient(patientId);
+        if (!patient) return [];
+
+        const age = this.getPatientAge(patientId);
+        const sex = patient.sex;
+        const results = [];
+
+        for (const [taskId, entries] of Object.entries(history)) {
+          const latest = entries[entries.length - 1];
+          let trend = 'stable';
+
+          if (entries.length >= 2) {
+            const baseline = entries[0];
+            const rci = ScoringEngine.computeRCI(
+              taskId, latest.rawScore, baseline.rawScore,
+              latest.attemptNumber, age, sex
+            );
+            if (rci) trend = rci.classification;
+          }
+
+          results.push({
+            taskId: taskId,
+            rawScore: latest.rawScore,
+            standardScore: latest.standardScore,
+            percentile: latest.percentile,
+            classification: latest.classification,
+            validity: latest.validity,
+            sessionDate: latest.sessionDate,
+            sessionCount: entries.length,
+            trend: trend
+          });
+        }
+
+        return results;
+      },
+
       // --- Persistence: JSON Export/Import ---
 
       async exportJSON() {
@@ -8089,7 +8462,8 @@
             version: this._version,
             exportedAt: new Date().toISOString(),
             patientCount: Object.keys(this.patients).length,
-            sessionCount: Object.keys(this.sessions).length
+            sessionCount: Object.keys(this.sessions).length,
+            normativeDataVersion: '1.0-synthetic'
           },
           patients: this.patients,
           sessions: this.sessions
@@ -8097,7 +8471,11 @@
         return JSON.stringify(exportData, null, 2);
       },
 
-      async importJSON(jsonString) {
+      /**
+       * Preview import data without applying it.
+       * Returns summary info for confirmation dialog.
+       */
+      previewImport(jsonString) {
         let imported;
         try {
           imported = JSON.parse(jsonString);
@@ -8109,15 +8487,57 @@
           throw new Error('Import data missing "patients" field.');
         }
 
+        const importPatientIds = Object.keys(imported.patients);
+        const importSessionIds = imported.sessions ? Object.keys(imported.sessions) : [];
+        let newPatients = 0;
+        let existingPatients = 0;
+        let newSessions = 0;
+
+        for (const id of importPatientIds) {
+          if (this.patients[id]) existingPatients++;
+          else newPatients++;
+        }
+
+        for (const id of importSessionIds) {
+          if (!this.sessions[id]) newSessions++;
+        }
+
+        return {
+          totalPatients: importPatientIds.length,
+          totalSessions: importSessionIds.length,
+          newPatients: newPatients,
+          existingPatients: existingPatients,
+          newSessions: newSessions,
+          version: imported._meta ? imported._meta.version : 'unknown',
+          _parsed: imported
+        };
+      },
+
+      async importJSON(jsonString) {
+        let imported;
+        try {
+          imported = typeof jsonString === 'object' ? jsonString : JSON.parse(jsonString);
+        } catch (e) {
+          throw new Error('Invalid JSON: ' + e.message);
+        }
+
+        if (!imported.patients) {
+          throw new Error('Import data missing "patients" field.');
+        }
+
         let mergedCount = 0;
         let newCount = 0;
 
-        // Merge patients by UUID
         for (const [id, patient] of Object.entries(imported.patients)) {
           if (this.patients[id]) {
-            // Merge: update existing, append new sessions
-            Object.assign(this.patients[id], patient);
-            this.patients[id].id = id; // preserve ID
+            // Merge existing: keep createdAt, append new sessions
+            const existing = this.patients[id];
+            const existingSessionIds = new Set((existing.sessions || []).map(s => s.id));
+            const newSessions = (patient.sessions || []).filter(s => !existingSessionIds.has(s.id));
+            existing.sessions = (existing.sessions || []).concat(newSessions);
+            // Update other fields
+            existing.name = patient.name || existing.name;
+            existing.notes = patient.notes || existing.notes;
             mergedCount++;
           } else {
             this.patients[id] = patient;
@@ -8125,10 +8545,11 @@
           }
         }
 
-        // Merge sessions
         if (imported.sessions) {
           for (const [id, session] of Object.entries(imported.sessions)) {
-            this.sessions[id] = session;
+            if (!this.sessions[id]) {
+              this.sessions[id] = session;
+            }
           }
         }
 
@@ -8145,16 +8566,32 @@
 
       saveToLocalStorage() {
         try {
+          const now = new Date().toISOString();
           const data = {
             version: this._version,
-            savedAt: new Date().toISOString(),
+            savedAt: now,
             patients: this.patients,
             sessions: this.sessions
           };
-          localStorage.setItem(this._storageKey, JSON.stringify(data));
+          const json = JSON.stringify(data);
+
+          // Check approximate size before saving
+          const sizeKB = Math.round(json.length / 1024);
+          if (sizeKB > 4500) {
+            // localStorage is typically 5MB; warn at ~4.5MB
+            console.warn('DataLayer: localStorage usage is high (' + sizeKB + 'KB). Consider exporting data.');
+            App.showNotification('Storage nearly full (' + sizeKB + 'KB). Please export your data.', 'warning');
+          }
+
+          localStorage.setItem(this._storageKey, json);
+          this._lastSavedAt = now;
+          this._updateSavedIndicator();
           return true;
         } catch (e) {
           console.warn('DataLayer: LocalStorage save failed:', e.message);
+          if (e.name === 'QuotaExceededError' || e.code === 22) {
+            App.showNotification('localStorage is full. Please export your data and clear storage.', 'error');
+          }
           return false;
         }
       },
@@ -8165,8 +8602,15 @@
           if (!raw) return false;
 
           const data = JSON.parse(raw);
+
+          // Version migration
+          if (data.version && data.version !== this._version) {
+            console.log('DataLayer: Migrating data from v' + data.version + ' to v' + this._version);
+          }
+
           this.patients = data.patients || {};
           this.sessions = data.sessions || {};
+          this._lastSavedAt = data.savedAt || null;
 
           // Rebuild session references in patients
           for (const patient of Object.values(this.patients)) {
@@ -8179,6 +8623,7 @@
             }
           }
 
+          this._updateSavedIndicator();
           return true;
         } catch (e) {
           console.warn('DataLayer: LocalStorage load failed:', e.message);
@@ -8191,6 +8636,27 @@
         if (this._autoSaveEnabled) {
           this.saveToLocalStorage();
         }
+      },
+
+      /** Update the last-saved timestamp in the sidebar footer */
+      _updateSavedIndicator() {
+        const el = document.getElementById('last-saved-indicator');
+        if (!el) return;
+        if (this._lastSavedAt) {
+          const d = new Date(this._lastSavedAt);
+          el.textContent = 'Saved ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } else {
+          el.textContent = 'Not yet saved';
+        }
+      },
+
+      /** Clear all data */
+      clearAll() {
+        this.patients = {};
+        this.sessions = {};
+        localStorage.removeItem(this._storageKey);
+        this._lastSavedAt = null;
+        this._updateSavedIndicator();
       },
 
       /** Get patient age in years from DOB */
@@ -8214,34 +8680,761 @@
        ================================================================ */
 
     const ReportEngine = {
+      // Color constants for charts
+      _colors: {
+        belowAvg: '#E74C3C',
+        average: '#95A5A6',
+        aboveAvg: '#27AE60',
+        accent: '#2980B9',
+        belowBg: 'rgba(231,76,60,0.08)',
+        avgBg: 'rgba(149,165,166,0.06)',
+        aboveBg: 'rgba(39,174,96,0.08)',
+        gridLine: '#E8E8E8',
+        text: '#2C3E50',
+        textLight: '#7F8C8D',
+        hatching: '#F39C12'
+      },
+
+      _domainColors: {
+        STM: '#2980B9',
+        Reasoning: '#8E44AD',
+        Verbal: '#27AE60',
+        Concentration: '#E67E22'
+      },
+
+      /**
+       * Escape XML special characters for SVG text content.
+       */
+      _esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      },
+
+      /**
+       * Get classification color for a standard score.
+       */
+      _classColor(ss) {
+        if (ss === null || ss === undefined) return this._colors.average;
+        if (ss <= 87) return this._colors.belowAvg;
+        if (ss >= 113) return this._colors.aboveAvg;
+        return this._colors.average;
+      },
+
+      // ================================================================
+      //  (a) HORIZONTAL BAR CHART — Summary of all task scores
+      // ================================================================
+      renderHorizontalBarChart(taskScores, options) {
+        options = options || {};
+        const width = options.width || 700;
+        const barHeight = 28;
+        const labelWidth = 160;
+        const rightMargin = 80;
+        const topMargin = 30;
+        const bottomMargin = 20;
+
+        // Sort: lowest scores first (deficits at top)
+        const sorted = [...taskScores].sort((a, b) => (a.standardScore || 0) - (b.standardScore || 0));
+        const chartHeight = sorted.length * (barHeight + 6) + topMargin + bottomMargin;
+
+        // Score range: 55 to 145
+        const minScore = 55;
+        const maxScore = 145;
+        const chartLeft = labelWidth;
+        const chartWidth = width - labelWidth - rightMargin;
+
+        const xScale = (score) => chartLeft + ((score - minScore) / (maxScore - minScore)) * chartWidth;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Horizontal bar chart of assessment scores">`;
+
+        // Defs for hatching pattern
+        svg += `<defs>
+          <pattern id="hatch-invalid" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" style="stroke:${this._colors.hatching};stroke-width:1.5;opacity:0.6;" />
+          </pattern>
+        </defs>`;
+
+        // Zone background fills
+        svg += `<rect x="${xScale(minScore)}" y="${topMargin}" width="${xScale(87) - xScale(minScore)}" height="${chartHeight - topMargin - bottomMargin}" fill="${this._colors.belowBg}" />`;
+        svg += `<rect x="${xScale(87)}" y="${topMargin}" width="${xScale(113) - xScale(87)}" height="${chartHeight - topMargin - bottomMargin}" fill="${this._colors.avgBg}" />`;
+        svg += `<rect x="${xScale(113)}" y="${topMargin}" width="${xScale(maxScore) - xScale(113)}" height="${chartHeight - topMargin - bottomMargin}" fill="${this._colors.aboveBg}" />`;
+
+        // Threshold lines at 87 and 113
+        svg += `<line x1="${xScale(87)}" y1="${topMargin}" x2="${xScale(87)}" y2="${chartHeight - bottomMargin}" stroke="${this._colors.belowAvg}" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />`;
+        svg += `<line x1="${xScale(113)}" y1="${topMargin}" x2="${xScale(113)}" y2="${chartHeight - bottomMargin}" stroke="${this._colors.aboveAvg}" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />`;
+        // Mean line at 100
+        svg += `<line x1="${xScale(100)}" y1="${topMargin}" x2="${xScale(100)}" y2="${chartHeight - bottomMargin}" stroke="${this._colors.text}" stroke-width="1" opacity="0.15" />`;
+
+        // X-axis labels
+        for (const tick of [55, 70, 85, 100, 115, 130, 145]) {
+          const x = xScale(tick);
+          svg += `<text x="${x}" y="${topMargin - 8}" text-anchor="middle" font-size="9" fill="${this._colors.textLight}">${tick}</text>`;
+        }
+
+        // Bars
+        sorted.forEach((item, i) => {
+          const y = topMargin + i * (barHeight + 6) + 3;
+          const ss = item.standardScore || 100;
+          const barW = Math.max(2, xScale(ss) - xScale(minScore));
+          const color = this._classColor(ss);
+          const displayName = NormativeData.displayNames[item.taskId] || item.taskId;
+          const percText = item.percentile ? item.percentile.percentile : '?';
+          const isInvalid = item.validity && !item.validity.valid;
+
+          // Label
+          svg += `<text x="${labelWidth - 8}" y="${y + barHeight / 2 + 4}" text-anchor="end" font-size="11" fill="${this._colors.text}" aria-label="${this._esc(displayName)}">${this._esc(displayName)}</text>`;
+
+          // Bar
+          svg += `<rect x="${xScale(minScore)}" y="${y}" width="${barW}" height="${barHeight}" rx="3" fill="${color}" opacity="0.75" />`;
+
+          // Hatching overlay for invalid
+          if (isInvalid) {
+            svg += `<rect x="${xScale(minScore)}" y="${y}" width="${barW}" height="${barHeight}" rx="3" fill="url(#hatch-invalid)" />`;
+          }
+
+          // Score label
+          svg += `<text x="${xScale(minScore) + barW + 6}" y="${y + barHeight / 2 + 4}" font-size="10" font-weight="600" fill="${this._colors.text}" aria-label="Score ${ss}, ${percText}th percentile">${ss} (${percText}th %ile)</text>`;
+        });
+
+        svg += '</svg>';
+        return svg;
+      },
+
+      // ================================================================
+      //  (b) BELL CURVE — Individual task score on normal distribution
+      // ================================================================
+      renderBellCurve(standardScore, taskId, options) {
+        options = options || {};
+        const width = options.width || 500;
+        const height = options.height || 200;
+        const margin = { top: 20, right: 30, bottom: 40, left: 30 };
+        const cw = width - margin.left - margin.right;
+        const ch = height - margin.top - margin.bottom;
+
+        const minSS = 55;
+        const maxSS = 145;
+        const xScale = (ss) => margin.left + ((ss - minSS) / (maxSS - minSS)) * cw;
+        const yScale = (pdf) => margin.top + ch - (pdf / 0.03) * ch; // normalPDF(0)/(15) ~ 0.0266
+
+        // Build bell curve path (200-point sampling)
+        const points = [];
+        for (let i = 0; i <= 200; i++) {
+          const ss = minSS + (i / 200) * (maxSS - minSS);
+          const z = (ss - 100) / 15;
+          const pdf = normalPDF(z) / 15;
+          points.push({ ss, y: yScale(pdf), x: xScale(ss) });
+        }
+
+        const pathD = 'M ' + points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ');
+
+        // SEM confidence band (approximate +/- 5 SS points)
+        const sem = options.sem || 5;
+        const ssLow = Math.max(minSS, standardScore - sem);
+        const ssHigh = Math.min(maxSS, standardScore + sem);
+        const classColor = this._classColor(standardScore);
+
+        // Build shaded area path
+        let shadePath = `M ${xScale(ssLow).toFixed(1)},${(margin.top + ch).toFixed(1)}`;
+        for (let i = 0; i <= 60; i++) {
+          const ss = ssLow + (i / 60) * (ssHigh - ssLow);
+          const z = (ss - 100) / 15;
+          const pdf = normalPDF(z) / 15;
+          shadePath += ` L ${xScale(ss).toFixed(1)},${yScale(pdf).toFixed(1)}`;
+        }
+        shadePath += ` L ${xScale(ssHigh).toFixed(1)},${(margin.top + ch).toFixed(1)} Z`;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Bell curve showing score of ${standardScore} for ${this._esc(NormativeData.displayNames[taskId] || taskId)}">`;
+
+        // Zone backgrounds
+        svg += `<rect x="${xScale(minSS)}" y="${margin.top}" width="${xScale(87) - xScale(minSS)}" height="${ch}" fill="${this._colors.belowBg}" />`;
+        svg += `<rect x="${xScale(87)}" y="${margin.top}" width="${xScale(113) - xScale(87)}" height="${ch}" fill="${this._colors.avgBg}" />`;
+        svg += `<rect x="${xScale(113)}" y="${margin.top}" width="${xScale(maxSS) - xScale(113)}" height="${ch}" fill="${this._colors.aboveBg}" />`;
+
+        // Reference lines
+        svg += `<line x1="${xScale(87)}" y1="${margin.top}" x2="${xScale(87)}" y2="${margin.top + ch}" stroke="${this._colors.belowAvg}" stroke-width="1" stroke-dasharray="4,3" opacity="0.4" />`;
+        svg += `<line x1="${xScale(113)}" y1="${margin.top}" x2="${xScale(113)}" y2="${margin.top + ch}" stroke="${this._colors.aboveAvg}" stroke-width="1" stroke-dasharray="4,3" opacity="0.4" />`;
+
+        // SEM shaded area
+        svg += `<path d="${shadePath}" fill="${classColor}" opacity="0.2" />`;
+
+        // Bell curve line
+        svg += `<path d="${pathD}" fill="none" stroke="${this._colors.text}" stroke-width="1.5" opacity="0.6" />`;
+
+        // X-axis
+        svg += `<line x1="${margin.left}" y1="${margin.top + ch}" x2="${margin.left + cw}" y2="${margin.top + ch}" stroke="${this._colors.gridLine}" stroke-width="1" />`;
+
+        // X-axis ticks with percentile annotations
+        const ticksWithPerc = [
+          { ss: 55, perc: '<1st' }, { ss: 70, perc: '2nd' }, { ss: 85, perc: '16th' },
+          { ss: 100, perc: '50th' }, { ss: 115, perc: '84th' }, { ss: 130, perc: '98th' },
+          { ss: 145, perc: '>99th' }
+        ];
+        for (const t of ticksWithPerc) {
+          const x = xScale(t.ss);
+          svg += `<line x1="${x}" y1="${margin.top + ch}" x2="${x}" y2="${margin.top + ch + 4}" stroke="${this._colors.textLight}" stroke-width="1" />`;
+          svg += `<text x="${x}" y="${margin.top + ch + 15}" text-anchor="middle" font-size="9" fill="${this._colors.textLight}">${t.ss}</text>`;
+          svg += `<text x="${x}" y="${margin.top + ch + 26}" text-anchor="middle" font-size="7" fill="${this._colors.textLight}">${t.perc}</text>`;
+        }
+
+        // Patient score marker
+        const scoreX = xScale(standardScore);
+        const scoreZ = (standardScore - 100) / 15;
+        const scorePDF = normalPDF(scoreZ) / 15;
+        const scoreY = yScale(scorePDF);
+        svg += `<line x1="${scoreX}" y1="${margin.top}" x2="${scoreX}" y2="${margin.top + ch}" stroke="${classColor}" stroke-width="2" />`;
+        svg += `<circle cx="${scoreX}" cy="${scoreY}" r="5" fill="${classColor}" stroke="white" stroke-width="1.5" />`;
+        svg += `<text x="${scoreX}" y="${margin.top - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${classColor}">${standardScore}</text>`;
+
+        svg += '</svg>';
+        return svg;
+      },
+
+      // ================================================================
+      //  (c) TREND LINE CHART — Score progression over time
+      // ================================================================
+      renderTrendChart(dataPoints, taskId, options) {
+        options = options || {};
+        const width = options.width || 500;
+        const height = options.height || 200;
+        const margin = { top: 25, right: 40, bottom: 50, left: 45 };
+        const cw = width - margin.left - margin.right;
+        const ch = height - margin.top - margin.bottom;
+
+        // Use up to 7 most recent data points
+        const pts = dataPoints.slice(-7);
+        if (pts.length === 0) return '<p style="color:var(--color-text-secondary);font-size:0.85rem;">No trend data available.</p>';
+
+        const minSS = 55;
+        const maxSS = 145;
+        const yScale = (ss) => margin.top + ((maxSS - ss) / (maxSS - minSS)) * ch;
+
+        // X positions evenly spaced
+        const xStep = pts.length > 1 ? cw / (pts.length - 1) : cw / 2;
+        const xPos = pts.map((_, i) => margin.left + (pts.length > 1 ? i * xStep : cw / 2));
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Trend chart for ${this._esc(NormativeData.displayNames[taskId] || taskId)}">`;
+
+        // Zone backgrounds
+        svg += `<rect x="${margin.left}" y="${yScale(maxSS)}" width="${cw}" height="${yScale(113) - yScale(maxSS)}" fill="${this._colors.aboveBg}" />`;
+        svg += `<rect x="${margin.left}" y="${yScale(113)}" width="${cw}" height="${yScale(87) - yScale(113)}" fill="${this._colors.avgBg}" />`;
+        svg += `<rect x="${margin.left}" y="${yScale(87)}" width="${cw}" height="${yScale(minSS) - yScale(87)}" fill="${this._colors.belowBg}" />`;
+
+        // Reference lines
+        svg += `<line x1="${margin.left}" y1="${yScale(87)}" x2="${margin.left + cw}" y2="${yScale(87)}" stroke="${this._colors.belowAvg}" stroke-width="1" stroke-dasharray="4,3" opacity="0.4" />`;
+        svg += `<line x1="${margin.left}" y1="${yScale(113)}" x2="${margin.left + cw}" y2="${yScale(113)}" stroke="${this._colors.aboveAvg}" stroke-width="1" stroke-dasharray="4,3" opacity="0.4" />`;
+        svg += `<line x1="${margin.left}" y1="${yScale(100)}" x2="${margin.left + cw}" y2="${yScale(100)}" stroke="${this._colors.text}" stroke-width="1" opacity="0.1" />`;
+
+        // Y-axis ticks
+        for (const tick of [55, 70, 85, 100, 115, 130, 145]) {
+          svg += `<text x="${margin.left - 6}" y="${yScale(tick) + 3}" text-anchor="end" font-size="9" fill="${this._colors.textLight}">${tick}</text>`;
+        }
+
+        // Regression line (4+ points)
+        if (pts.length >= 4) {
+          const n = pts.length;
+          let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+          pts.forEach((p, i) => {
+            const ss = p.standardScore || 100;
+            sumX += i; sumY += ss; sumXY += i * ss; sumX2 += i * i;
+          });
+          const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+          const intercept = (sumY - slope * sumX) / n;
+          const y0 = intercept;
+          const y1 = intercept + slope * (n - 1);
+          svg += `<line x1="${xPos[0]}" y1="${yScale(y0)}" x2="${xPos[n - 1]}" y2="${yScale(y1)}" stroke="${this._colors.accent}" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.5" />`;
+        }
+
+        // Connecting lines colored by classification zone
+        for (let i = 0; i < pts.length - 1; i++) {
+          const ss1 = pts[i].standardScore || 100;
+          const ss2 = pts[i + 1].standardScore || 100;
+          const avgSS = (ss1 + ss2) / 2;
+          const lineColor = this._classColor(avgSS);
+          svg += `<line x1="${xPos[i]}" y1="${yScale(ss1)}" x2="${xPos[i + 1]}" y2="${yScale(ss2)}" stroke="${lineColor}" stroke-width="2" opacity="0.7" />`;
+        }
+
+        // Data points
+        pts.forEach((p, i) => {
+          const ss = p.standardScore || 100;
+          const color = this._classColor(ss);
+          svg += `<circle cx="${xPos[i]}" cy="${yScale(ss)}" r="5" fill="${color}" stroke="white" stroke-width="1.5" />`;
+          svg += `<text x="${xPos[i]}" y="${yScale(ss) - 10}" text-anchor="middle" font-size="10" font-weight="600" fill="${color}">${ss}</text>`;
+        });
+
+        // Meaningful change arrows (comparing to baseline)
+        if (pts.length >= 2) {
+          const last = pts[pts.length - 1];
+          const baseline = pts[0];
+          const lastI = pts.length - 1;
+          // Show trend arrow on last point
+          const age = options.patientAge || 30;
+          const sex = options.patientSex || 'male';
+          const rci = ScoringEngine.computeRCI(
+            taskId, last.rawScore || 0, baseline.rawScore || 0,
+            lastI + 1, age, sex
+          );
+          if (rci) {
+            const arrowColor = rci.classification === 'improved' ? this._colors.aboveAvg :
+                               rci.classification === 'decline' ? this._colors.belowAvg : this._colors.textLight;
+            const arrowChar = rci.classification === 'improved' ? '\u2191' :
+                              rci.classification === 'decline' ? '\u2193' : '\u2194';
+            svg += `<text x="${xPos[lastI] + 14}" y="${yScale(last.standardScore || 100) + 4}" font-size="14" font-weight="700" fill="${arrowColor}">${arrowChar}</text>`;
+          }
+        }
+
+        // X-axis date labels
+        pts.forEach((p, i) => {
+          const date = p.sessionDate ? new Date(p.sessionDate) : null;
+          const label = date ? (date.getMonth() + 1) + '/' + date.getDate() : '#' + (i + 1);
+          svg += `<text x="${xPos[i]}" y="${margin.top + ch + 20}" text-anchor="middle" font-size="8" fill="${this._colors.textLight}">${this._esc(label)}</text>`;
+        });
+
+        svg += '</svg>';
+        return svg;
+      },
+
+      // ================================================================
+      //  (d) DOMAIN GROUPED BARS — Tasks grouped by cognitive domain
+      // ================================================================
+      renderDomainGroupedBars(taskScores, composites, options) {
+        options = options || {};
+        const width = options.width || 700;
+        const barHeight = 24;
+        const labelWidth = 160;
+        const rightMargin = 80;
+        const headerHeight = 32;
+        const minScore = 55;
+        const maxScore = 145;
+        const chartLeft = labelWidth;
+        const chartWidth = width - labelWidth - rightMargin;
+        const xScale = (score) => chartLeft + ((score - minScore) / (maxScore - minScore)) * chartWidth;
+
+        // Group tasks by domain
+        const domains = {};
+        for (const ts of taskScores) {
+          const domain = NormativeData.taskDomains[ts.taskId] || 'Other';
+          if (!domains[domain]) domains[domain] = [];
+          domains[domain].push(ts);
+        }
+
+        // Calculate total height
+        let totalRows = 0;
+        const domainOrder = ['STM', 'Reasoning', 'Verbal', 'Concentration'];
+        for (const d of domainOrder) {
+          if (domains[d] && domains[d].length > 0) {
+            totalRows += 1; // header row
+            totalRows += domains[d].length;
+          }
+        }
+        const chartHeight = totalRows * (barHeight + 4) + 40;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Domain grouped bar chart">`;
+
+        // Defs
+        svg += `<defs>
+          <pattern id="hatch-invalid-dg" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" style="stroke:${this._colors.hatching};stroke-width:1.5;opacity:0.6;" />
+          </pattern>
+        </defs>`;
+
+        // X-axis reference
+        const topY = 20;
+        for (const tick of [55, 70, 85, 100, 115, 130, 145]) {
+          svg += `<text x="${xScale(tick)}" y="${12}" text-anchor="middle" font-size="8" fill="${this._colors.textLight}">${tick}</text>`;
+        }
+
+        let curY = topY;
+
+        for (const domainName of domainOrder) {
+          const tasks = domains[domainName];
+          if (!tasks || tasks.length === 0) continue;
+
+          const domColor = this._domainColors[domainName] || '#95A5A6';
+          const composite = composites[domainName];
+          const compText = composite && composite.standardScore !== null ? ' (SS: ' + composite.standardScore + ')' : '';
+
+          // Domain header
+          svg += `<rect x="0" y="${curY}" width="${width}" height="${headerHeight}" fill="${domColor}" opacity="0.08" />`;
+          svg += `<text x="8" y="${curY + headerHeight / 2 + 4}" font-size="12" font-weight="700" fill="${domColor}">${this._esc(domainName)}${this._esc(compText)}</text>`;
+          curY += headerHeight + 4;
+
+          // Zone backgrounds for this section
+          const sectionHeight = tasks.length * (barHeight + 4);
+          svg += `<rect x="${xScale(minScore)}" y="${curY}" width="${xScale(87) - xScale(minScore)}" height="${sectionHeight}" fill="${this._colors.belowBg}" />`;
+          svg += `<rect x="${xScale(87)}" y="${curY}" width="${xScale(113) - xScale(87)}" height="${sectionHeight}" fill="${this._colors.avgBg}" />`;
+          svg += `<rect x="${xScale(113)}" y="${curY}" width="${xScale(maxScore) - xScale(113)}" height="${sectionHeight}" fill="${this._colors.aboveBg}" />`;
+
+          // Bars
+          for (const ts of tasks) {
+            const ss = ts.standardScore || 100;
+            const barW = Math.max(2, xScale(ss) - xScale(minScore));
+            const color = this._classColor(ss);
+            const displayName = NormativeData.displayNames[ts.taskId] || ts.taskId;
+            const percText = ts.percentile ? ts.percentile.percentile : '?';
+            const isInvalid = ts.validity && !ts.validity.valid;
+
+            svg += `<text x="${labelWidth - 8}" y="${curY + barHeight / 2 + 4}" text-anchor="end" font-size="10" fill="${this._colors.text}">${this._esc(displayName)}</text>`;
+            svg += `<rect x="${xScale(minScore)}" y="${curY}" width="${barW}" height="${barHeight}" rx="2" fill="${color}" opacity="0.7" />`;
+            if (isInvalid) {
+              svg += `<rect x="${xScale(minScore)}" y="${curY}" width="${barW}" height="${barHeight}" rx="2" fill="url(#hatch-invalid-dg)" />`;
+            }
+            svg += `<text x="${xScale(minScore) + barW + 5}" y="${curY + barHeight / 2 + 4}" font-size="9" font-weight="600" fill="${this._colors.text}">${ss} (${percText}th)</text>`;
+
+            curY += barHeight + 4;
+          }
+
+          // Diamond marker for composite
+          if (composite && composite.standardScore !== null) {
+            const compX = xScale(composite.standardScore);
+            const compY = curY - sectionHeight / 2;
+            svg += `<polygon points="${compX},${compY - 7} ${compX + 7},${compY} ${compX},${compY + 7} ${compX - 7},${compY}" fill="${domColor}" stroke="white" stroke-width="1.5" opacity="0.85" />`;
+          }
+        }
+
+        svg += '</svg>';
+        return svg;
+      },
+
+      // ================================================================
+      //  (e) QUESTIONNAIRE SCORE BARS — Stub renderer structure
+      // ================================================================
+      renderQuestionnaireScoreBars(questionnaireResults, options) {
+        options = options || {};
+        const width = options.width || 500;
+
+        if (!questionnaireResults || questionnaireResults.length === 0) {
+          return '';
+        }
+
+        const barHeight = 28;
+        const labelWidth = 160;
+        const chartHeight = questionnaireResults.length * (barHeight + 8) + 40;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Questionnaire score bars">`;
+
+        questionnaireResults.forEach((qr, i) => {
+          const y = 20 + i * (barHeight + 8);
+          const label = qr.instrumentId || 'Questionnaire';
+          svg += `<text x="${labelWidth - 8}" y="${y + barHeight / 2 + 4}" text-anchor="end" font-size="10" fill="${this._colors.text}">${this._esc(label)}</text>`;
+          // Placeholder bar
+          svg += `<rect x="${labelWidth}" y="${y}" width="100" height="${barHeight}" rx="3" fill="${this._colors.average}" opacity="0.3" />`;
+          svg += `<text x="${labelWidth + 110}" y="${y + barHeight / 2 + 4}" font-size="9" fill="${this._colors.textLight}">Score: ${qr.totalScore || 'N/A'}</text>`;
+        });
+
+        svg += '</svg>';
+        return svg;
+      },
+
+      // ================================================================
+      //  REPORT GENERATION — Full report for a patient + session
+      // ================================================================
       generateReport(patientId, sessionId) {
-        // Stub — will be implemented in Phase 1
-        console.log('ReportEngine.generateReport:', patientId, sessionId);
-        return null;
+        const patient = DataLayer.getPatient(patientId);
+        if (!patient) return '<p>Patient not found.</p>';
+
+        const session = DataLayer.getSession(sessionId);
+        if (!session) return '<p>Session not found.</p>';
+
+        const age = DataLayer.getPatientAge(patientId);
+        const sex = patient.sex;
+        const taskResults = session.taskResults || [];
+
+        if (taskResults.length === 0) {
+          return '<div class="card"><p style="color:var(--color-text-secondary);">No task results in this session.</p></div>';
+        }
+
+        // Build task score array for charts
+        const taskScores = taskResults.map(tr => ({
+          taskId: tr.taskId,
+          rawScore: tr.rawScore,
+          standardScore: tr.standardScore,
+          percentile: tr.percentile,
+          classification: tr.classification,
+          validity: tr.validity,
+          valid: tr.validity ? tr.validity.valid : true
+        }));
+
+        // Compute domain composites
+        const composites = {};
+        for (const domain of ['STM', 'Reasoning', 'Verbal', 'Concentration']) {
+          composites[domain] = ScoringEngine.computeDomainComposite(domain, taskScores);
+        }
+
+        // Get full task history for trends
+        const history = DataLayer.getPatientTaskHistory(patientId);
+
+        let html = '';
+
+        // Print header
+        html += `<div class="print-header" id="report-print-header-content">
+          ${this._esc(patient.name)} &mdash; Assessment: ${new Date(session.date).toLocaleDateString()}
+        </div>`;
+
+        // --- Section 1: Summary Bar Chart ---
+        html += '<div class="report-section">';
+        html += '<h2 class="report-section__title">Score Summary</h2>';
+        html += '<div class="chart-container">' + this.renderHorizontalBarChart(taskScores) + '</div>';
+        html += '</div>';
+
+        // --- Section 2: Domain Grouped Bars ---
+        html += '<div class="report-section">';
+        html += '<h2 class="report-section__title">Domain Analysis</h2>';
+        html += '<div class="chart-container">' + this.renderDomainGroupedBars(taskScores, composites) + '</div>';
+
+        // Domain composite summary cards
+        html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-3);margin-top:var(--space-4);">';
+        for (const domain of ['STM', 'Reasoning', 'Verbal', 'Concentration']) {
+          const comp = composites[domain];
+          const domColor = this._domainColors[domain];
+          if (!comp || comp.insufficient) {
+            html += `<div class="domain-card" style="border-left-color:${domColor};opacity:0.6;">
+              <div class="domain-card__header"><span class="domain-card__title">${domain}</span></div>
+              <div style="font-size:0.8rem;color:var(--color-text-secondary);">Insufficient data (need 2+ tasks)</div>
+            </div>`;
+            continue;
+          }
+          const classBadge = this._classificationBadge(comp.classification);
+          html += `<div class="domain-card" style="border-left-color:${domColor};">
+            <div class="domain-card__header">
+              <span class="domain-card__title">${domain}</span>
+              <span class="domain-card__composite" style="color:${domColor};">SS: ${comp.standardScore}</span>
+            </div>
+            <div style="margin-bottom:4px;">${classBadge}</div>
+            <div style="font-size:0.8rem;color:var(--color-text-secondary);">${comp.taskCount} tasks, r=${comp.reliability}</div>
+          </div>`;
+        }
+        html += '</div>';
+        html += '</div>';
+
+        // --- Section 3: Individual Task Details ---
+        html += '<div class="report-section">';
+        html += '<h2 class="report-section__title">Individual Task Results</h2>';
+
+        for (const tr of taskResults) {
+          const displayName = NormativeData.displayNames[tr.taskId] || tr.taskId;
+          const domain = NormativeData.taskDomains[tr.taskId] || 'Unknown';
+          const ss = tr.standardScore;
+          const percText = tr.percentile ? tr.percentile.percentile + 'th percentile' : 'N/A';
+          const classLabel = (tr.classification || '').replace(/-/g, ' ');
+          const classBadge = this._classificationBadge(tr.classification);
+          const validLabel = tr.validity && tr.validity.valid ? '<span style="color:var(--color-above-average);">Valid</span>' : '<span style="color:#F39C12;">Check validity</span>';
+
+          html += '<div class="report-task-detail">';
+          html += `<div class="report-task-detail__header">
+            <div>
+              <strong style="font-size:1.05rem;">${this._esc(displayName)}</strong>
+              <span style="font-size:0.8rem;color:var(--color-text-secondary);margin-left:8px;">${domain}</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${classBadge}
+              <span style="font-size:0.8rem;">${validLabel}</span>
+            </div>
+          </div>`;
+
+          // Score stats
+          html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:var(--space-3);margin:var(--space-3) 0;">
+            <div style="text-align:center;padding:8px;background:var(--color-bg);border-radius:4px;">
+              <div style="font-size:0.7rem;color:var(--color-text-secondary);text-transform:uppercase;">Raw</div>
+              <div style="font-size:1.3rem;font-weight:700;">${tr.rawScore}</div>
+            </div>
+            <div style="text-align:center;padding:8px;background:var(--color-bg);border-radius:4px;">
+              <div style="font-size:0.7rem;color:var(--color-text-secondary);text-transform:uppercase;">Standard</div>
+              <div style="font-size:1.3rem;font-weight:700;">${ss !== null ? ss : 'N/A'}</div>
+            </div>
+            <div style="text-align:center;padding:8px;background:var(--color-bg);border-radius:4px;">
+              <div style="font-size:0.7rem;color:var(--color-text-secondary);text-transform:uppercase;">Percentile</div>
+              <div style="font-size:1.1rem;font-weight:600;">${percText}</div>
+            </div>
+          </div>`;
+
+          // Bell curve
+          if (ss !== null) {
+            html += '<div class="chart-container">' + this.renderBellCurve(ss, tr.taskId) + '</div>';
+          }
+
+          // Trend chart (if history exists)
+          const taskHistory = history[tr.taskId];
+          if (taskHistory && taskHistory.length > 1) {
+            html += '<div class="chart-container">' + this.renderTrendChart(taskHistory, tr.taskId, { patientAge: age, patientSex: sex }) + '</div>';
+          }
+
+          html += '</div>'; // end report-task-detail
+        }
+
+        html += '</div>'; // end section 3
+
+        // --- Section 4: Questionnaire results (if any) ---
+        if (session.questionnaireResults && session.questionnaireResults.length > 0) {
+          html += '<div class="report-section">';
+          html += '<h2 class="report-section__title">Questionnaire Results</h2>';
+          html += '<div class="chart-container">' + this.renderQuestionnaireScoreBars(session.questionnaireResults) + '</div>';
+          html += '</div>';
+        }
+
+        return html;
       },
 
-      renderSummaryPage(data) {
-        // Stub
-        return '<div class="report-summary">Summary page placeholder</div>';
+      /**
+       * Helper: generate classification badge HTML.
+       */
+      _classificationBadge(classification) {
+        if (!classification) return '';
+        const label = classification.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        return `<span class="classification-badge classification-badge--${classification}">${this._esc(label)}</span>`;
       },
 
-      renderTaskPage(taskId, data) {
-        // Stub
-        return '<div class="report-task">Task page placeholder</div>';
-      },
+      /**
+       * Render the patient dashboard analytics.
+       * Returns HTML for overview card, score table, and domain composites.
+       */
+      renderDashboardAnalytics(patientId) {
+        const patient = DataLayer.getPatient(patientId);
+        if (!patient) return { overview: '', scores: '', domains: '' };
 
-      renderQuestionnairePage(instrumentId, data) {
-        // Stub
-        return '<div class="report-questionnaire">Questionnaire page placeholder</div>';
-      },
+        const age = DataLayer.getPatientAge(patientId);
+        const sessions = DataLayer.getPatientSessions(patientId);
+        const latestScores = DataLayer.getPatientLatestScores(patientId);
+        const history = DataLayer.getPatientTaskHistory(patientId);
 
-      renderProtocolSummary(protocolId, data) {
-        // Stub
-        return '<div class="report-protocol">Protocol summary placeholder</div>';
+        // Compute date range
+        const sessionDates = sessions.map(s => new Date(s.date)).filter(d => !isNaN(d));
+        const firstDate = sessionDates.length > 0 ? sessionDates.reduce((a, b) => a < b ? a : b) : null;
+        const lastDate = sessionDates.length > 0 ? sessionDates.reduce((a, b) => a > b ? a : b) : null;
+        const dateRange = firstDate && lastDate
+          ? firstDate.toLocaleDateString() + ' - ' + lastDate.toLocaleDateString()
+          : 'N/A';
+
+        // Overview card
+        let overview = '<div class="card"><h2 class="card__title">Patient Overview</h2>';
+        overview += '<div class="patient-overview">';
+        overview += `<div class="patient-overview__stat"><div class="patient-overview__stat-value">${this._esc(patient.name)}</div><div class="patient-overview__stat-label">Name</div></div>`;
+        overview += `<div class="patient-overview__stat"><div class="patient-overview__stat-value">${age !== null ? age : '?'}</div><div class="patient-overview__stat-label">Age</div></div>`;
+        overview += `<div class="patient-overview__stat"><div class="patient-overview__stat-value">${this._esc(patient.sex || '?')}</div><div class="patient-overview__stat-label">Sex</div></div>`;
+        overview += `<div class="patient-overview__stat"><div class="patient-overview__stat-value">${sessions.length}</div><div class="patient-overview__stat-label">Sessions</div></div>`;
+        overview += `<div class="patient-overview__stat"><div class="patient-overview__stat-value" style="font-size:0.9rem;">${dateRange}</div><div class="patient-overview__stat-label">Date Range</div></div>`;
+        overview += '</div></div>';
+
+        // Score summary table
+        let scores = '';
+        if (latestScores.length > 0) {
+          // Sort by domain grouping
+          const domainOrder = { STM: 0, Reasoning: 1, Verbal: 2, Concentration: 3 };
+          latestScores.sort((a, b) => {
+            const da = domainOrder[NormativeData.taskDomains[a.taskId]] || 99;
+            const db = domainOrder[NormativeData.taskDomains[b.taskId]] || 99;
+            return da - db;
+          });
+
+          scores = '<div class="card"><h2 class="card__title">Score Summary</h2>';
+          scores += '<div style="overflow-x:auto;">';
+          scores += '<table class="score-table"><thead><tr>';
+          scores += '<th>Task</th><th>Domain</th><th>Score</th><th>Percentile</th><th>Classification</th><th>Trend</th><th>Sessions</th>';
+          scores += '</tr></thead><tbody>';
+
+          for (const s of latestScores) {
+            const name = NormativeData.displayNames[s.taskId] || s.taskId;
+            const domain = NormativeData.taskDomains[s.taskId] || '?';
+            const percText = s.percentile ? s.percentile.percentile + 'th' : '?';
+            const classBadge = this._classificationBadge(s.classification);
+            const trendArrow = s.trend === 'improved' ? '<span class="trend-arrow trend-arrow--up" title="Improved">&uarr;</span>'
+                             : s.trend === 'decline' ? '<span class="trend-arrow trend-arrow--down" title="Declined">&darr;</span>'
+                             : '<span class="trend-arrow trend-arrow--stable" title="Stable">&harr;</span>';
+
+            scores += `<tr>
+              <td><strong>${this._esc(name)}</strong></td>
+              <td>${this._esc(domain)}</td>
+              <td>${s.standardScore !== null ? s.standardScore : '?'}</td>
+              <td>${percText}</td>
+              <td>${classBadge}</td>
+              <td>${trendArrow}</td>
+              <td>${s.sessionCount}</td>
+            </tr>`;
+          }
+          scores += '</tbody></table></div>';
+
+          // Summary bar chart below table
+          const taskScoresForChart = latestScores.map(s => ({
+            taskId: s.taskId,
+            standardScore: s.standardScore,
+            percentile: s.percentile,
+            validity: s.validity
+          }));
+          scores += '<div class="chart-container">' + this.renderHorizontalBarChart(taskScoresForChart) + '</div>';
+          scores += '</div>';
+        }
+
+        // Domain composite cards
+        let domains = '';
+        const taskScoresForComposite = latestScores.map(s => ({
+          taskId: s.taskId,
+          standardScore: s.standardScore,
+          valid: s.validity ? s.validity.valid : true
+        }));
+
+        const hasAnyDomain = ['STM', 'Reasoning', 'Verbal', 'Concentration'].some(d => {
+          const comp = ScoringEngine.computeDomainComposite(d, taskScoresForComposite);
+          return comp && !comp.insufficient;
+        });
+
+        if (hasAnyDomain || latestScores.length > 0) {
+          domains = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--space-4);margin-bottom:var(--space-4);">';
+
+          for (const domain of ['STM', 'Reasoning', 'Verbal', 'Concentration']) {
+            const comp = ScoringEngine.computeDomainComposite(domain, taskScoresForComposite);
+            const domColor = this._domainColors[domain];
+
+            if (!comp || comp.insufficient) {
+              domains += `<div class="domain-card" style="border-left-color:${domColor};opacity:0.5;">
+                <div class="domain-card__header"><span class="domain-card__title">${domain}</span></div>
+                <div style="font-size:0.8rem;color:var(--color-text-secondary);">Need ${2 - (comp ? comp.taskCount : 0)} more task(s)</div>
+              </div>`;
+              continue;
+            }
+
+            const classBadge = this._classificationBadge(comp.classification);
+            const percObj = ScoringEngine.computePercentile(comp.standardScore);
+            const percText = percObj ? percObj.percentile + 'th' : '?';
+
+            // Tasks contributing to this domain
+            const domainTaskIds = Object.keys(NormativeData.factorLoadings[domain] || {});
+            const domainTaskScores = latestScores.filter(s => domainTaskIds.includes(s.taskId));
+
+            let taskList = '<div class="domain-card__tasks">';
+            for (const ts of domainTaskScores) {
+              const tName = NormativeData.displayNames[ts.taskId] || ts.taskId;
+              taskList += `<div><span>${this._esc(tName)}</span><span style="font-weight:600;">${ts.standardScore !== null ? ts.standardScore : '?'}</span></div>`;
+            }
+            taskList += '</div>';
+
+            domains += `<div class="domain-card" style="border-left-color:${domColor};">
+              <div class="domain-card__header">
+                <span class="domain-card__title" style="color:${domColor};">${domain}</span>
+                <span class="domain-card__composite">SS: ${comp.standardScore} (${percText})</span>
+              </div>
+              <div style="margin-bottom:6px;">${classBadge}</div>
+              ${taskList}
+            </div>`;
+          }
+          domains += '</div>';
+
+          // Trend charts for tasks with multiple sessions
+          let trendSection = '';
+          for (const [taskId, entries] of Object.entries(history)) {
+            if (entries.length > 1) {
+              const displayName = NormativeData.displayNames[taskId] || taskId;
+              trendSection += `<div class="card" style="margin-bottom:var(--space-3);">
+                <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:var(--space-2);">${this._esc(displayName)} — Trend</h3>
+                <div class="chart-container">${this.renderTrendChart(entries, taskId, { patientAge: age, patientSex: patient.sex })}</div>
+              </div>`;
+            }
+          }
+          if (trendSection) {
+            domains += '<h2 class="card__title" style="margin:var(--space-4) 0 var(--space-3);">Score Trends Over Time</h2>' + trendSection;
+          }
+        }
+
+        return { overview, scores, domains };
       },
 
       exportPDF() {
-        // Triggers browser print dialog
         window.print();
       }
     };
@@ -8377,6 +9570,7 @@
 
     const App = {
       currentView: 'dashboard',
+      _pendingImport: null,
 
       init() {
         // Load data from localStorage
@@ -8385,6 +9579,9 @@
         // Initialize canvas and input
         Canvas.init();
         Input.init();
+
+        // Populate patient selectors
+        this._populatePatientSelectors();
 
         // Navigate to default view
         this.navigate('dashboard');
@@ -8416,8 +9613,13 @@
         document.getElementById('sidebar').classList.remove('sidebar--open');
 
         // View-specific rendering
-        if (view === 'dashboard') this._updateDashboardStats();
+        if (view === 'dashboard') {
+          this._updateDashboardStats();
+          this._populatePatientSelectors();
+          this.renderDashboardAnalytics();
+        }
         if (view === 'patients') this.renderPatientList();
+        if (view === 'reports') this._populatePatientSelectors();
       },
 
       toggleSidebar() {
@@ -8436,16 +9638,228 @@
         el.textContent = msg;
         container.appendChild(el);
 
-        // Animate in
         requestAnimationFrame(() => {
           el.classList.add('notification--visible');
         });
 
-        // Auto-remove after 4s
         setTimeout(() => {
           el.classList.remove('notification--visible');
           setTimeout(() => el.remove(), 400);
         }, 4000);
+      },
+
+      // --- Patient Selectors ---
+
+      _populatePatientSelectors() {
+        const patients = DataLayer.listPatients();
+        const selectors = ['dashboard-patient-select', 'report-patient-select'];
+
+        for (const selId of selectors) {
+          const sel = document.getElementById(selId);
+          if (!sel) continue;
+          const currentVal = sel.value;
+          sel.innerHTML = '<option value="">-- Select Patient --</option>';
+          for (const p of patients) {
+            const age = DataLayer.getPatientAge(p.id);
+            const ageStr = age !== null ? ' (' + age + 'y)' : '';
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name + ageStr;
+            sel.appendChild(opt);
+          }
+          // Restore selection if it still exists
+          if (currentVal && patients.some(p => p.id === currentVal)) {
+            sel.value = currentVal;
+          }
+        }
+      },
+
+      // --- Dashboard Analytics ---
+
+      renderDashboardAnalytics() {
+        const select = document.getElementById('dashboard-patient-select');
+        const overviewDiv = document.getElementById('dashboard-patient-overview');
+        const scoresDiv = document.getElementById('dashboard-score-summary');
+        const domainsDiv = document.getElementById('dashboard-domain-composites');
+        const statsDiv = document.getElementById('dashboard-stats');
+
+        if (!select || !overviewDiv || !scoresDiv || !domainsDiv) return;
+
+        const patientId = select.value;
+
+        if (!patientId) {
+          overviewDiv.style.display = 'none';
+          scoresDiv.style.display = 'none';
+          domainsDiv.style.display = 'none';
+          if (statsDiv) statsDiv.style.display = 'block';
+          return;
+        }
+
+        if (statsDiv) statsDiv.style.display = 'none';
+
+        const analytics = ReportEngine.renderDashboardAnalytics(patientId);
+
+        overviewDiv.innerHTML = analytics.overview;
+        overviewDiv.style.display = analytics.overview ? 'block' : 'none';
+
+        scoresDiv.innerHTML = analytics.scores;
+        scoresDiv.style.display = analytics.scores ? 'block' : 'none';
+
+        domainsDiv.innerHTML = analytics.domains;
+        domainsDiv.style.display = analytics.domains ? 'block' : 'none';
+      },
+
+      // --- Reports ---
+
+      populateReportSessions() {
+        const patientSelect = document.getElementById('report-patient-select');
+        const sessionSelect = document.getElementById('report-session-select');
+        if (!patientSelect || !sessionSelect) return;
+
+        const patientId = patientSelect.value;
+        sessionSelect.innerHTML = '<option value="">-- Select Session --</option>';
+
+        if (!patientId) return;
+
+        const sessions = DataLayer.getPatientSessions(patientId);
+        for (const s of sessions) {
+          const date = new Date(s.date);
+          const taskCount = (s.taskResults || []).length;
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' (' + taskCount + ' task' + (taskCount !== 1 ? 's' : '') + ')';
+          sessionSelect.appendChild(opt);
+        }
+
+        // Auto-select last session if only one
+        if (sessions.length === 1) {
+          sessionSelect.value = sessions[0].id;
+        }
+      },
+
+      generateReport() {
+        const patientId = document.getElementById('report-patient-select').value;
+        const sessionId = document.getElementById('report-session-select').value;
+        const contentDiv = document.getElementById('report-content');
+        const printBtn = document.getElementById('btn-print-report');
+
+        if (!patientId) {
+          this.showNotification('Select a patient first.', 'warning');
+          return;
+        }
+        if (!sessionId) {
+          this.showNotification('Select a session first.', 'warning');
+          return;
+        }
+
+        const html = ReportEngine.generateReport(patientId, sessionId);
+        contentDiv.innerHTML = html;
+
+        // Update print header
+        const patient = DataLayer.getPatient(patientId);
+        const session = DataLayer.getSession(sessionId);
+        const printHeader = document.getElementById('report-print-header');
+        if (printHeader && patient && session) {
+          printHeader.textContent = patient.name + ' \u2014 ' + new Date(session.date).toLocaleDateString();
+        }
+
+        if (printBtn) printBtn.style.display = 'inline-flex';
+      },
+
+      // --- Export/Import ---
+
+      async exportAllData() {
+        try {
+          const json = await DataLayer.exportJSON();
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cbrain-export-' + new Date().toISOString().slice(0, 10) + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          this.showNotification('Data exported successfully.', 'success');
+        } catch (e) {
+          this.showNotification('Export failed: ' + e.message, 'error');
+        }
+      },
+
+      showImportDialog() {
+        document.getElementById('import-file-input').click();
+      },
+
+      handleImportFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const preview = DataLayer.previewImport(e.target.result);
+            this._pendingImport = preview._parsed;
+
+            const summaryDiv = document.getElementById('import-summary-content');
+            summaryDiv.innerHTML = `
+              <p style="margin-bottom:var(--space-3);">Import file: <strong>${this._escapeHtml(file.name)}</strong></p>
+              <div class="import-summary">
+                <dl style="margin:0;">
+                  <dt>Total patients:</dt><dd>${preview.totalPatients}</dd><br>
+                  <dt>New patients:</dt><dd>${preview.newPatients}</dd><br>
+                  <dt>Existing patients (merge):</dt><dd>${preview.existingPatients}</dd><br>
+                  <dt>Total sessions:</dt><dd>${preview.totalSessions}</dd><br>
+                  <dt>New sessions:</dt><dd>${preview.newSessions}</dd><br>
+                  <dt>Data version:</dt><dd>${this._escapeHtml(preview.version)}</dd>
+                </dl>
+              </div>
+              <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-top:var(--space-3);">Existing patients will have new sessions appended. New patients will be created.</p>`;
+
+            document.getElementById('modal-import-confirm').classList.add('modal-backdrop--active');
+          } catch (err) {
+            this.showNotification('Import error: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+
+        // Reset file input so same file can be re-selected
+        event.target.value = '';
+      },
+
+      hideImportModal() {
+        document.getElementById('modal-import-confirm').classList.remove('modal-backdrop--active');
+        this._pendingImport = null;
+      },
+
+      async confirmImport() {
+        if (!this._pendingImport) return;
+
+        try {
+          const result = await DataLayer.importJSON(this._pendingImport);
+          this.hideImportModal();
+          this.showNotification(
+            'Imported: ' + result.newCount + ' new, ' + result.mergedCount + ' merged. Total: ' + result.totalPatients + ' patients.',
+            'success'
+          );
+
+          // Refresh all views
+          this._populatePatientSelectors();
+          this._updateDashboardStats();
+          this.renderDashboardAnalytics();
+          if (this.currentView === 'patients') this.renderPatientList();
+        } catch (e) {
+          this.showNotification('Import failed: ' + e.message, 'error');
+        }
+      },
+
+      clearAllData() {
+        if (!confirm('This will delete ALL patients, sessions, and scores from this browser. Continue?')) return;
+        if (!confirm('Are you absolutely sure? This cannot be undone. Export first if you need the data.')) return;
+
+        DataLayer.clearAll();
+        this._populatePatientSelectors();
+        this._updateDashboardStats();
+        this.renderDashboardAnalytics();
+        if (this.currentView === 'patients') this.renderPatientList();
+        this.showNotification('All data cleared.', 'info');
       },
 
       // --- Patient UI ---
@@ -8492,6 +9906,7 @@
         this.showNotification('Patient "' + name + '" created.', 'success');
         this.renderPatientList();
         this._updateDashboardStats();
+        this._populatePatientSelectors();
       },
 
       renderPatientList() {
@@ -8510,17 +9925,19 @@
         container.innerHTML = patients.map(p => {
           const age = DataLayer.getPatientAge(p.id);
           const sessionCount = (p.sessions || []).length;
+          const taskResultCount = (p.sessions || []).reduce((sum, s) => sum + (s.taskResults || []).length, 0);
           return `
             <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-3);">
               <div>
                 <strong style="font-size:1rem;">${this._escapeHtml(p.name)}</strong>
                 <div style="font-size:0.85rem; color:var(--color-text-secondary);">
-                  ${p.sex} &middot; ${age !== null ? age + ' years' : 'DOB: ' + p.dob} &middot; ${sessionCount} session${sessionCount !== 1 ? 's' : ''}
+                  ${p.sex} &middot; ${age !== null ? age + ' years' : 'DOB: ' + p.dob} &middot; ${sessionCount} session${sessionCount !== 1 ? 's' : ''} &middot; ${taskResultCount} result${taskResultCount !== 1 ? 's' : ''}
                 </div>
               </div>
               <div style="display:flex; gap:var(--space-2);">
+                <button class="btn" onclick="document.getElementById('dashboard-patient-select').value='${p.id}'; App.navigate('dashboard'); App.renderDashboardAnalytics();">View Analytics</button>
                 <button class="btn btn--primary" onclick="App.navigate('assessments'); App.showNotification('Select a task to begin a session for ${this._escapeHtml(p.name)}.', 'info')">New Session</button>
-                <button class="btn btn--danger" onclick="if(confirm('Delete patient?')){DataLayer.deletePatient('${p.id}');App.renderPatientList();App.showNotification('Patient deleted.','info');}">Delete</button>
+                <button class="btn btn--danger" onclick="if(confirm('Delete patient?')){DataLayer.deletePatient('${p.id}');App.renderPatientList();App._populatePatientSelectors();App.showNotification('Patient deleted.','info');}">Delete</button>
               </div>
             </div>`;
         }).join('');
@@ -8534,15 +9951,22 @@
         const taskCount = NormativeData.getTaskIds().length;
         const ageGroupCount = NormativeData.ageGroups.length;
 
-        // Quick self-test: compute a standard score for a known input
+        // Total task results across all sessions
+        let totalResults = 0;
+        for (const s of Object.values(DataLayer.sessions)) {
+          totalResults += (s.taskResults || []).length;
+        }
+
+        // Quick self-test
         const testSS = ScoringEngine.computeStandardScore('spatial_span', 5.2, 27, 'male');
         const testPerc = ScoringEngine.computePercentile(testSS);
         const testClass = ScoringEngine.computeClassification(testSS);
 
         el.innerHTML = `
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:var(--space-4); margin-bottom:var(--space-4);">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:var(--space-4); margin-bottom:var(--space-4);">
             <div><strong>${patientCount}</strong><br><span style="font-size:0.8rem;">Patients</span></div>
             <div><strong>${sessionCount}</strong><br><span style="font-size:0.8rem;">Sessions</span></div>
+            <div><strong>${totalResults}</strong><br><span style="font-size:0.8rem;">Task Results</span></div>
             <div><strong>${taskCount}</strong><br><span style="font-size:0.8rem;">Task Types</span></div>
             <div><strong>${taskCount * ageGroupCount * 2}</strong><br><span style="font-size:0.8rem;">Normative Cells</span></div>
           </div>
@@ -8551,10 +9975,10 @@
             <div style="margin-top:var(--space-2); font-family:var(--font-mono); font-size:0.8rem; background:var(--color-bg); padding:var(--space-3); border-radius:var(--radius-sm);">
               Task: Spatial Span, Raw=5.2, Age=27, Sex=male<br>
               Standard Score: ${testSS}<br>
-              Percentile: ${testPerc.percentile} [${testPerc.lower}–${testPerc.upper}]<br>
+              Percentile: ${testPerc.percentile} [${testPerc.lower}\u2013${testPerc.upper}]<br>
               Classification: ${testClass}<br>
               <span style="color:${testSS >= 95 && testSS <= 105 ? 'var(--color-above-average)' : 'var(--color-below-average)'};">
-                ${testSS >= 95 && testSS <= 105 ? 'PASS — near population mean as expected' : 'CHECK — score outside expected range for at-mean input'}
+                ${testSS >= 95 && testSS <= 105 ? 'PASS \u2014 near population mean as expected' : 'CHECK \u2014 score outside expected range for at-mean input'}
               </span>
             </div>
           </details>`;
@@ -8564,7 +9988,6 @@
         const container = document.getElementById('task-list');
         if (!container) return;
 
-        // Implemented tasks with descriptions
         const implementedTasks = {
           spatial_span:      { description: 'Spatial short-term memory. Memorize and reproduce sequences of flashing boxes on a grid.', scoringType: 'A (Staircase Avg)' },
           double_trouble:    { description: 'Response inhibition (Stroop). Match ink colors to word meanings under time pressure.', scoringType: 'C (Correct - Incorrect)' },
@@ -8635,20 +10058,18 @@
        * Creates a temporary demo patient for scoring context.
        */
       launchDemoTask(taskId) {
-        // Check if we have any patients; if so, ask which one
         const patients = DataLayer.listPatients();
         if (patients.length === 0) {
-          // Create a demo patient on the fly
           const demoId = DataLayer.createPatient({
             name: 'Demo Participant',
             dob: '1990-01-15',
             sex: 'male',
             notes: 'Auto-created demo participant for task testing'
           });
+          this._populatePatientSelectors();
           TaskScoringIntegration.launchTask(taskId, demoId);
           this.showNotification('Demo participant created. Starting ' + (NormativeData.displayNames[taskId] || taskId) + '...', 'info');
         } else {
-          // Use first patient
           TaskScoringIntegration.launchTask(taskId, patients[0].id);
           this.showNotification('Starting ' + (NormativeData.displayNames[taskId] || taskId) + ' for ' + patients[0].name + '...', 'info');
         }
@@ -8670,10 +10091,16 @@
       App.init();
     });
 
-    // Close modal on backdrop click
+    // Close modals on backdrop click
     document.getElementById('modal-add-patient').addEventListener('click', (e) => {
       if (e.target.classList.contains('modal-backdrop')) {
         App.hideAddPatientModal();
+      }
+    });
+
+    document.getElementById('modal-import-confirm').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-backdrop')) {
+        App.hideImportModal();
       }
     });
 
@@ -8681,6 +10108,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         App.hideAddPatientModal();
+        App.hideImportModal();
       }
     });
 
