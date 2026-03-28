@@ -712,7 +712,9 @@
       .data-actions,
       .sidebar__data-actions,
       #modal-add-patient,
+      #modal-edit-patient,
       #modal-import-confirm,
+      #modal-protocol-exit,
       .no-print {
         display: none !important;
       }
@@ -1223,6 +1225,449 @@
         max-width: 100%;
       }
     }
+
+    /* ----------------------------------------------------------------
+       14. Protocol System Styles
+       ---------------------------------------------------------------- */
+
+    /* Protocol cards grid */
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--space-4);
+    }
+    @media (max-width: 768px) {
+      .protocol-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .protocol-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--color-accent);
+      transition: box-shadow 0.2s, transform 0.15s;
+      cursor: default;
+    }
+    .protocol-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .protocol-card--custom {
+      border: 2px dashed var(--color-border);
+      border-left: 2px dashed var(--color-border);
+      background: var(--color-bg);
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      min-height: 200px;
+    }
+    .protocol-card--custom:hover {
+      border-color: var(--color-accent);
+      background: rgba(41, 128, 185, 0.04);
+    }
+    .protocol-card--custom .protocol-card__icon {
+      font-size: 2.5rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-3);
+    }
+    .protocol-card__name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+    .protocol-card__desc {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: var(--space-3);
+      flex: 1;
+    }
+    .protocol-card__meta {
+      font-size: 0.78rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .protocol-card__meta-badge {
+      display: inline-block;
+      background: var(--color-bg);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .protocol-card__actions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    /* Protocol administration — progress tracker */
+    .protocol-progress {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+    .protocol-progress__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .protocol-progress__title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .protocol-progress__time {
+      font-size: 0.8rem;
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono);
+    }
+    .protocol-progress__bar-wrap {
+      height: 8px;
+      background: var(--color-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: var(--space-4);
+    }
+    .protocol-progress__bar-fill {
+      height: 100%;
+      background: var(--color-accent);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+    .protocol-progress__steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .protocol-step {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+    .protocol-step--completed {
+      color: var(--color-above-average);
+    }
+    .protocol-step--current {
+      background: rgba(41, 128, 185, 0.08);
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+    .protocol-step--skipped {
+      color: var(--color-text-secondary);
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .protocol-step--upcoming {
+      color: var(--color-text-secondary);
+      opacity: 0.5;
+    }
+    .protocol-step__icon {
+      width: 22px;
+      text-align: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .protocol-step__name {
+      flex: 1;
+    }
+    .protocol-step__type {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.7;
+    }
+
+    /* Transition screen */
+    .protocol-transition {
+      text-align: center;
+      padding: var(--space-12) var(--space-6);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .protocol-transition__check {
+      font-size: 3rem;
+      color: var(--color-above-average);
+      margin-bottom: var(--space-4);
+    }
+    .protocol-transition__title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+    }
+    .protocol-transition__subtitle {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+    }
+    .protocol-transition__next {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-accent);
+      margin-bottom: var(--space-6);
+    }
+    .protocol-transition__actions {
+      display: flex;
+      gap: var(--space-3);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Protocol completion */
+    .protocol-completion {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .protocol-completion__icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-4);
+    }
+    .protocol-completion__title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+    }
+    .protocol-completion__subtitle {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+    }
+    .protocol-completion__classification {
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-6);
+      font-size: 0.95rem;
+    }
+    .protocol-completion__classification-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-1);
+    }
+    .protocol-completion__classification-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .protocol-completion__stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    .protocol-completion__stat {
+      text-align: center;
+      padding: var(--space-3);
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+    }
+    .protocol-completion__stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .protocol-completion__stat-label {
+      font-size: 0.72rem;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Patient detail view */
+    .patient-detail {
+      max-width: 800px;
+    }
+    .patient-detail__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    .patient-detail__info {
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      display: flex;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-top: var(--space-2);
+    }
+    .patient-detail__protocols {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-6);
+    }
+    .patient-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .patient-history-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Custom protocol builder */
+    .custom-builder {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .custom-builder__section {
+      margin-bottom: var(--space-6);
+    }
+    .custom-builder__section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .custom-builder__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-2);
+      background: var(--color-surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .custom-builder__item:hover {
+      border-color: var(--color-accent);
+    }
+    .custom-builder__item--selected {
+      border-color: var(--color-accent);
+      background: rgba(41, 128, 185, 0.06);
+    }
+    .custom-builder__checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--color-border);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .custom-builder__item--selected .custom-builder__checkbox {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: white;
+    }
+    .custom-builder__item-name {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+    .custom-builder__item-domain {
+      font-size: 0.72rem;
+      color: var(--color-text-secondary);
+    }
+    .custom-builder__order-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .custom-builder__order-btn {
+      background: none;
+      border: 1px solid var(--color-border);
+      border-radius: 3px;
+      width: 24px;
+      height: 20px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-secondary);
+    }
+    .custom-builder__order-btn:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    /* Protocol patient select inline form */
+    .protocol-patient-select {
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .protocol-patient-select__title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: var(--space-4);
+      text-align: center;
+    }
+    .protocol-confirm {
+      max-width: 550px;
+      margin: 0 auto;
+    }
+    .protocol-confirm__title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: var(--space-3);
+      text-align: center;
+    }
+    .protocol-confirm__components {
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      font-size: 0.85rem;
+    }
+    .protocol-confirm__component-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-2) 0 0;
+    }
+    .protocol-confirm__component-list li {
+      padding: var(--space-1) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .protocol-confirm__component-list li .type-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .type-badge--task {
+      background: rgba(41, 128, 185, 0.12);
+      color: var(--color-accent);
+    }
+    .type-badge--questionnaire {
+      background: rgba(142, 68, 173, 0.12);
+      color: #8E44AD;
+    }
   </style>
 </head>
 <body>
@@ -1262,7 +1707,7 @@
         </li>
       </ul>
       <div class="sidebar__footer">
-        <div>v0.5.0-alpha &middot; 12 tasks + 6 questionnaires</div>
+        <div>v0.6.0-alpha &middot; 12 tasks + 12 questionnaires + 5 protocols</div>
         <div class="sidebar__data-actions">
           <button onclick="App.exportAllData()" title="Export all data as JSON">Export</button>
           <button onclick="App.showImportDialog()" title="Import data from JSON">Import</button>
@@ -1329,12 +1774,18 @@
 
         <!-- Tab switcher -->
         <div class="assessments-tabs" role="tablist">
-          <button class="assessments-tabs__btn assessments-tabs__btn--active" role="tab" aria-selected="true" data-tab="tasks" onclick="App.switchAssessmentTab('tasks')">Cognitive Tasks</button>
+          <button class="assessments-tabs__btn assessments-tabs__btn--active" role="tab" aria-selected="true" data-tab="protocols" onclick="App.switchAssessmentTab('protocols')">Protocols</button>
+          <button class="assessments-tabs__btn" role="tab" aria-selected="false" data-tab="tasks" onclick="App.switchAssessmentTab('tasks')">Cognitive Tasks</button>
           <button class="assessments-tabs__btn" role="tab" aria-selected="false" data-tab="questionnaires" onclick="App.switchAssessmentTab('questionnaires')">Questionnaires</button>
         </div>
 
+        <!-- Protocols tab -->
+        <div class="assessments-tab-panel assessments-tab-panel--active" id="tab-protocols" role="tabpanel">
+          <div id="protocol-selection-area"></div>
+        </div>
+
         <!-- Tasks tab -->
-        <div class="assessments-tab-panel assessments-tab-panel--active" id="tab-tasks" role="tabpanel">
+        <div class="assessments-tab-panel" id="tab-tasks" role="tabpanel">
           <div class="card">
             <h2 class="card__title">Available Tasks</h2>
             <div id="task-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4);"></div>
@@ -1358,6 +1809,9 @@
 
         <!-- Questionnaire execution area (replaces tab content during active questionnaire) -->
         <div id="questionnaire-active-area" style="display: none;"></div>
+
+        <!-- Protocol administration area (replaces tab content during active protocol) -->
+        <div id="protocol-active-area" style="display: none;"></div>
       </div>
 
       <!-- Reports View -->
@@ -1447,6 +1901,73 @@
     </div>
   </div>
 
+  <!-- Edit Patient Modal -->
+  <div class="modal-backdrop" id="modal-edit-patient">
+    <div class="modal">
+      <h2 class="modal__title">Edit Patient</h2>
+      <div class="form-group">
+        <label for="edit-patient-name">Full Name *</label>
+        <input class="input" type="text" id="edit-patient-name" required>
+      </div>
+      <div class="form-group">
+        <label for="edit-patient-dob">Date of Birth *</label>
+        <input class="input" type="date" id="edit-patient-dob" required>
+      </div>
+      <div class="form-group">
+        <label for="edit-patient-sex">Sex *</label>
+        <select class="input" id="edit-patient-sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="edit-patient-handedness">Handedness</label>
+        <select class="input" id="edit-patient-handedness">
+          <option value="">-- Select --</option>
+          <option value="right">Right</option>
+          <option value="left">Left</option>
+          <option value="ambidextrous">Ambidextrous</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="edit-patient-education">Education</label>
+        <select class="input" id="edit-patient-education">
+          <option value="">-- Select --</option>
+          <option value="less-than-high-school">Less than high school</option>
+          <option value="high-school">High school / GED</option>
+          <option value="some-college">Some college</option>
+          <option value="associates">Associate's degree</option>
+          <option value="bachelors">Bachelor's degree</option>
+          <option value="masters">Master's degree</option>
+          <option value="doctorate">Doctorate / Professional</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="edit-patient-notes">Notes</label>
+        <textarea class="input" id="edit-patient-notes" rows="3" style="resize:vertical;"></textarea>
+      </div>
+      <input type="hidden" id="edit-patient-id">
+      <div class="modal__actions">
+        <button class="btn" onclick="App.hideEditPatientModal()">Cancel</button>
+        <button class="btn btn--primary" onclick="App.saveEditedPatient()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Protocol Exit Confirmation Modal -->
+  <div class="modal-backdrop" id="modal-protocol-exit">
+    <div class="modal">
+      <h2 class="modal__title">Exit Protocol?</h2>
+      <p style="margin-bottom:var(--space-4); color:var(--color-text-secondary);">
+        Progress will be saved. You can resume or view partial results later.
+      </p>
+      <div class="modal__actions">
+        <button class="btn" onclick="App.hideProtocolExitModal()">Continue Protocol</button>
+        <button class="btn btn--danger" onclick="ProtocolManager.exitProtocol()">Exit Protocol</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Import Confirmation Modal -->
   <div class="modal-backdrop" id="modal-import-confirm">
     <div class="modal">
@@ -1485,7 +2006,7 @@
        12.  TaskEngine
        13.  DataLayer (full implementation)
        14.  ReportEngine (stubs)
-       15.  ProtocolManager (stubs)
+       15.  ProtocolManager (full implementation: 5 protocols + custom builder)
        16.  QuestionnaireEngine (12 instruments: PHQ-9, GAD-7, PSS-10, PCL-5, ASRS, RPQ, SWAN, VADRS, IADL, IQCODE-SF, ORT, PMQ)
        17.  App Controller + Navigation + Task Launcher
        18.  Initialization
@@ -9910,96 +10431,1287 @@
 
 
     /* ================================================================
-       15. PROTOCOL MANAGER (Stubs)
+       15. PROTOCOL MANAGER (Full Implementation)
        ================================================================ */
 
     const ProtocolManager = {
+
+      // ================================================================
+      //  PROTOCOL DEFINITIONS
+      // ================================================================
+
       protocols: {
-        'standard-cognitive': {
-          id: 'standard-cognitive',
-          name: 'Standard Cognitive Battery',
-          description: 'All 12 tasks in recommended order',
+
+        'dementia-screener': {
+          id: 'dementia-screener',
+          name: 'Dementia Screener',
+          description: 'Quick 2-task screen for signs of cognitive impairment. Binary result with recommendation for full assessment if positive.',
+          purpose: 'Quick cognitive impairment screen',
+          tasks: ['double_trouble', 'number_ladder'],
+          questionnaires: [],
+          estimatedMinutes: 5,
+          classification: 'dementia-screener',
+          icon: '&#9888;'
+        },
+
+        'dementia-assessment': {
+          id: 'dementia-assessment',
+          name: 'Dementia Assessment',
+          description: 'Comprehensive DSM-5-aligned evaluation for Mild and Major Neurocognitive Disorders. Includes cognitive tasks spanning multiple domains plus functional and informant-report questionnaires.',
+          purpose: 'Comprehensive dementia evaluation',
+          tasks: ['number_ladder', 'paired_associates', 'feature_match', 'rotations', 'digit_span', 'double_trouble'],
+          questionnaires: ['iadl', 'iqcode', 'phq9', 'gad7'],
+          estimatedMinutes: 30,
+          classification: 'dementia-assessment',
+          icon: '&#9881;'
+        },
+
+        'adhd-assessment': {
+          id: 'adhd-assessment',
+          name: 'ADHD Assessment',
+          description: 'ADHD-focused cognitive and behavioral assessment. Tracks 14 cognitive markers across attention, working memory, and executive function. Age-adaptive questionnaire selection.',
+          purpose: 'ADHD-focused evaluation',
+          tasks: ['spatial_span', 'token_search', 'feature_match', 'double_trouble', 'spatial_planning'],
+          questionnaires: [], // dynamically set based on age: asrs (>=18) or swan (<18)
+          estimatedMinutes: 25,
+          classification: 'adhd',
+          ageAdaptiveQuestionnaires: { adult: ['asrs'], youth: ['swan'] },
+          icon: '&#9889;'
+        },
+
+        'full-battery': {
+          id: 'full-battery',
+          name: 'Full Battery',
+          description: 'Comprehensive baseline assessment with all 12 cognitive tasks in recommended order plus mood screening. Ideal for initial evaluations and longitudinal tracking.',
+          purpose: 'Comprehensive baseline',
           tasks: [
             'spatial_span', 'digit_span', 'token_search', 'paired_associates',
             'rotations', 'polygons', 'odd_one_out', 'spatial_planning',
             'feature_match', 'double_trouble', 'grammatical_reasoning', 'number_ladder'
           ],
-          estimatedMinutes: 35
+          questionnaires: ['phq9', 'gad7'],
+          estimatedMinutes: 45,
+          classification: null,
+          icon: '&#9733;'
         },
-        'memory-only': {
-          id: 'memory-only',
-          name: 'Memory Domain',
-          description: 'STM-focused: Spatial Span, Digit Span, Token Search, Paired Associates',
-          tasks: ['spatial_span', 'digit_span', 'token_search', 'paired_associates'],
-          estimatedMinutes: 12
-        },
-        'reasoning-only': {
-          id: 'reasoning-only',
-          name: 'Reasoning Domain',
-          description: 'Reasoning-focused: Rotations, Polygons, Odd One Out, Spatial Planning',
-          tasks: ['odd_one_out', 'spatial_planning', 'rotations', 'polygons'],
-          estimatedMinutes: 12
+
+        'concussion-protocol': {
+          id: 'concussion-protocol',
+          name: 'Concussion Protocol',
+          description: 'Attention and memory-focused assessment for brain injury evaluation. Tracks processing speed, working memory, and sustained attention with post-concussion symptom screening.',
+          purpose: 'Brain injury evaluation',
+          tasks: ['feature_match', 'double_trouble', 'spatial_span', 'digit_span'],
+          questionnaires: ['rpq'],
+          estimatedMinutes: 20,
+          classification: 'concussion',
+          icon: '&#9889;'
         }
       },
+
+      // ================================================================
+      //  STATE
+      // ================================================================
 
       _currentProtocol: null,
       _currentStep: 0,
       _currentPatientId: null,
       _currentSessionId: null,
+      _completedSteps: [],
+      _skippedSteps: [],
+      _stepResults: {},
+      _startTime: null,
+      _timerInterval: null,
+      _state: 'idle', // idle | patient-select | confirm | running | transition | complete
+      _customProtocols: {},
+      _pendingCustom: null,
+
+      // ================================================================
+      //  GETTERS
+      // ================================================================
 
       getProtocol(id) {
-        return this.protocols[id] || null;
+        return this.protocols[id] || this._customProtocols[id] || null;
       },
 
-      createCustom(name, config) {
-        const id = 'custom-' + generateUUID().slice(0, 8);
-        this.protocols[id] = {
-          id: id,
-          name: name,
-          description: config.description || '',
-          tasks: config.tasks || [],
-          questionnaires: config.questionnaires || [],
-          estimatedMinutes: config.estimatedMinutes || null
-        };
-        return id;
+      listProtocols() {
+        return [
+          ...Object.values(this.protocols),
+          ...Object.values(this._customProtocols)
+        ];
       },
 
-      startProtocol(protocolId, patientId) {
-        // Stub — full implementation in Phase 1
-        this._currentProtocol = this.protocols[protocolId];
-        this._currentStep = 0;
-        this._currentPatientId = patientId;
-        console.log('ProtocolManager.startProtocol:', protocolId, patientId);
+      isRunning() {
+        return this._state === 'running' || this._state === 'transition';
+      },
+
+      /**
+       * Build the ordered step list for a protocol, resolving age-adaptive questionnaires.
+       */
+      _buildSteps(protocol, patientAge) {
+        const steps = [];
+
+        // Tasks first
+        for (const taskId of (protocol.tasks || [])) {
+          const name = NormativeData.displayNames[taskId] || taskId;
+          const domain = NormativeData.taskDomains[taskId] || '';
+          steps.push({ type: 'task', id: taskId, name: name, domain: domain });
+        }
+
+        // Questionnaires — resolve age-adaptive if needed
+        let qIds = protocol.questionnaires || [];
+        if (protocol.ageAdaptiveQuestionnaires && patientAge !== null) {
+          if (patientAge >= 18) {
+            qIds = protocol.ageAdaptiveQuestionnaires.adult || [];
+          } else {
+            qIds = protocol.ageAdaptiveQuestionnaires.youth || [];
+          }
+        }
+
+        for (const qId of qIds) {
+          const inst = QuestionnaireEngine.getInstrument(qId);
+          const name = inst ? inst.abbreviation : qId;
+          steps.push({ type: 'questionnaire', id: qId, name: name, domain: inst ? inst.category : '' });
+        }
+
+        return steps;
+      },
+
+      _getSteps() {
+        if (!this._currentProtocol) return [];
+        const age = this._currentPatientId ? DataLayer.getPatientAge(this._currentPatientId) : null;
+        return this._buildSteps(this._currentProtocol, age);
       },
 
       getCurrentStep() {
-        if (!this._currentProtocol) return null;
+        const steps = this._getSteps();
+        if (this._currentStep >= steps.length) return null;
         return {
+          ...steps[this._currentStep],
           stepIndex: this._currentStep,
-          taskId: this._currentProtocol.tasks[this._currentStep] || null,
-          totalSteps: this._currentProtocol.tasks.length
+          totalSteps: steps.length
         };
       },
 
+      // ================================================================
+      //  CUSTOM PROTOCOLS
+      // ================================================================
+
+      createCustom(name, config) {
+        const id = 'custom-' + generateUUID().slice(0, 8);
+        const protocol = {
+          id: id,
+          name: name,
+          description: config.description || 'Custom protocol',
+          purpose: 'Custom',
+          tasks: config.tasks || [],
+          questionnaires: config.questionnaires || [],
+          estimatedMinutes: config.estimatedMinutes || this._estimateMinutes(config.tasks, config.questionnaires),
+          classification: null,
+          icon: '&#9998;',
+          isCustom: true
+        };
+        this._customProtocols[id] = protocol;
+        this._saveCustomProtocols();
+        return id;
+      },
+
+      deleteCustomProtocol(id) {
+        if (this._customProtocols[id]) {
+          delete this._customProtocols[id];
+          this._saveCustomProtocols();
+          return true;
+        }
+        return false;
+      },
+
+      _estimateMinutes(tasks, questionnaires) {
+        const taskMin = (tasks || []).length * 3;
+        const qMin = (questionnaires || []).length * 3;
+        return taskMin + qMin;
+      },
+
+      _saveCustomProtocols() {
+        try {
+          localStorage.setItem('cbrain_custom_protocols', JSON.stringify(this._customProtocols));
+        } catch (e) {
+          console.warn('ProtocolManager: Failed to save custom protocols:', e);
+        }
+      },
+
+      _loadCustomProtocols() {
+        try {
+          const data = localStorage.getItem('cbrain_custom_protocols');
+          if (data) {
+            this._customProtocols = JSON.parse(data);
+          }
+        } catch (e) {
+          console.warn('ProtocolManager: Failed to load custom protocols:', e);
+        }
+      },
+
+      // ================================================================
+      //  PROTOCOL FLOW — START
+      // ================================================================
+
+      /**
+       * Begin the protocol flow: show patient selection.
+       */
+      initiateProtocol(protocolId) {
+        const protocol = this.getProtocol(protocolId);
+        if (!protocol) {
+          App.showNotification('Protocol not found.', 'error');
+          return;
+        }
+
+        this._currentProtocol = protocol;
+        this._state = 'patient-select';
+        this._showProtocolUI();
+        this._renderPatientSelection();
+      },
+
+      /**
+       * After patient is selected, show confirmation screen.
+       */
+      confirmPatient(patientId) {
+        if (!patientId) {
+          App.showNotification('Please select a patient.', 'warning');
+          return;
+        }
+
+        this._currentPatientId = patientId;
+        this._state = 'confirm';
+        this._renderConfirmation();
+      },
+
+      /**
+       * Start executing the protocol.
+       */
+      startProtocol() {
+        if (!this._currentProtocol || !this._currentPatientId) return;
+
+        // Create session in DataLayer
+        this._currentSessionId = DataLayer.createSession(
+          this._currentPatientId,
+          this._currentProtocol.id
+        );
+
+        // Initialize tracking
+        this._currentStep = 0;
+        this._completedSteps = [];
+        this._skippedSteps = [];
+        this._stepResults = {};
+        this._startTime = Date.now();
+        this._state = 'running';
+
+        // Start elapsed timer
+        this._startTimer();
+
+        // Render progress and execute first step
+        this._renderRunning();
+        this.executeCurrentStep();
+      },
+
+      // ================================================================
+      //  PROTOCOL FLOW — EXECUTION
+      // ================================================================
+
+      executeCurrentStep() {
+        const step = this.getCurrentStep();
+        if (!step) {
+          this.completeProtocol();
+          return;
+        }
+
+        if (step.type === 'task') {
+          this._executeTask(step);
+        } else if (step.type === 'questionnaire') {
+          this._executeQuestionnaire(step);
+        }
+      },
+
+      _executeTask(step) {
+        const patient = DataLayer.getPatient(this._currentPatientId);
+        const age = patient ? DataLayer.getPatientAge(this._currentPatientId) : 30;
+        const sex = patient ? patient.sex : 'male';
+
+        const config = {
+          patientAge: age,
+          patientSex: sex,
+          seed: Math.floor(Math.random() * 2147483647)
+        };
+
+        // Monkey-patch TaskEngine.endTask to intercept completion
+        const originalEndTask = TaskEngine.endTask.bind(TaskEngine);
+        const self = this;
+
+        TaskEngine.endTask = function() {
+          const task = TaskEngine.currentTask;
+          let results = null;
+
+          if (task && task.getResults) {
+            results = task.getResults();
+          }
+          if (task && task.cleanup) {
+            task.cleanup();
+          }
+
+          GameLoop.stop();
+          InactivityMonitor.stop();
+          Canvas.clear();
+          Canvas.clearHitRegions();
+          Canvas.hide();
+
+          TaskEngine.currentTask = null;
+          TaskEngine._paused = false;
+
+          // Restore original endTask
+          TaskEngine.endTask = originalEndTask;
+
+          // Score and store results
+          if (results) {
+            const rawScore = results.rawScore;
+            const standardScore = ScoringEngine.computeStandardScore(step.id, rawScore, age, sex);
+            const percentile = standardScore !== null ? ScoringEngine.computePercentile(standardScore) : null;
+            const classification = standardScore !== null ? ScoringEngine.computeClassification(standardScore) : null;
+
+            const validityData = {
+              correct: results.trials ? results.trials.filter(t => t.correct).length : 0,
+              errors: results.trials ? results.trials.filter(t => !t.correct).length : 0,
+              finalScore: rawScore,
+              duration: results.metadata ? results.metadata.duration : 0
+            };
+            const validity = ScoringEngine.checkValidity(step.id, validityData);
+
+            const scoredResult = {
+              rawScore: rawScore,
+              standardScore: standardScore,
+              percentile: percentile,
+              classification: classification,
+              validity: validity,
+              trials: results.trials,
+              metadata: results.metadata
+            };
+
+            if (self._currentSessionId) {
+              DataLayer.addTaskResult(self._currentSessionId, step.id, scoredResult);
+            }
+
+            self._stepResults[step.id] = scoredResult;
+          }
+
+          // Advance to next step
+          self._completedSteps.push(self._currentStep);
+          self.advanceStep();
+
+          return results;
+        };
+
+        // Start the task
+        TaskEngine.startTask(step.id, config);
+      },
+
+      _executeQuestionnaire(step) {
+        // Show the questionnaire in the protocol active area
+        const area = document.getElementById('protocol-active-area');
+        if (!area) return;
+
+        // Create a dedicated container for the questionnaire within the protocol area
+        const qContainer = document.createElement('div');
+        qContainer.id = 'protocol-questionnaire-container';
+        area.innerHTML = '';
+        area.appendChild(qContainer);
+
+        // Monkey-patch QuestionnaireEngine's submit to intercept completion
+        const originalSubmit = QuestionnaireEngine._submitQuestionnaire.bind(QuestionnaireEngine);
+        const originalCancel = QuestionnaireEngine._cancel.bind(QuestionnaireEngine);
+        const originalReturnToList = QuestionnaireEngine._returnToList.bind(QuestionnaireEngine);
+        const self = this;
+
+        QuestionnaireEngine._submitQuestionnaire = function(containerId) {
+          const instrument = QuestionnaireEngine.instruments[QuestionnaireEngine._activeInstrumentId];
+          if (!instrument) return;
+
+          // Check all items answered
+          const totalItems = instrument.items.length;
+          const answeredCount = Object.keys(QuestionnaireEngine._activeResponses).filter(k => !isNaN(Number(k))).length;
+          if (answeredCount < totalItems) {
+            App.showNotification('Please answer all items before submitting.', 'warning');
+            return;
+          }
+
+          // Score
+          const result = QuestionnaireEngine.scoreQuestionnaire(QuestionnaireEngine._activeInstrumentId, QuestionnaireEngine._activeResponses);
+          result.supplementalResponses = Object.keys(QuestionnaireEngine._activeSupplemental).length > 0 ? QuestionnaireEngine._activeSupplemental : null;
+          result.responses = Object.entries(QuestionnaireEngine._activeResponses).map(([id, val]) => ({ itemId: Number(id), value: val }));
+
+          // Store in DataLayer
+          if (self._currentSessionId) {
+            DataLayer.addQuestionnaireResult(self._currentSessionId, step.id, result);
+          }
+
+          self._stepResults[step.id] = result;
+          QuestionnaireEngine._lastResult = result;
+
+          // Restore originals
+          QuestionnaireEngine._submitQuestionnaire = originalSubmit;
+          QuestionnaireEngine._cancel = originalCancel;
+          QuestionnaireEngine._returnToList = originalReturnToList;
+
+          // Clean up questionnaire state
+          QuestionnaireEngine._activeInstrumentId = null;
+          QuestionnaireEngine._activeResponses = {};
+          QuestionnaireEngine._activeSupplemental = {};
+
+          // Advance protocol
+          self._completedSteps.push(self._currentStep);
+          self.advanceStep();
+        };
+
+        // Cancel = skip
+        QuestionnaireEngine._cancel = function() {
+          QuestionnaireEngine._submitQuestionnaire = originalSubmit;
+          QuestionnaireEngine._cancel = originalCancel;
+          QuestionnaireEngine._returnToList = originalReturnToList;
+          QuestionnaireEngine._activeInstrumentId = null;
+          QuestionnaireEngine._activeResponses = {};
+          QuestionnaireEngine._activeSupplemental = {};
+          self.skipStep();
+        };
+
+        // Return to list = also advance (shouldn't be reachable, but safety)
+        QuestionnaireEngine._returnToList = function() {
+          QuestionnaireEngine._submitQuestionnaire = originalSubmit;
+          QuestionnaireEngine._cancel = originalCancel;
+          QuestionnaireEngine._returnToList = originalReturnToList;
+          QuestionnaireEngine._activeInstrumentId = null;
+          self.advanceStep();
+        };
+
+        // Render the questionnaire
+        QuestionnaireEngine.renderQuestionnaire(step.id, 'protocol-questionnaire-container', 'clinician', {
+          patientId: this._currentPatientId,
+          sessionId: this._currentSessionId
+        });
+      },
+
+      // ================================================================
+      //  PROTOCOL FLOW — ADVANCE / SKIP / COMPLETE
+      // ================================================================
+
       advanceStep() {
-        if (!this._currentProtocol) return null;
         this._currentStep++;
-        return this.getCurrentStep();
+        const steps = this._getSteps();
+
+        if (this._currentStep >= steps.length) {
+          this.completeProtocol();
+          return;
+        }
+
+        // Show transition screen
+        this._state = 'transition';
+        this._renderTransition();
       },
 
       skipStep() {
-        return this.advanceStep();
+        this._skippedSteps.push(this._currentStep);
+        this._currentStep++;
+        const steps = this._getSteps();
+
+        if (this._currentStep >= steps.length) {
+          this.completeProtocol();
+          return;
+        }
+
+        this._state = 'transition';
+        this._renderTransition();
+      },
+
+      /**
+       * Continue from transition screen to next step.
+       */
+      continueToNextStep() {
+        this._state = 'running';
+        this._renderRunning();
+        this.executeCurrentStep();
       },
 
       completeProtocol() {
-        const result = {
-          protocolId: this._currentProtocol ? this._currentProtocol.id : null,
-          completedSteps: this._currentStep,
-          patientId: this._currentPatientId
-        };
+        this._state = 'complete';
+        this._stopTimer();
+
+        // Update session status
+        const session = DataLayer.getSession(this._currentSessionId);
+        if (session) {
+          session.status = 'complete';
+          session.protocolId = this._currentProtocol.id;
+          session.protocolName = this._currentProtocol.name;
+          DataLayer._autoSave();
+        }
+
+        // Run classification
+        const classification = this._classifyResults();
+
+        this._renderCompletion(classification);
+      },
+
+      exitProtocol() {
+        this._stopTimer();
+
+        // Save partial results
+        const session = DataLayer.getSession(this._currentSessionId);
+        if (session) {
+          session.status = 'partial';
+          session.protocolId = this._currentProtocol.id;
+          session.protocolName = this._currentProtocol.name;
+          DataLayer._autoSave();
+        }
+
+        // Clean up state
+        this._state = 'idle';
         this._currentProtocol = null;
         this._currentStep = 0;
-        return result;
+        this._currentPatientId = null;
+        this._currentSessionId = null;
+
+        // Hide modal and restore UI
+        App.hideProtocolExitModal();
+        this._hideProtocolUI();
+        App.showNotification('Protocol exited. Partial results saved.', 'info');
+      },
+
+      // ================================================================
+      //  CLASSIFICATION LOGIC
+      // ================================================================
+
+      _classifyResults() {
+        if (!this._currentProtocol) return null;
+        const type = this._currentProtocol.classification;
+
+        if (type === 'dementia-screener') return this._classifyDementiaScreener();
+        if (type === 'dementia-assessment') return this._classifyDementiaAssessment();
+        if (type === 'adhd') return this._classifyADHD();
+        if (type === 'concussion') return this._classifyConcussion();
+
+        return this._classifyGeneric();
+      },
+
+      _classifyDementiaScreener() {
+        const tasks = this._currentProtocol.tasks;
+        let anyBelowAverage = false;
+        const taskSummaries = [];
+
+        for (const taskId of tasks) {
+          const result = this._stepResults[taskId];
+          if (result && result.standardScore !== null && result.standardScore !== undefined) {
+            const ss = result.standardScore;
+            if (ss <= 87) anyBelowAverage = true;
+            taskSummaries.push({
+              taskId: taskId,
+              name: NormativeData.displayNames[taskId],
+              standardScore: ss,
+              classification: result.classification
+            });
+          }
+        }
+
+        return {
+          type: 'dementia-screener',
+          label: anyBelowAverage
+            ? 'Signs of cognitive impairment detected'
+            : 'No signs of cognitive impairment',
+          recommendation: anyBelowAverage
+            ? 'Recommend full Dementia Assessment'
+            : 'No further assessment indicated at this time',
+          positive: anyBelowAverage,
+          color: anyBelowAverage ? 'var(--color-below-average)' : 'var(--color-above-average)',
+          taskSummaries: taskSummaries
+        };
+      },
+
+      _classifyDementiaAssessment() {
+        // Map tasks to cognitive domains for DSM-5 NCD criteria
+        const domainMap = {
+          number_ladder: 'Complex Attention / Working Memory',
+          paired_associates: 'Learning and Memory',
+          feature_match: 'Perceptual-Motor',
+          rotations: 'Perceptual-Motor',
+          digit_span: 'Complex Attention',
+          double_trouble: 'Executive Function'
+        };
+
+        const domainScores = {};
+        const taskSummaries = [];
+
+        for (const taskId of this._currentProtocol.tasks) {
+          const result = this._stepResults[taskId];
+          if (result && result.standardScore !== null && result.standardScore !== undefined) {
+            const domain = domainMap[taskId] || NormativeData.taskDomains[taskId];
+            const ss = result.standardScore;
+
+            if (!domainScores[domain]) domainScores[domain] = [];
+            domainScores[domain].push(ss);
+
+            taskSummaries.push({
+              taskId: taskId,
+              name: NormativeData.displayNames[taskId],
+              domain: domain,
+              standardScore: ss,
+              classification: result.classification
+            });
+          }
+        }
+
+        // Count domains below average
+        let belowAvgDomains = 0;
+        const domainResults = {};
+        for (const [domain, scores] of Object.entries(domainScores)) {
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+          const belowAvg = avg <= 87;
+          if (belowAvg) belowAvgDomains++;
+          domainResults[domain] = { average: Math.round(avg), belowAverage: belowAvg };
+        }
+
+        // IADL score for functional impairment
+        const iadlResult = this._stepResults['iadl'];
+        let iadlScore = null;
+        if (iadlResult && iadlResult.totalScore !== undefined) {
+          iadlScore = iadlResult.totalScore;
+        }
+
+        // Classification
+        let label, severity, color;
+        if (belowAvgDomains >= 2 && iadlScore !== null && iadlScore <= 6) {
+          label = 'Possible Major Neurocognitive Disorder';
+          severity = 'major-ncd';
+          color = 'var(--color-below-average)';
+        } else if (belowAvgDomains >= 1 && (iadlScore === null || (iadlScore >= 7 && iadlScore <= 8))) {
+          label = 'Possible Mild Neurocognitive Disorder';
+          severity = 'mild-ncd';
+          color = '#F39C12';
+        } else {
+          label = 'No Neurocognitive Impairment Indicated';
+          severity = 'no-impairment';
+          color = 'var(--color-above-average)';
+        }
+
+        return {
+          type: 'dementia-assessment',
+          label: label,
+          severity: severity,
+          color: color,
+          belowAvgDomains: belowAvgDomains,
+          iadlScore: iadlScore,
+          domainResults: domainResults,
+          taskSummaries: taskSummaries,
+          recommendation: severity === 'major-ncd'
+            ? 'Refer for comprehensive neuropsychological evaluation and neuroimaging'
+            : severity === 'mild-ncd'
+              ? 'Monitor and reassess in 6-12 months; consider neuropsychological referral'
+              : 'No immediate follow-up required'
+        };
+      },
+
+      _classifyADHD() {
+        // Cognitive markers from task results
+        const markers = [];
+        const taskSummaries = [];
+
+        const markerDefs = {
+          spatial_span: ['Working Memory Span'],
+          token_search: ['Self-Ordered Search Efficiency', 'Revisit Errors'],
+          feature_match: ['Processing Speed', 'Sustained Attention'],
+          double_trouble: ['Response Inhibition', 'Interference Control', 'Reaction Time Variability'],
+          spatial_planning: ['Planning Accuracy', 'Planning Efficiency', 'Impulsive Moves']
+        };
+
+        for (const taskId of this._currentProtocol.tasks) {
+          const result = this._stepResults[taskId];
+          if (result) {
+            const defs = markerDefs[taskId] || [];
+            for (const marker of defs) {
+              markers.push({
+                marker: marker,
+                taskId: taskId,
+                standardScore: result.standardScore,
+                classification: result.classification
+              });
+            }
+            taskSummaries.push({
+              taskId: taskId,
+              name: NormativeData.displayNames[taskId],
+              standardScore: result.standardScore,
+              classification: result.classification
+            });
+          }
+        }
+
+        // Check behavioral questionnaire
+        let behavioralResult = null;
+        const qIds = ['asrs', 'swan'];
+        for (const qId of qIds) {
+          if (this._stepResults[qId]) {
+            behavioralResult = { instrumentId: qId, ...this._stepResults[qId] };
+            break;
+          }
+        }
+
+        // Count impaired markers
+        const impairedMarkers = markers.filter(m => m.standardScore !== null && m.standardScore <= 87);
+
+        return {
+          type: 'adhd',
+          label: impairedMarkers.length >= 3
+            ? 'Cognitive profile consistent with ADHD'
+            : impairedMarkers.length >= 1
+              ? 'Some cognitive markers of concern'
+              : 'No significant cognitive markers',
+          color: impairedMarkers.length >= 3 ? '#F39C12' : 'var(--color-above-average)',
+          totalMarkers: markers.length,
+          impairedMarkers: impairedMarkers.length,
+          markers: markers,
+          behavioralResult: behavioralResult,
+          taskSummaries: taskSummaries,
+          recommendation: 'Integrate cognitive and behavioral findings with clinical interview and developmental history'
+        };
+      },
+
+      _classifyConcussion() {
+        const taskSummaries = [];
+        let totalSS = 0;
+        let count = 0;
+
+        for (const taskId of this._currentProtocol.tasks) {
+          const result = this._stepResults[taskId];
+          if (result && result.standardScore !== null) {
+            taskSummaries.push({
+              taskId: taskId,
+              name: NormativeData.displayNames[taskId],
+              standardScore: result.standardScore,
+              classification: result.classification
+            });
+            totalSS += result.standardScore;
+            count++;
+          }
+        }
+
+        const avgSS = count > 0 ? Math.round(totalSS / count) : null;
+        const rpqResult = this._stepResults['rpq'];
+
+        return {
+          type: 'concussion',
+          label: avgSS !== null && avgSS <= 87
+            ? 'Cognitive deficits detected'
+            : 'Cognitive performance within normal limits',
+          color: avgSS !== null && avgSS <= 87 ? 'var(--color-below-average)' : 'var(--color-above-average)',
+          averageSS: avgSS,
+          rpqResult: rpqResult,
+          taskSummaries: taskSummaries,
+          recommendation: avgSS !== null && avgSS <= 87
+            ? 'Recommend follow-up assessment; compare with baseline if available'
+            : 'Continue monitoring as clinically indicated'
+        };
+      },
+
+      _classifyGeneric() {
+        const taskSummaries = [];
+        let belowAvgCount = 0;
+        let taskCount = 0;
+
+        for (const step of this._getSteps()) {
+          if (step.type === 'task' && this._stepResults[step.id]) {
+            const r = this._stepResults[step.id];
+            taskSummaries.push({
+              taskId: step.id,
+              name: step.name,
+              standardScore: r.standardScore,
+              classification: r.classification
+            });
+            if (r.standardScore !== null && r.standardScore <= 87) belowAvgCount++;
+            taskCount++;
+          }
+        }
+
+        return {
+          type: 'generic',
+          label: belowAvgCount === 0
+            ? 'All scores within normal limits'
+            : belowAvgCount + ' of ' + taskCount + ' tasks below average',
+          color: belowAvgCount === 0 ? 'var(--color-above-average)' : 'var(--color-below-average)',
+          taskSummaries: taskSummaries,
+          recommendation: null
+        };
+      },
+
+      // ================================================================
+      //  TIMER
+      // ================================================================
+
+      _startTimer() {
+        this._stopTimer();
+        this._timerInterval = setInterval(() => {
+          const el = document.getElementById('protocol-elapsed-time');
+          if (el && this._startTime) {
+            const elapsed = Math.floor((Date.now() - this._startTime) / 1000);
+            const m = Math.floor(elapsed / 60);
+            const s = elapsed % 60;
+            el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+          }
+        }, 1000);
+      },
+
+      _stopTimer() {
+        if (this._timerInterval) {
+          clearInterval(this._timerInterval);
+          this._timerInterval = null;
+        }
+      },
+
+      // ================================================================
+      //  RENDERING — PROTOCOL SELECTION CARDS
+      // ================================================================
+
+      renderProtocolCards(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const allProtocols = this.listProtocols();
+        let html = '<div class="protocol-grid">';
+
+        for (const p of allProtocols) {
+          const taskCount = (p.tasks || []).length;
+          const qCount = (p.questionnaires || []).length;
+          // Handle age-adaptive questionnaires
+          const hasAdaptive = !!p.ageAdaptiveQuestionnaires;
+          const adaptiveNote = hasAdaptive ? ' (age-adaptive)' : '';
+          const totalQCount = hasAdaptive ? 1 : qCount;
+
+          const components = [];
+          if (taskCount > 0) components.push(taskCount + ' task' + (taskCount !== 1 ? 's' : ''));
+          if (totalQCount > 0 || hasAdaptive) components.push((totalQCount > 0 ? totalQCount : 1) + ' questionnaire' + (totalQCount !== 1 && !hasAdaptive ? 's' : '') + adaptiveNote);
+          components.push('~' + p.estimatedMinutes + ' min');
+
+          html += '<div class="protocol-card">';
+          html += '<div>';
+          html += '<div class="protocol-card__name">' + (p.icon ? p.icon + ' ' : '') + this._esc(p.name);
+          if (p.isCustom) html += ' <span class="protocol-card__meta-badge" style="background:#f0e6ff;color:#8E44AD;">Custom</span>';
+          html += '</div>';
+          html += '<div class="protocol-card__desc">' + this._esc(p.description) + '</div>';
+          html += '<div class="protocol-card__meta">';
+          html += '<span class="protocol-card__meta-badge">' + components.join(' &middot; ') + '</span>';
+          html += '</div>';
+          html += '</div>';
+          html += '<div class="protocol-card__actions">';
+          html += '<button class="btn btn--primary" onclick="ProtocolManager.initiateProtocol(\'' + p.id + '\')">Start</button>';
+          if (p.isCustom) {
+            html += '<button class="btn btn--danger" onclick="if(confirm(\'Delete this custom protocol?\')){ProtocolManager.deleteCustomProtocol(\'' + p.id + '\');ProtocolManager.renderProtocolCards(\'' + containerId + '\');}">Delete</button>';
+          }
+          html += '</div>';
+          html += '</div>';
+        }
+
+        // Custom protocol card
+        html += '<div class="protocol-card protocol-card--custom" onclick="App.showCustomProtocolBuilder()">';
+        html += '<div class="protocol-card__icon">+</div>';
+        html += '<div class="protocol-card__name">Build Custom Protocol</div>';
+        html += '<div class="protocol-card__desc" style="color:var(--color-text-secondary);">Select any combination of tasks and questionnaires. Save for reuse.</div>';
+        html += '</div>';
+
+        html += '</div>';
+        container.innerHTML = html;
+      },
+
+      // ================================================================
+      //  RENDERING — PATIENT SELECTION
+      // ================================================================
+
+      _showProtocolUI() {
+        // Hide the tabs and tab panels
+        const tabs = document.querySelector('.assessments-tabs');
+        if (tabs) tabs.style.display = 'none';
+        document.querySelectorAll('.assessments-tab-panel').forEach(p => p.classList.remove('assessments-tab-panel--active'));
+
+        const area = document.getElementById('protocol-active-area');
+        if (area) area.style.display = 'block';
+      },
+
+      _hideProtocolUI() {
+        const area = document.getElementById('protocol-active-area');
+        if (area) {
+          area.style.display = 'none';
+          area.innerHTML = '';
+        }
+
+        // Restore tabs
+        const tabs = document.querySelector('.assessments-tabs');
+        if (tabs) tabs.style.display = '';
+        const protocolPanel = document.getElementById('tab-protocols');
+        if (protocolPanel) protocolPanel.classList.add('assessments-tab-panel--active');
+
+        // Re-render protocol cards
+        this.renderProtocolCards('protocol-selection-area');
+      },
+
+      _renderPatientSelection() {
+        const area = document.getElementById('protocol-active-area');
+        if (!area) return;
+
+        const patients = DataLayer.listPatients();
+        let html = '<div class="protocol-patient-select">';
+        html += '<div class="protocol-patient-select__title">Select Patient for ' + this._esc(this._currentProtocol.name) + '</div>';
+
+        // Patient dropdown
+        html += '<div class="form-group">';
+        html += '<label for="protocol-patient-dropdown">Patient</label>';
+        html += '<select class="input" id="protocol-patient-dropdown">';
+        html += '<option value="">-- Select Patient --</option>';
+        for (const p of patients) {
+          const age = DataLayer.getPatientAge(p.id);
+          const ageStr = age !== null ? ' (' + age + 'y)' : '';
+          html += '<option value="' + p.id + '">' + this._esc(p.name) + ageStr + '</option>';
+        }
+        html += '</select>';
+        html += '</div>';
+
+        // Quick add patient inline
+        html += '<details style="margin-bottom:var(--space-4);">';
+        html += '<summary style="cursor:pointer; font-size:0.85rem; color:var(--color-accent); font-weight:600;">+ Add New Patient</summary>';
+        html += '<div style="margin-top:var(--space-3); padding:var(--space-4); background:var(--color-bg); border-radius:var(--radius-sm);">';
+        html += '<div class="form-group"><label for="proto-new-name">Name *</label><input class="input" type="text" id="proto-new-name"></div>';
+        html += '<div class="form-group"><label for="proto-new-dob">DOB *</label><input class="input" type="date" id="proto-new-dob"></div>';
+        html += '<div class="form-group"><label for="proto-new-sex">Sex *</label><select class="input" id="proto-new-sex"><option value="male">Male</option><option value="female">Female</option></select></div>';
+        html += '<button class="btn btn--primary" onclick="App.createPatientInline()">Create Patient</button>';
+        html += '</div></details>';
+
+        // Actions
+        html += '<div style="display:flex; gap:var(--space-3); justify-content:center; margin-top:var(--space-4);">';
+        html += '<button class="btn" onclick="ProtocolManager.cancelProtocol()">Cancel</button>';
+        html += '<button class="btn btn--primary" onclick="ProtocolManager.confirmPatient(document.getElementById(\'protocol-patient-dropdown\').value)">Continue</button>';
+        html += '</div>';
+
+        html += '</div>';
+        area.innerHTML = html;
+      },
+
+      cancelProtocol() {
+        this._state = 'idle';
+        this._currentProtocol = null;
+        this._currentPatientId = null;
+        this._hideProtocolUI();
+      },
+
+      // ================================================================
+      //  RENDERING — CONFIRMATION
+      // ================================================================
+
+      _renderConfirmation() {
+        const area = document.getElementById('protocol-active-area');
+        if (!area) return;
+
+        const protocol = this._currentProtocol;
+        const patient = DataLayer.getPatient(this._currentPatientId);
+        const age = DataLayer.getPatientAge(this._currentPatientId);
+        const steps = this._getSteps();
+
+        let html = '<div class="protocol-confirm">';
+        html += '<div class="protocol-confirm__title">Confirm Protocol</div>';
+
+        // Patient info
+        html += '<div class="card" style="margin-bottom:var(--space-4);">';
+        html += '<strong>' + this._esc(patient.name) + '</strong>';
+        html += '<div style="font-size:0.85rem; color:var(--color-text-secondary);">';
+        html += patient.sex + ' &middot; ' + (age !== null ? age + ' years' : 'DOB: ' + patient.dob);
+        html += '</div></div>';
+
+        // Protocol info
+        html += '<div class="protocol-confirm__components">';
+        html += '<strong>' + this._esc(protocol.name) + '</strong>';
+        html += '<div style="font-size:0.8rem; color:var(--color-text-secondary); margin-top:var(--space-1);">~' + protocol.estimatedMinutes + ' minutes estimated</div>';
+        html += '<ul class="protocol-confirm__component-list">';
+        for (const step of steps) {
+          const typeBadge = step.type === 'task'
+            ? '<span class="type-badge type-badge--task">Task</span>'
+            : '<span class="type-badge type-badge--questionnaire">Q</span>';
+          html += '<li>' + typeBadge + ' ' + this._esc(step.name) + '</li>';
+        }
+        html += '</ul></div>';
+
+        // Actions
+        html += '<div style="display:flex; gap:var(--space-3); justify-content:center;">';
+        html += '<button class="btn" onclick="ProtocolManager.cancelProtocol()">Cancel</button>';
+        html += '<button class="btn btn--primary" onclick="ProtocolManager.startProtocol()">Begin Assessment</button>';
+        html += '</div>';
+
+        html += '</div>';
+        area.innerHTML = html;
+      },
+
+      // ================================================================
+      //  RENDERING — RUNNING (Progress Sidebar)
+      // ================================================================
+
+      _renderRunning() {
+        const area = document.getElementById('protocol-active-area');
+        if (!area) return;
+
+        const steps = this._getSteps();
+        const totalSteps = steps.length;
+        const completedCount = this._completedSteps.length + this._skippedSteps.length;
+        const pct = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0;
+        const currentStep = this.getCurrentStep();
+
+        let html = '<div class="protocol-progress">';
+
+        // Header
+        html += '<div class="protocol-progress__header">';
+        html += '<div class="protocol-progress__title">' + this._esc(this._currentProtocol.name) + '</div>';
+        html += '<div style="display:flex; align-items:center; gap:var(--space-3);">';
+        html += '<span class="protocol-progress__time" id="protocol-elapsed-time">0:00</span>';
+        html += '<button class="btn" style="font-size:0.8rem; min-height:32px; padding:var(--space-1) var(--space-3);" onclick="App.showProtocolExitModal()">Exit</button>';
+        html += '</div>';
+        html += '</div>';
+
+        // Progress bar
+        html += '<div class="protocol-progress__bar-wrap">';
+        html += '<div class="protocol-progress__bar-fill" style="width:' + pct + '%"></div>';
+        html += '</div>';
+
+        // Step list
+        html += '<div class="protocol-progress__steps">';
+        for (let i = 0; i < steps.length; i++) {
+          const step = steps[i];
+          let cls = 'protocol-step protocol-step--upcoming';
+          let icon = '&#9675;'; // empty circle
+          if (this._completedSteps.includes(i)) {
+            cls = 'protocol-step protocol-step--completed';
+            icon = '&#10003;'; // checkmark
+          } else if (this._skippedSteps.includes(i)) {
+            cls = 'protocol-step protocol-step--skipped';
+            icon = '&#8212;'; // dash
+          } else if (i === this._currentStep) {
+            cls = 'protocol-step protocol-step--current';
+            icon = '&#9654;'; // play
+          }
+
+          html += '<div class="' + cls + '">';
+          html += '<span class="protocol-step__icon">' + icon + '</span>';
+          html += '<span class="protocol-step__name">' + this._esc(step.name) + '</span>';
+          html += '<span class="protocol-step__type">' + step.type + '</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        html += '</div>';
+
+        // Current step note (for questionnaires)
+        if (currentStep && currentStep.type === 'questionnaire') {
+          html += '<div id="protocol-questionnaire-container"></div>';
+        }
+
+        area.innerHTML = html;
+
+        // If current step is a task, it will use Canvas overlay — leave area minimal
+        // If questionnaire, it gets rendered into protocol-questionnaire-container (handled by _executeQuestionnaire)
+      },
+
+      // ================================================================
+      //  RENDERING — TRANSITION SCREEN
+      // ================================================================
+
+      _renderTransition() {
+        const area = document.getElementById('protocol-active-area');
+        if (!area) return;
+
+        const steps = this._getSteps();
+        const completedCount = this._completedSteps.length + this._skippedSteps.length;
+        const prevStep = completedCount > 0 ? steps[this._currentStep - 1] : null;
+        const nextStep = this._currentStep < steps.length ? steps[this._currentStep] : null;
+
+        let html = '<div class="protocol-transition">';
+        html += '<div class="protocol-transition__check">&#10003;</div>';
+
+        if (prevStep) {
+          html += '<div class="protocol-transition__title">' + this._esc(prevStep.name) + ' Complete</div>';
+        }
+
+        html += '<div class="protocol-transition__subtitle">Step ' + completedCount + ' of ' + steps.length + ' complete</div>';
+
+        if (nextStep) {
+          html += '<div class="protocol-transition__next">Next: ' + this._esc(nextStep.name) + ' (' + nextStep.type + ')</div>';
+        }
+
+        html += '<div class="protocol-transition__actions">';
+        html += '<button class="btn btn--primary" onclick="ProtocolManager.continueToNextStep()">Continue</button>';
+        html += '<button class="btn" onclick="ProtocolManager.skipStep()">Skip Next</button>';
+        html += '<button class="btn" onclick="App.showProtocolExitModal()">Exit Protocol</button>';
+        html += '</div>';
+
+        html += '</div>';
+        area.innerHTML = html;
+      },
+
+      // ================================================================
+      //  RENDERING — COMPLETION
+      // ================================================================
+
+      _renderCompletion(classification) {
+        const area = document.getElementById('protocol-active-area');
+        if (!area) return;
+
+        const elapsed = this._startTime ? Math.floor((Date.now() - this._startTime) / 1000) : 0;
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        const steps = this._getSteps();
+
+        let html = '<div class="protocol-completion">';
+        html += '<div class="protocol-completion__icon">&#10003;</div>';
+        html += '<div class="protocol-completion__title">' + this._esc(this._currentProtocol.name) + ' Complete</div>';
+        html += '<div class="protocol-completion__subtitle">Protocol assessment finished.</div>';
+
+        // Stats
+        html += '<div class="protocol-completion__stats">';
+        html += '<div class="protocol-completion__stat"><div class="protocol-completion__stat-value">' + this._completedSteps.length + '</div><div class="protocol-completion__stat-label">Completed</div></div>';
+        html += '<div class="protocol-completion__stat"><div class="protocol-completion__stat-value">' + this._skippedSteps.length + '</div><div class="protocol-completion__stat-label">Skipped</div></div>';
+        html += '<div class="protocol-completion__stat"><div class="protocol-completion__stat-value">' + minutes + ':' + (seconds < 10 ? '0' : '') + seconds + '</div><div class="protocol-completion__stat-label">Duration</div></div>';
+        html += '</div>';
+
+        // Classification result
+        if (classification) {
+          html += '<div class="protocol-completion__classification">';
+          html += '<div class="protocol-completion__classification-label">Classification</div>';
+          html += '<div class="protocol-completion__classification-value" style="color:' + (classification.color || 'var(--color-text)') + ';">' + this._esc(classification.label) + '</div>';
+          if (classification.recommendation) {
+            html += '<div style="font-size:0.85rem; color:var(--color-text-secondary); margin-top:var(--space-2);">' + this._esc(classification.recommendation) + '</div>';
+          }
+          html += '</div>';
+
+          // Task summaries
+          if (classification.taskSummaries && classification.taskSummaries.length > 0) {
+            html += '<div style="text-align:left; margin-bottom:var(--space-6);">';
+            html += '<table class="score-table" style="margin:0 auto; max-width:500px;">';
+            html += '<thead><tr><th>Task</th><th>Standard Score</th><th>Classification</th></tr></thead><tbody>';
+            for (const ts of classification.taskSummaries) {
+              const classColor = ts.standardScore <= 87 ? 'var(--color-below-average)' : ts.standardScore >= 113 ? 'var(--color-above-average)' : 'var(--color-text-secondary)';
+              const classLabel = ts.classification ? ts.classification.replace('-', ' ') : '-';
+              html += '<tr>';
+              html += '<td>' + this._esc(ts.name) + '</td>';
+              html += '<td>' + (ts.standardScore !== null ? ts.standardScore : '-') + '</td>';
+              html += '<td><span class="classification-badge classification-badge--' + (ts.classification || 'average') + '">' + classLabel + '</span></td>';
+              html += '</tr>';
+            }
+            html += '</tbody></table></div>';
+          }
+
+          // Dementia assessment domain details
+          if (classification.type === 'dementia-assessment' && classification.domainResults) {
+            html += '<div style="text-align:left; margin-bottom:var(--space-6);">';
+            html += '<div style="font-weight:700; font-size:0.85rem; margin-bottom:var(--space-2);">Cognitive Domains</div>';
+            for (const [domain, info] of Object.entries(classification.domainResults)) {
+              const indicator = info.belowAverage ? '&#9888; ' : '&#10003; ';
+              const color = info.belowAverage ? 'var(--color-below-average)' : 'var(--color-above-average)';
+              html += '<div style="font-size:0.85rem; padding:var(--space-1) 0; color:' + color + ';">' + indicator + this._esc(domain) + ': SS ' + info.average + '</div>';
+            }
+            if (classification.iadlScore !== null) {
+              html += '<div style="font-size:0.85rem; padding:var(--space-2) 0; border-top:1px solid var(--color-border); margin-top:var(--space-2);">IADL Score: ' + classification.iadlScore + ' / 8</div>';
+            }
+            html += '</div>';
+          }
+        }
+
+        // Action buttons
+        html += '<div style="display:flex; gap:var(--space-3); justify-content:center; flex-wrap:wrap;">';
+        html += '<button class="btn btn--primary" onclick="App.viewProtocolReport()">View Report</button>';
+        html += '<button class="btn" onclick="ProtocolManager.returnToProtocols()">Back to Protocols</button>';
+        html += '</div>';
+
+        html += '</div>';
+        area.innerHTML = html;
+      },
+
+      returnToProtocols() {
+        this._state = 'idle';
+        this._currentProtocol = null;
+        this._currentStep = 0;
+        this._currentPatientId = null;
+        this._currentSessionId = null;
+        this._completedSteps = [];
+        this._skippedSteps = [];
+        this._stepResults = {};
+        this._hideProtocolUI();
+      },
+
+      // ================================================================
+      //  CUSTOM PROTOCOL BUILDER — RENDERING
+      // ================================================================
+
+      renderCustomBuilder(containerId) {
+        const area = document.getElementById(containerId);
+        if (!area) return;
+
+        const taskIds = NormativeData.getTaskIds();
+        const instrumentIds = QuestionnaireEngine.listInstruments();
+
+        let html = '<div class="custom-builder">';
+        html += '<h2 style="font-size:1.2rem; font-weight:700; margin-bottom:var(--space-4); text-align:center;">Build Custom Protocol</h2>';
+
+        // Name
+        html += '<div class="form-group"><label for="custom-proto-name">Protocol Name *</label>';
+        html += '<input class="input" type="text" id="custom-proto-name" placeholder="e.g., Attention Battery"></div>';
+
+        // Description
+        html += '<div class="form-group"><label for="custom-proto-desc">Description</label>';
+        html += '<input class="input" type="text" id="custom-proto-desc" placeholder="Brief description"></div>';
+
+        // Tasks
+        html += '<div class="custom-builder__section">';
+        html += '<div class="custom-builder__section-title">Cognitive Tasks</div>';
+        for (const taskId of taskIds) {
+          const name = NormativeData.displayNames[taskId] || taskId;
+          const domain = NormativeData.taskDomains[taskId] || '';
+          html += '<div class="custom-builder__item" data-type="task" data-id="' + taskId + '" onclick="App.toggleCustomBuilderItem(this)">';
+          html += '<div class="custom-builder__checkbox"></div>';
+          html += '<span class="custom-builder__item-name">' + this._esc(name) + '</span>';
+          html += '<span class="custom-builder__item-domain">' + domain + '</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        // Questionnaires
+        html += '<div class="custom-builder__section">';
+        html += '<div class="custom-builder__section-title">Questionnaires</div>';
+        for (const instId of instrumentIds) {
+          const inst = QuestionnaireEngine.getInstrument(instId);
+          if (!inst) continue;
+          html += '<div class="custom-builder__item" data-type="questionnaire" data-id="' + instId + '" onclick="App.toggleCustomBuilderItem(this)">';
+          html += '<div class="custom-builder__checkbox"></div>';
+          html += '<span class="custom-builder__item-name">' + this._esc(inst.abbreviation) + ' — ' + this._esc(inst.name) + '</span>';
+          html += '<span class="custom-builder__item-domain">' + this._esc(inst.category || '') + '</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        // Actions
+        html += '<div style="display:flex; gap:var(--space-3); justify-content:center; margin-top:var(--space-6);">';
+        html += '<button class="btn" onclick="ProtocolManager.cancelProtocol()">Cancel</button>';
+        html += '<button class="btn btn--primary" onclick="App.saveCustomProtocol()">Save Protocol</button>';
+        html += '</div>';
+
+        html += '</div>';
+        area.innerHTML = html;
+      },
+
+      // ================================================================
+      //  HELPERS
+      // ================================================================
+
+      _esc(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+      },
+
+      init() {
+        this._loadCustomProtocols();
       }
     };
 
@@ -11682,6 +13394,9 @@
         Canvas.init();
         Input.init();
 
+        // Initialize protocol manager (load custom protocols)
+        ProtocolManager.init();
+
         // Populate patient selectors
         this._populatePatientSelectors();
 
@@ -11722,6 +13437,7 @@
         }
         if (view === 'patients') this.renderPatientList();
         if (view === 'assessments') {
+          ProtocolManager.renderProtocolCards('protocol-selection-area');
           this._populateQuestionnairePatientSelector();
           this.renderQuestionnaireList();
         }
@@ -12028,25 +13744,41 @@
           return;
         }
 
-        container.innerHTML = patients.map(p => {
+        // Sort by name
+        patients.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+        let html = '<div class="card" style="padding:0; overflow-x:auto;">';
+        html += '<table class="score-table" style="min-width:600px;">';
+        html += '<thead><tr><th>Name</th><th>Age</th><th>Sex</th><th>Sessions</th><th>Last Assessment</th><th>Actions</th></tr></thead>';
+        html += '<tbody>';
+
+        for (const p of patients) {
           const age = DataLayer.getPatientAge(p.id);
           const sessionCount = (p.sessions || []).length;
-          const taskResultCount = (p.sessions || []).reduce((sum, s) => sum + (s.taskResults || []).length, 0);
-          return `
-            <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-3);">
-              <div>
-                <strong style="font-size:1rem;">${this._escapeHtml(p.name)}</strong>
-                <div style="font-size:0.85rem; color:var(--color-text-secondary);">
-                  ${p.sex} &middot; ${age !== null ? age + ' years' : 'DOB: ' + p.dob} &middot; ${sessionCount} session${sessionCount !== 1 ? 's' : ''} &middot; ${taskResultCount} result${taskResultCount !== 1 ? 's' : ''}
-                </div>
-              </div>
-              <div style="display:flex; gap:var(--space-2);">
-                <button class="btn" onclick="document.getElementById('dashboard-patient-select').value='${p.id}'; App.navigate('dashboard'); App.renderDashboardAnalytics();">View Analytics</button>
-                <button class="btn btn--primary" onclick="App.navigate('assessments'); App.showNotification('Select a task to begin a session for ${this._escapeHtml(p.name)}.', 'info')">New Session</button>
-                <button class="btn btn--danger" onclick="if(confirm('Delete patient?')){DataLayer.deletePatient('${p.id}');App.renderPatientList();App._populatePatientSelectors();App.showNotification('Patient deleted.','info');}">Delete</button>
-              </div>
-            </div>`;
-        }).join('');
+
+          // Last assessment date
+          let lastDate = '-';
+          if (p.sessions && p.sessions.length > 0) {
+            const sorted = [...p.sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            lastDate = new Date(sorted[0].date).toLocaleDateString();
+          }
+
+          html += '<tr>';
+          html += '<td><a href="#" onclick="event.preventDefault();App.showPatientDetail(\'' + p.id + '\')" style="color:var(--color-accent);font-weight:600;text-decoration:none;">' + this._escapeHtml(p.name) + '</a></td>';
+          html += '<td>' + (age !== null ? age : '-') + '</td>';
+          html += '<td>' + (p.sex || '-') + '</td>';
+          html += '<td>' + sessionCount + '</td>';
+          html += '<td>' + lastDate + '</td>';
+          html += '<td style="white-space:nowrap;">';
+          html += '<button class="btn" style="font-size:0.75rem;min-height:32px;padding:var(--space-1) var(--space-2);" onclick="App.showPatientDetail(\'' + p.id + '\')">View</button> ';
+          html += '<button class="btn" style="font-size:0.75rem;min-height:32px;padding:var(--space-1) var(--space-2);" onclick="App.showEditPatientModal(\'' + p.id + '\')">Edit</button> ';
+          html += '<button class="btn btn--primary" style="font-size:0.75rem;min-height:32px;padding:var(--space-1) var(--space-2);" onclick="App.navigate(\'assessments\')" title="Start Assessment">Assess</button>';
+          html += '</td>';
+          html += '</tr>';
+        }
+
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
       },
 
       _updateDashboardStats() {
@@ -12196,7 +13928,10 @@
           panel.classList.toggle('assessments-tab-panel--active', panel.id === 'tab-' + tab);
         });
 
-        // Render questionnaire list when switching to that tab
+        // Tab-specific rendering
+        if (tab === 'protocols') {
+          ProtocolManager.renderProtocolCards('protocol-selection-area');
+        }
         if (tab === 'questionnaires') {
           this._populateQuestionnairePatientSelector();
           this.renderQuestionnaireList();
@@ -12319,6 +14054,282 @@
         });
       },
 
+      // --- Protocol UI Helpers ---
+
+      showProtocolExitModal() {
+        document.getElementById('modal-protocol-exit').classList.add('modal-backdrop--active');
+      },
+
+      hideProtocolExitModal() {
+        document.getElementById('modal-protocol-exit').classList.remove('modal-backdrop--active');
+      },
+
+      /**
+       * Create patient inline from the protocol patient selection screen.
+       */
+      createPatientInline() {
+        const name = (document.getElementById('proto-new-name') || {}).value;
+        const dob = (document.getElementById('proto-new-dob') || {}).value;
+        const sex = (document.getElementById('proto-new-sex') || {}).value;
+
+        if (!name || !name.trim()) {
+          this.showNotification('Patient name is required.', 'error');
+          return;
+        }
+        if (!dob) {
+          this.showNotification('Date of birth is required.', 'error');
+          return;
+        }
+
+        const id = DataLayer.createPatient({
+          name: name.trim(),
+          dob: dob,
+          sex: sex || 'male'
+        });
+
+        this._populatePatientSelectors();
+        this.showNotification('Patient "' + name.trim() + '" created.', 'success');
+
+        // Select the new patient in the protocol dropdown
+        const dropdown = document.getElementById('protocol-patient-dropdown');
+        if (dropdown) {
+          // Re-render patient selection to include the new patient
+          ProtocolManager._renderPatientSelection();
+          // Select the new patient after re-render
+          setTimeout(() => {
+            const dd = document.getElementById('protocol-patient-dropdown');
+            if (dd) dd.value = id;
+          }, 50);
+        }
+      },
+
+      /**
+       * Show the custom protocol builder.
+       */
+      showCustomProtocolBuilder() {
+        ProtocolManager._currentProtocol = { id: 'custom-builder', name: 'Custom' };
+        ProtocolManager._state = 'custom-builder';
+        ProtocolManager._showProtocolUI();
+        ProtocolManager.renderCustomBuilder('protocol-active-area');
+      },
+
+      /**
+       * Toggle selection of an item in the custom protocol builder.
+       */
+      toggleCustomBuilderItem(el) {
+        el.classList.toggle('custom-builder__item--selected');
+        const checkbox = el.querySelector('.custom-builder__checkbox');
+        if (checkbox) {
+          if (el.classList.contains('custom-builder__item--selected')) {
+            checkbox.innerHTML = '&#10003;';
+          } else {
+            checkbox.innerHTML = '';
+          }
+        }
+      },
+
+      /**
+       * Save the custom protocol from the builder.
+       */
+      saveCustomProtocol() {
+        const name = (document.getElementById('custom-proto-name') || {}).value;
+        if (!name || !name.trim()) {
+          this.showNotification('Protocol name is required.', 'error');
+          return;
+        }
+
+        const desc = (document.getElementById('custom-proto-desc') || {}).value || '';
+        const selectedItems = document.querySelectorAll('.custom-builder__item--selected');
+
+        const tasks = [];
+        const questionnaires = [];
+
+        selectedItems.forEach(item => {
+          const type = item.dataset.type;
+          const id = item.dataset.id;
+          if (type === 'task') tasks.push(id);
+          else if (type === 'questionnaire') questionnaires.push(id);
+        });
+
+        if (tasks.length === 0 && questionnaires.length === 0) {
+          this.showNotification('Select at least one task or questionnaire.', 'warning');
+          return;
+        }
+
+        const protocolId = ProtocolManager.createCustom(name.trim(), {
+          description: desc.trim(),
+          tasks: tasks,
+          questionnaires: questionnaires
+        });
+
+        ProtocolManager.cancelProtocol();
+        this.showNotification('Custom protocol "' + name.trim() + '" saved.', 'success');
+      },
+
+      /**
+       * Navigate to the report for the just-completed protocol.
+       */
+      viewProtocolReport() {
+        if (!ProtocolManager._currentPatientId || !ProtocolManager._currentSessionId) {
+          this.showNotification('No protocol session to report on.', 'warning');
+          return;
+        }
+
+        const patientId = ProtocolManager._currentPatientId;
+        const sessionId = ProtocolManager._currentSessionId;
+
+        // Navigate to reports view with auto-populated selectors
+        this.navigate('reports');
+
+        // Set patient and session selectors
+        const patientSelect = document.getElementById('report-patient-select');
+        const sessionSelect = document.getElementById('report-session-select');
+
+        if (patientSelect) {
+          patientSelect.value = patientId;
+          this.populateReportSessions();
+
+          // Wait for sessions to populate
+          setTimeout(() => {
+            const ss = document.getElementById('report-session-select');
+            if (ss) {
+              ss.value = sessionId;
+              this.generateReport();
+            }
+          }, 100);
+        }
+      },
+
+      // --- Patient Detail / Edit ---
+
+      showEditPatientModal(patientId) {
+        const patient = DataLayer.getPatient(patientId);
+        if (!patient) return;
+
+        document.getElementById('edit-patient-id').value = patientId;
+        document.getElementById('edit-patient-name').value = patient.name || '';
+        document.getElementById('edit-patient-dob').value = patient.dob || '';
+        document.getElementById('edit-patient-sex').value = patient.sex || 'male';
+        document.getElementById('edit-patient-handedness').value = patient.handedness || '';
+        document.getElementById('edit-patient-education').value = patient.education || '';
+        document.getElementById('edit-patient-notes').value = patient.notes || '';
+
+        document.getElementById('modal-edit-patient').classList.add('modal-backdrop--active');
+      },
+
+      hideEditPatientModal() {
+        document.getElementById('modal-edit-patient').classList.remove('modal-backdrop--active');
+      },
+
+      saveEditedPatient() {
+        const id = document.getElementById('edit-patient-id').value;
+        const name = document.getElementById('edit-patient-name').value.trim();
+        const dob = document.getElementById('edit-patient-dob').value;
+
+        if (!name) {
+          this.showNotification('Patient name is required.', 'error');
+          return;
+        }
+        if (!dob) {
+          this.showNotification('Date of birth is required.', 'error');
+          return;
+        }
+
+        DataLayer.updatePatient(id, {
+          name: name,
+          dob: dob,
+          sex: document.getElementById('edit-patient-sex').value,
+          handedness: document.getElementById('edit-patient-handedness').value,
+          education: document.getElementById('edit-patient-education').value,
+          notes: document.getElementById('edit-patient-notes').value
+        });
+
+        this.hideEditPatientModal();
+        this.showNotification('Patient updated.', 'success');
+        this.renderPatientList();
+        this._populatePatientSelectors();
+      },
+
+      /**
+       * Show detailed patient view with history and quick-launch buttons.
+       */
+      showPatientDetail(patientId) {
+        const patient = DataLayer.getPatient(patientId);
+        if (!patient) return;
+
+        const age = DataLayer.getPatientAge(patientId);
+        const sessions = DataLayer.getPatientSessions(patientId);
+        const container = document.getElementById('patient-list');
+        if (!container) return;
+
+        let html = '<div class="patient-detail">';
+
+        // Header
+        html += '<div class="patient-detail__header">';
+        html += '<div>';
+        html += '<button class="btn" style="font-size:0.8rem; min-height:32px; margin-bottom:var(--space-2);" onclick="App.renderPatientList()">&larr; Back to List</button>';
+        html += '<h2 style="font-size:1.3rem; font-weight:700;">' + this._escapeHtml(patient.name) + '</h2>';
+        html += '<div class="patient-detail__info">';
+        html += '<span>' + (patient.sex || 'Unknown') + '</span>';
+        html += '<span>' + (age !== null ? age + ' years' : 'DOB: ' + patient.dob) + '</span>';
+        if (patient.handedness) html += '<span>' + patient.handedness + '</span>';
+        if (patient.education) html += '<span>' + patient.education + '</span>';
+        html += '</div>';
+        if (patient.notes) html += '<div style="font-size:0.85rem; color:var(--color-text-secondary); margin-top:var(--space-2);"><em>' + this._escapeHtml(patient.notes) + '</em></div>';
+        html += '</div>';
+
+        // Action buttons
+        html += '<div style="display:flex; gap:var(--space-2);">';
+        html += '<button class="btn" onclick="App.showEditPatientModal(\'' + patientId + '\')">Edit</button>';
+        html += '<button class="btn btn--danger" onclick="if(confirm(\'Delete this patient and all their data?\')){DataLayer.deletePatient(\'' + patientId + '\');App.renderPatientList();App._populatePatientSelectors();App.showNotification(\'Patient deleted.\',\'info\');}">Delete</button>';
+        html += '</div>';
+        html += '</div>';
+
+        // Quick-launch protocols
+        html += '<div style="margin-bottom:var(--space-4);">';
+        html += '<h3 style="font-size:1rem; font-weight:600; margin-bottom:var(--space-3);">Quick Launch Protocol</h3>';
+        html += '<div class="patient-detail__protocols">';
+        for (const p of Object.values(ProtocolManager.protocols)) {
+          html += '<button class="btn btn--primary" style="font-size:0.8rem; min-height:36px;" onclick="App.navigate(\'assessments\'); ProtocolManager.initiateProtocol(\'' + p.id + '\'); setTimeout(function(){var dd=document.getElementById(\'protocol-patient-dropdown\');if(dd)dd.value=\'' + patientId + '\';},200);">' + this._escapeHtml(p.name) + '</button>';
+        }
+        html += '</div></div>';
+
+        // Assessment history
+        html += '<div class="card">';
+        html += '<h3 class="card__title">Assessment History (' + sessions.length + ' session' + (sessions.length !== 1 ? 's' : '') + ')</h3>';
+
+        if (sessions.length === 0) {
+          html += '<p style="color:var(--color-text-secondary); font-size:0.85rem;">No sessions recorded yet.</p>';
+        } else {
+          // Sort sessions newest first
+          const sorted = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
+          for (const s of sorted) {
+            const date = new Date(s.date);
+            const taskCount = (s.taskResults || []).length;
+            const qCount = (s.questionnaireResults || []).length;
+            const status = s.status || 'complete';
+            const statusBadge = status === 'partial'
+              ? '<span style="background:#fef9e7;color:#b7950b;font-size:0.65rem;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:6px;">PARTIAL</span>'
+              : '<span style="background:#d5f5e3;color:#1e8449;font-size:0.65rem;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:6px;">COMPLETE</span>';
+
+            const protocolName = s.protocolName || s.protocolId || 'Ad-hoc';
+
+            html += '<div class="patient-history-item">';
+            html += '<div>';
+            html += '<strong style="font-size:0.9rem;">' + date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</strong>' + statusBadge;
+            html += '<div style="font-size:0.8rem; color:var(--color-text-secondary);">' + this._escapeHtml(protocolName) + ' &middot; ' + taskCount + ' task' + (taskCount !== 1 ? 's' : '') + ', ' + qCount + ' questionnaire' + (qCount !== 1 ? 's' : '') + '</div>';
+            html += '</div>';
+            html += '<button class="btn" style="font-size:0.8rem; min-height:32px;" onclick="document.getElementById(\'report-patient-select\').value=\'' + patientId + '\';App.navigate(\'reports\');App.populateReportSessions();setTimeout(function(){document.getElementById(\'report-session-select\').value=\'' + s.id + '\';App.generateReport();},100);">View Report</button>';
+            html += '</div>';
+          }
+        }
+
+        html += '</div>'; // card
+        html += '</div>'; // patient-detail
+
+        container.innerHTML = html;
+      },
+
       _escapeHtml(str) {
         const div = document.createElement('div');
         div.textContent = str;
@@ -12348,11 +14359,25 @@
       }
     });
 
+    document.getElementById('modal-edit-patient').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-backdrop')) {
+        App.hideEditPatientModal();
+      }
+    });
+
+    document.getElementById('modal-protocol-exit').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-backdrop')) {
+        App.hideProtocolExitModal();
+      }
+    });
+
     // Keyboard: Escape closes modals
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         App.hideAddPatientModal();
+        App.hideEditPatientModal();
         App.hideImportModal();
+        App.hideProtocolExitModal();
       }
     });
 
