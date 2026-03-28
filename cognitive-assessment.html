@@ -715,7 +715,8 @@
       #modal-edit-patient,
       #modal-import-confirm,
       #modal-protocol-exit,
-      .no-print {
+      .no-print,
+      .skip-nav {
         display: none !important;
       }
 
@@ -766,6 +767,35 @@
         border: 1px solid currentColor;
       }
 
+      /* Protocol summary sections */
+      .protocol-summary {
+        page-break-before: always;
+        width: 100%;
+      }
+
+      /* Clinical caveat boxes: visible in print */
+      .clinical-caveat {
+        background: #FFFDE7 !important;
+        border: 1px solid #999 !important;
+        border-left: 4px solid #999 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Heatmap: print-friendly with texture patterns */
+      .heatmap-table {
+        width: 100%;
+      }
+      .heatmap-cell {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Questionnaire score bars: print-friendly */
+      .q-score-detail {
+        page-break-inside: avoid;
+      }
+
       /* Running header for reports */
       .print-header {
         display: block !important;
@@ -777,10 +807,24 @@
         margin-bottom: 12px;
       }
 
+      /* Print footer on every page */
+      .print-footer-content {
+        display: block !important;
+        position: running(footer);
+        font-size: 7pt;
+        color: #999;
+        text-align: center;
+        border-top: 1px solid #ddd;
+        padding-top: 4px;
+      }
+
       @page {
         margin: 2cm;
         @top-center {
           content: element(header);
+        }
+        @bottom-center {
+          content: element(footer);
         }
       }
 
@@ -790,6 +834,10 @@
     }
 
     .print-header {
+      display: none;
+    }
+
+    .print-footer-content {
       display: none;
     }
 
@@ -1668,9 +1716,309 @@
       background: rgba(142, 68, 173, 0.12);
       color: #8E44AD;
     }
+
+    /* ----------------------------------------------------------------
+       15. Protocol Report Summary Styles
+       ---------------------------------------------------------------- */
+    .protocol-summary {
+      margin-bottom: var(--space-8);
+      page-break-before: always;
+    }
+    .protocol-summary__heading {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-2);
+      border-bottom: 3px solid var(--color-accent);
+    }
+    .protocol-summary__classification {
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: var(--space-4) var(--space-6);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-4);
+      text-align: center;
+    }
+    .protocol-summary__detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .protocol-summary__detail-card {
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--color-accent);
+    }
+    .protocol-summary__detail-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-secondary);
+      margin-bottom: 2px;
+    }
+    .protocol-summary__detail-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .clinical-caveat {
+      background: #FFFDE7;
+      border: 1px solid #FDD835;
+      border-left: 4px solid #F9A825;
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin: var(--space-4) 0;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #5D4037;
+      display: flex;
+      gap: var(--space-3);
+      align-items: flex-start;
+    }
+    .clinical-caveat__icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .marker-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: var(--space-4) 0;
+    }
+    .marker-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-secondary);
+      border-bottom: 2px solid var(--color-border);
+      padding: var(--space-2) var(--space-3);
+    }
+    .marker-table td {
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .marker-status--met {
+      color: #E74C3C;
+      font-weight: 700;
+    }
+    .marker-status--not-met {
+      color: #27AE60;
+      font-weight: 600;
+    }
+    .marker-status--partial {
+      color: #F39C12;
+      font-weight: 600;
+    }
+
+    /* ----------------------------------------------------------------
+       16. Normative Data Caveat
+       ---------------------------------------------------------------- */
+    .normative-caveat {
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      padding: var(--space-2) 0;
+      font-style: italic;
+    }
+
+    /* ----------------------------------------------------------------
+       17. Heatmap Styles
+       ---------------------------------------------------------------- */
+    .heatmap-container {
+      overflow-x: auto;
+      margin: var(--space-4) 0;
+    }
+    .heatmap-table {
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 400px;
+    }
+    .heatmap-table th {
+      padding: var(--space-2) var(--space-3);
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      border-bottom: 2px solid var(--color-border);
+      white-space: nowrap;
+    }
+    .heatmap-table th:first-child {
+      text-align: left;
+      min-width: 140px;
+    }
+    .heatmap-table td {
+      padding: var(--space-2) var(--space-3);
+      text-align: center;
+      border-bottom: 1px solid var(--color-border);
+      position: relative;
+      min-width: 70px;
+    }
+    .heatmap-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--color-text);
+    }
+    .heatmap-cell {
+      display: inline-block;
+      width: 100%;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.8rem;
+      position: relative;
+    }
+    .heatmap-cell--below {
+      background: rgba(231, 76, 60, 0.18);
+      color: #C0392B;
+    }
+    .heatmap-cell--average {
+      background: rgba(149, 165, 166, 0.12);
+      color: #5D6D7E;
+    }
+    .heatmap-cell--above {
+      background: rgba(39, 174, 96, 0.18);
+      color: #1E8449;
+    }
+    .heatmap-cell--na {
+      background: var(--color-bg);
+      color: var(--color-text-secondary);
+      font-style: italic;
+    }
+    .heatmap-domain-header {
+      background: var(--color-bg);
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-accent);
+    }
+
+    /* Accessibility patterns for heatmap in print */
+    @media print {
+      .heatmap-cell--below::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 3px,
+          rgba(0,0,0,0.08) 3px,
+          rgba(0,0,0,0.08) 4px
+        );
+        border-radius: var(--radius-sm);
+      }
+      .heatmap-cell--above::after {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 4px; height: 4px;
+        background: rgba(0,0,0,0.15);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    /* ----------------------------------------------------------------
+       18. Everyday Activity Examples
+       ---------------------------------------------------------------- */
+    .activity-examples {
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      margin-top: var(--space-3);
+      border-left: 3px solid var(--color-accent);
+    }
+    .activity-examples__title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-2);
+    }
+    .activity-examples__list {
+      list-style: disc;
+      padding-left: var(--space-6);
+      font-size: 0.85rem;
+      color: var(--color-text);
+      line-height: 1.6;
+    }
+    .activity-examples__list li {
+      margin-bottom: var(--space-1);
+    }
+
+    /* ----------------------------------------------------------------
+       19. Skip Navigation Link
+       ---------------------------------------------------------------- */
+    .skip-nav {
+      position: absolute;
+      top: -100px;
+      left: 0;
+      background: var(--color-accent);
+      color: white;
+      padding: var(--space-2) var(--space-4);
+      z-index: 10000;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border-radius: 0 0 var(--radius-sm) 0;
+    }
+    .skip-nav:focus {
+      top: 0;
+    }
+
+    /* ----------------------------------------------------------------
+       20. Enhanced Questionnaire Score Bars
+       ---------------------------------------------------------------- */
+    .q-score-detail {
+      margin-bottom: var(--space-6);
+      page-break-inside: avoid;
+    }
+    .q-score-detail__header {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+    }
+    .q-score-detail__severity {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: var(--space-2);
+    }
+
+    /* ----------------------------------------------------------------
+       Responsive additions (<=768px)
+       ---------------------------------------------------------------- */
+    @media (max-width: 768px) {
+      .protocol-summary__detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .heatmap-container {
+        font-size: 0.72rem;
+      }
+      .marker-table {
+        font-size: 0.78rem;
+      }
+      .clinical-caveat {
+        flex-direction: column;
+      }
+      /* Simplified report on mobile: hide bell curves */
+      .report-task-detail .chart-container svg[aria-label*="Bell curve"] {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
+
+  <!-- Skip navigation link for accessibility -->
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
 
   <!-- Shell: sidebar + main -->
   <div class="shell">
@@ -1707,7 +2055,7 @@
         </li>
       </ul>
       <div class="sidebar__footer">
-        <div>v0.6.0-alpha &middot; 12 tasks + 12 questionnaires + 5 protocols</div>
+        <div>v1.0.0 &middot; 12 tasks + 12 questionnaires + 5 protocols</div>
         <div class="sidebar__data-actions">
           <button onclick="App.exportAllData()" title="Export all data as JSON">Export</button>
           <button onclick="App.showImportDialog()" title="Import data from JSON">Import</button>
@@ -1858,6 +2206,9 @@
   <!-- Notification container -->
   <div id="notification-container"></div>
 
+  <!-- Print footer (visible only in print) -->
+  <div class="print-footer-content">Generated by Cognitive Assessment Platform v1.0.0 — Normative data is synthetic. Not for sole clinical use.</div>
+
   <!-- Add Patient Modal -->
   <div class="modal-backdrop" id="modal-add-patient">
     <div class="modal">
@@ -2005,7 +2356,7 @@
        12e. Task Scoring Integration
        12.  TaskEngine
        13.  DataLayer (full implementation)
-       14.  ReportEngine (stubs)
+       14.  ReportEngine (full: protocol summaries, heatmap, enhanced questionnaires)
        15.  ProtocolManager (full implementation: 5 protocols + custom builder)
        16.  QuestionnaireEngine (12 instruments: PHQ-9, GAD-7, PSS-10, PCL-5, ASRS, RPQ, SWAN, VADRS, IADL, IQCODE-SF, ORT, PMQ)
        17.  App Controller + Navigation + Task Launcher
@@ -9210,7 +9561,7 @@
       patients: {},
       sessions: {},
       _autoSaveEnabled: true,
-      _version: '0.2.0',
+      _version: '1.0.0',
       _storageKey: 'cbrain_sciences_data',
       _lastSavedAt: null,
 
@@ -9426,7 +9777,9 @@
             exportedAt: new Date().toISOString(),
             patientCount: Object.keys(this.patients).length,
             sessionCount: Object.keys(this.sessions).length,
-            normativeDataVersion: '1.0-synthetic'
+            normativeDataVersion: '1.0-synthetic',
+            normativeDataCaveat: 'Normative comparisons use synthetic data modeled on published cognitive aging research (Hampshire et al., 2012). Scores should not be used as sole basis for clinical diagnosis.',
+            platform: 'Cognitive Assessment Platform v1.0.0'
           },
           patients: this.patients,
           sessions: this.sessions
@@ -9639,7 +9992,234 @@
 
 
     /* ================================================================
-       14. REPORT ENGINE (Stubs)
+       13b. EVERYDAY ACTIVITY EXAMPLES — Age-Stratified, Classification-Specific
+       ================================================================ */
+
+    const EverydayActivityExamples = {
+      // Structure: { taskId: { classification: { ageRange: [ bullet1, bullet2, bullet3 ] } } }
+      // Classifications: 'below-average', 'average', 'above-average'
+      // Age ranges: '18-39', '40-64', '65+'
+
+      spatial_span: {
+        'below-average': {
+          '18-39': ['May have difficulty following multi-step GPS directions while driving', 'Could struggle to remember the layout of a new workplace or campus', 'Might find it hard to mentally rearrange furniture in a room'],
+          '40-64': ['May need to write down directions more often, even for familiar routes with detours', 'Could find it harder to keep track of multiple items on a shopping list without writing them down', 'Might lose track of where they parked in large lots or garages'],
+          '65+':   ['May have difficulty remembering a new route to a doctor\'s office', 'Could struggle with multi-step medication organization', 'Might need visual cues or labels to find items around the house']
+        },
+        'average': {
+          '18-39': ['Can generally follow a series of turns when given verbal directions', 'Manages to keep track of a few items\' locations in daily life', 'Can mentally visualize simple spatial arrangements'],
+          '40-64': ['Able to navigate familiar environments without difficulty', 'Can remember where common items are placed at home', 'Manages spatial tasks like parking and navigating stores effectively'],
+          '65+':   ['Can follow familiar routes reliably', 'Manages to keep track of important items in their usual locations', 'Can navigate well-known environments independently']
+        },
+        'above-average': {
+          '18-39': ['Excels at navigating complex environments without GPS', 'Strong ability to mentally rotate objects and plan spatial layouts', 'Well-suited for careers requiring spatial reasoning, such as architecture or engineering'],
+          '40-64': ['Can easily remember complex routes and spatial arrangements', 'Strong mental mapping abilities for travel and navigation', 'Effectively manages multiple spatial tasks simultaneously'],
+          '65+':   ['Maintains strong navigation skills in new environments', 'Can mentally track multiple objects and their locations', 'Well-suited for activities requiring spatial awareness like gardening or workshop projects']
+        }
+      },
+
+      token_search: {
+        'below-average': {
+          '18-39': ['May frequently re-check drawers or cupboards for items already looked through', 'Could have trouble keeping track of which tasks have been completed in a multi-step process', 'Might struggle with self-organized searches such as finding a document in unfiled papers'],
+          '40-64': ['May revisit sections of a store already checked while shopping', 'Could have difficulty systematically searching for misplaced items', 'Might find it harder to organize an efficient search strategy at work'],
+          '65+':   ['May repeatedly check the same locations when looking for lost items', 'Could struggle to keep track of which medications have been taken', 'Might benefit from a structured checklist system for daily tasks']
+        },
+        'average': {
+          '18-39': ['Can generally conduct organized searches through files or belongings', 'Manages to track progress in multi-step tasks', 'Maintains a reasonable system for finding things'],
+          '40-64': ['Able to search methodically for misplaced items', 'Can keep track of task completion in daily routines', 'Manages organizational tasks with moderate efficiency'],
+          '65+':   ['Can search for items in an organized manner with occasional re-checks', 'Maintains daily routines with standard organizational strategies', 'Manages household tasks with typical organization']
+        },
+        'above-average': {
+          '18-39': ['Exceptionally organized in systematic searches and task management', 'Strong ability to track multiple parallel processes efficiently', 'Well-suited for roles requiring methodical information management'],
+          '40-64': ['Maintains excellent organizational strategies for complex tasks', 'Efficiently manages multi-step work processes', 'Strong systematic approach to problem-solving and searching'],
+          '65+':   ['Maintains excellent organizational skills and search strategies', 'Can efficiently manage multiple tasks and track their progress', 'Strong ability to locate and organize information systematically']
+        }
+      },
+
+      number_ladder: {
+        'below-average': {
+          '18-39': ['May find it challenging to calculate tips or split bills mentally', 'Could struggle with budgeting tasks that require keeping running totals', 'Might have difficulty estimating quantities for recipes without measuring tools'],
+          '40-64': ['May need a calculator more often for everyday arithmetic', 'Could find it harder to estimate costs while shopping', 'Might struggle with mental math during financial planning'],
+          '65+':   ['May need assistance with calculations for medication dosages', 'Could find mental arithmetic for financial tasks more challenging', 'Might benefit from calculator or written aids for number-based tasks']
+        },
+        'average': {
+          '18-39': ['Can handle routine mental arithmetic for daily tasks', 'Manages budgeting and financial calculations with typical accuracy', 'Can estimate quantities and costs with reasonable precision'],
+          '40-64': ['Handles everyday numerical calculations adequately', 'Can manage financial planning with standard aids', 'Maintains functional mental arithmetic for daily needs'],
+          '65+':   ['Handles routine calculations for daily tasks', 'Can manage financial basics with occasional calculator support', 'Maintains adequate numerical skills for everyday needs']
+        },
+        'above-average': {
+          '18-39': ['Strong mental arithmetic skills for complex calculations', 'Excels at quick estimations and numerical reasoning', 'Well-suited for tasks requiring quantitative problem-solving'],
+          '40-64': ['Maintains sharp mental math abilities for professional and personal use', 'Can quickly estimate and calculate in various contexts', 'Strong numerical reasoning for financial and planning tasks'],
+          '65+':   ['Maintains strong mental arithmetic skills', 'Can handle complex calculations without aids', 'Excels at numerical reasoning tasks in daily life']
+        }
+      },
+
+      paired_associates: {
+        'below-average': {
+          '18-39': ['May have trouble remembering new passwords or PINs', 'Could struggle to learn names associated with new faces', 'Might find it difficult to remember which key goes with which lock'],
+          '40-64': ['May need to write down passwords immediately after creating them', 'Could have difficulty remembering which medications are for which conditions', 'Might struggle to recall appointment details without reminders'],
+          '65+':   ['May have significant difficulty learning new name-face associations', 'Could struggle to remember which pill is for which condition', 'Might need labeled systems for pairing objects with their locations']
+        },
+        'average': {
+          '18-39': ['Can learn new name-face associations with moderate repetition', 'Manages to remember password-account pairings for frequently used services', 'Can associate new information with existing knowledge with typical effort'],
+          '40-64': ['Able to learn new associations with reasonable repetition', 'Can remember paired information for daily tasks', 'Maintains functional associative memory for routine needs'],
+          '65+':   ['Can learn new associations with adequate repetition and reminders', 'Manages paired information for daily tasks with some support', 'Maintains functional associative memory for familiar routines']
+        },
+        'above-average': {
+          '18-39': ['Quickly learns and retains new name-face pairs', 'Strong ability to remember associated information with minimal repetition', 'Well-suited for learning languages or other paired-information tasks'],
+          '40-64': ['Maintains strong ability to learn and recall paired information', 'Can quickly establish new memory associations', 'Excels at tasks requiring paired recall in professional contexts'],
+          '65+':   ['Maintains strong associative memory for new learning', 'Can effectively learn new name-face or object-location pairs', 'Retains paired information well compared to age peers']
+        }
+      },
+
+      rotations: {
+        'below-average': {
+          '18-39': ['May find it hard to judge whether furniture will fit through a doorway', 'Could struggle with assembling objects from diagrams', 'Might have difficulty reading maps or understanding spatial orientations'],
+          '40-64': ['May find assembly tasks with rotated diagrams more frustrating', 'Could struggle to visualize how rotated objects relate to originals', 'Might have difficulty with spatial tasks like parallel parking'],
+          '65+':   ['May find it difficult to follow visual assembly instructions', 'Could struggle with spatial orientation when navigating', 'Might have difficulty judging object sizes and distances']
+        },
+        'average': {
+          '18-39': ['Can generally handle spatial reasoning tasks like map reading', 'Manages to visualize rotated objects with moderate effort', 'Can follow spatial assembly instructions with typical accuracy'],
+          '40-64': ['Handles standard spatial reasoning tasks adequately', 'Can visualize rotations with some mental effort', 'Manages spatial tasks in daily life effectively'],
+          '65+':   ['Can handle familiar spatial tasks with reasonable accuracy', 'Manages standard spatial reasoning for daily activities', 'Can follow visual instructions with typical understanding']
+        },
+        'above-average': {
+          '18-39': ['Excellent spatial visualization and mental rotation abilities', 'Strong ability to assemble complex objects from diagrams', 'Well-suited for design, engineering, or spatial planning tasks'],
+          '40-64': ['Maintains strong spatial reasoning for complex tasks', 'Can quickly and accurately visualize rotated objects', 'Excels at tasks requiring 3D spatial understanding'],
+          '65+':   ['Maintains sharp spatial reasoning abilities', 'Can effectively visualize and manipulate objects mentally', 'Strong performance on tasks requiring spatial judgment']
+        }
+      },
+
+      polygons: {
+        'below-average': {
+          '18-39': ['May have difficulty distinguishing similar-looking objects', 'Could struggle to spot subtle differences in visual patterns', 'Might find it hard to notice changes in familiar visual layouts'],
+          '40-64': ['May miss visual details when comparing documents or images', 'Could find quality control or proofreading tasks more challenging', 'Might struggle with visual pattern recognition tasks'],
+          '65+':   ['May have difficulty with visual discrimination tasks', 'Could miss subtle changes in their environment', 'Might benefit from high-contrast visual aids']
+        },
+        'average': {
+          '18-39': ['Can distinguish similar objects with moderate attention', 'Manages visual comparison tasks with typical accuracy', 'Can spot differences in visual patterns with standard effort'],
+          '40-64': ['Handles visual discrimination tasks adequately', 'Can identify pattern differences with reasonable accuracy', 'Manages visual comparison work effectively'],
+          '65+':   ['Can handle routine visual discrimination tasks', 'Manages to spot differences in familiar visual patterns', 'Maintains functional visual comparison abilities']
+        },
+        'above-average': {
+          '18-39': ['Excellent visual discrimination and pattern recognition', 'Strong ability to spot subtle differences quickly', 'Well-suited for detail-oriented visual tasks'],
+          '40-64': ['Maintains sharp visual discrimination abilities', 'Can quickly identify subtle pattern differences', 'Excels at tasks requiring fine visual analysis'],
+          '65+':   ['Maintains strong visual pattern recognition', 'Can effectively discriminate between similar visual stimuli', 'Excels at detail-oriented visual tasks compared to age peers']
+        }
+      },
+
+      odd_one_out: {
+        'below-average': {
+          '18-39': ['May find abstract reasoning puzzles frustrating', 'Could struggle to identify the underlying rule in a sequence of events', 'Might have difficulty spotting the outlier in a set of related items'],
+          '40-64': ['May need more time to solve novel problems without clear instructions', 'Could find it harder to adapt to new software or systems', 'Might struggle with tasks requiring inductive reasoning'],
+          '65+':   ['May find it challenging to identify patterns in unfamiliar situations', 'Could struggle with new technology that requires rule discovery', 'Might benefit from explicit step-by-step instructions for new tasks']
+        },
+        'average': {
+          '18-39': ['Can identify patterns and outliers with moderate effort', 'Manages abstract reasoning tasks with typical accuracy', 'Can adapt to new problems using pattern recognition'],
+          '40-64': ['Handles pattern identification tasks adequately', 'Can solve novel problems with standard reasoning ability', 'Manages to adapt to new situations with typical flexibility'],
+          '65+':   ['Can identify patterns in familiar contexts effectively', 'Manages routine reasoning tasks with adequate accuracy', 'Can solve standard problems using established strategies']
+        },
+        'above-average': {
+          '18-39': ['Excellent abstract reasoning and pattern identification', 'Quickly identifies rules and outliers in complex sets', 'Well-suited for analytical or research-oriented tasks'],
+          '40-64': ['Maintains strong abstract reasoning abilities', 'Can quickly identify patterns in complex information', 'Excels at problem-solving requiring novel thinking'],
+          '65+':   ['Maintains sharp pattern recognition and reasoning', 'Can identify outliers and rules efficiently', 'Strong analytical abilities compared to age peers']
+        }
+      },
+
+      spatial_planning: {
+        'below-average': {
+          '18-39': ['May find it challenging to plan efficient routes for errands', 'Could struggle with multi-step planning tasks like project management', 'Might have difficulty organizing a sequence of actions to achieve a goal'],
+          '40-64': ['May need more support for planning complex activities', 'Could find multi-step organizational tasks more challenging', 'Might benefit from written plans and checklists for complex tasks'],
+          '65+':   ['May need assistance planning complex multi-step activities', 'Could struggle to organize sequences for daily tasks', 'Might benefit from simplified, pre-planned routines']
+        },
+        'average': {
+          '18-39': ['Can plan and execute multi-step tasks with typical efficiency', 'Manages route planning and task sequencing adequately', 'Can organize actions to achieve goals with standard planning'],
+          '40-64': ['Handles planning tasks with reasonable efficiency', 'Can organize multi-step activities with typical foresight', 'Manages daily planning needs effectively'],
+          '65+':   ['Can plan routine activities with adequate efficiency', 'Manages sequential tasks with typical planning ability', 'Handles daily organization with standard strategies']
+        },
+        'above-average': {
+          '18-39': ['Excellent planning and organizational abilities', 'Can efficiently plan complex multi-step projects', 'Strong foresight for optimizing task sequences'],
+          '40-64': ['Maintains strong planning and organizational skills', 'Can optimize complex task sequences efficiently', 'Excels at strategic planning for work and personal tasks'],
+          '65+':   ['Maintains excellent planning abilities', 'Can organize complex activities with strong foresight', 'Excels at sequential planning compared to age peers']
+        }
+      },
+
+      feature_match: {
+        'below-average': {
+          '18-39': ['May process visual information more slowly, affecting tasks like scanning documents', 'Could struggle to keep up with fast-paced visual information such as subtitles', 'Might find proofreading or data entry tasks more error-prone'],
+          '40-64': ['May notice slower reaction times in visually demanding situations', 'Could find it harder to process rapidly changing visual information', 'Might struggle with time-pressured tasks requiring quick visual comparison'],
+          '65+':   ['May take longer to process visual information in daily activities', 'Could find fast-paced visual tasks more challenging', 'Might benefit from larger text and more time for visual tasks']
+        },
+        'average': {
+          '18-39': ['Handles visual processing tasks at a typical speed', 'Can compare and match visual information with standard accuracy', 'Manages time-pressured visual tasks adequately'],
+          '40-64': ['Processes visual information at an age-appropriate speed', 'Can handle visual comparison tasks with typical efficiency', 'Manages daily visual processing demands effectively'],
+          '65+':   ['Processes visual information at an expected pace for age', 'Can handle routine visual tasks with adequate speed', 'Manages visual comparison tasks with typical efficiency']
+        },
+        'above-average': {
+          '18-39': ['Exceptionally fast and accurate visual processing', 'Strong ability to rapidly compare and match visual features', 'Well-suited for high-speed data processing or visual inspection tasks'],
+          '40-64': ['Maintains fast visual processing speed for complex tasks', 'Can rapidly and accurately compare visual information', 'Excels at tasks requiring quick visual discrimination'],
+          '65+':   ['Maintains strong visual processing speed', 'Can quickly and accurately compare visual information', 'Excellent processing speed compared to age peers']
+        }
+      },
+
+      double_trouble: {
+        'below-average': {
+          '18-39': ['May be more susceptible to distractions during focused work', 'Could struggle with tasks requiring ignoring conflicting information', 'Might find it harder to maintain focus when there are competing demands'],
+          '40-64': ['May find it harder to filter out irrelevant information during conversations', 'Could struggle with tasks requiring focused attention amid distractions', 'Might take longer to resolve conflicting information'],
+          '65+':   ['May be more easily distracted by competing stimuli', 'Could find it challenging to focus in noisy or busy environments', 'Might have more difficulty with tasks that require selective attention']
+        },
+        'average': {
+          '18-39': ['Can manage typical levels of distraction during focused tasks', 'Handles conflicting information with standard efficiency', 'Maintains focus in moderately challenging environments'],
+          '40-64': ['Handles distractions at an age-typical level', 'Can filter irrelevant information in most situations', 'Manages attention demands in daily tasks effectively'],
+          '65+':   ['Can manage routine attention demands adequately', 'Handles typical levels of distraction in daily life', 'Maintains focus for standard daily tasks']
+        },
+        'above-average': {
+          '18-39': ['Strong ability to focus despite competing information', 'Excellent interference control and selective attention', 'Well-suited for tasks requiring rapid decision-making under pressure'],
+          '40-64': ['Maintains strong attentional control amid distractions', 'Can efficiently resolve conflicting information', 'Excels at tasks requiring sustained focused attention'],
+          '65+':   ['Maintains excellent attentional control', 'Can effectively filter distractions', 'Strong selective attention compared to age peers']
+        }
+      },
+
+      grammatical_reasoning: {
+        'below-average': {
+          '18-39': ['May find it harder to follow complex written instructions', 'Could struggle with understanding logical relationships in text', 'Might have difficulty parsing contracts or legal documents'],
+          '40-64': ['May need to re-read complex sentences more often', 'Could find logical reasoning about verbal statements more challenging', 'Might benefit from simplified written instructions'],
+          '65+':   ['May find it more difficult to parse complex written statements', 'Could struggle with official forms requiring logical comprehension', 'Might need plain-language alternatives for complex documents']
+        },
+        'average': {
+          '18-39': ['Can follow standard written instructions effectively', 'Handles logical reasoning about verbal statements adequately', 'Can understand complex sentences with typical effort'],
+          '40-64': ['Handles verbal reasoning tasks with standard ability', 'Can follow written instructions with typical comprehension', 'Manages logical analysis of statements adequately'],
+          '65+':   ['Can follow standard written instructions effectively', 'Handles verbal reasoning at an expected level', 'Manages logical comprehension for daily needs']
+        },
+        'above-average': {
+          '18-39': ['Excellent verbal reasoning and logical comprehension', 'Strong ability to parse complex statements quickly', 'Well-suited for tasks requiring rapid verbal analysis'],
+          '40-64': ['Maintains strong verbal reasoning skills', 'Can quickly understand complex logical relationships', 'Excels at tasks requiring verbal analytical thinking'],
+          '65+':   ['Maintains excellent verbal reasoning abilities', 'Can quickly comprehend complex statements', 'Strong logical verbal processing compared to age peers']
+        }
+      },
+
+      digit_span: {
+        'below-average': {
+          '18-39': ['May have difficulty remembering phone numbers long enough to dial them', 'Could struggle to follow multi-step verbal instructions', 'Might need to write things down more often during conversations'],
+          '40-64': ['May find it harder to keep track of spoken numbers or codes', 'Could struggle to remember a list of items mentioned in conversation', 'Might miss details in verbal instructions without written backup'],
+          '65+':   ['May have difficulty following sequences of verbal information', 'Could struggle to remember phone numbers or appointment times when told verbally', 'Might benefit from written or visual aids for verbal information']
+        },
+        'average': {
+          '18-39': ['Can remember phone numbers and short sequences with typical effort', 'Handles multi-step verbal instructions adequately', 'Manages to retain verbal information for immediate use'],
+          '40-64': ['Can hold verbal information in mind for routine tasks', 'Handles standard verbal memory demands effectively', 'Manages to follow spoken instructions with typical retention'],
+          '65+':   ['Can remember short sequences of verbal information adequately', 'Handles routine verbal memory demands', 'Manages to follow standard spoken instructions']
+        },
+        'above-average': {
+          '18-39': ['Excellent verbal working memory for numbers and sequences', 'Strong ability to follow complex multi-step instructions', 'Well-suited for tasks requiring rapid verbal information processing'],
+          '40-64': ['Maintains strong verbal memory for numbers and sequences', 'Can follow complex verbal instructions without notes', 'Excels at tasks requiring verbal information retention'],
+          '65+':   ['Maintains excellent verbal working memory', 'Can handle long sequences of verbal information', 'Strong verbal retention compared to age peers']
+        }
+      }
+    };
+
+
+    /* ================================================================
+       14. REPORT ENGINE (Full Implementation)
        ================================================================ */
 
     const ReportEngine = {
@@ -9707,6 +10287,7 @@
         const xScale = (score) => chartLeft + ((score - minScore) / (maxScore - minScore)) * chartWidth;
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Horizontal bar chart of assessment scores">`;
+        svg += `<desc>Horizontal bar chart showing standard scores for ${sorted.length} cognitive tasks. Scores below 87 indicate below average, 88-112 average, above 113 above average.</desc>`;
 
         // Defs for hatching pattern
         svg += `<defs>
@@ -9805,6 +10386,7 @@
         shadePath += ` L ${xScale(ssHigh).toFixed(1)},${(margin.top + ch).toFixed(1)} Z`;
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Bell curve showing score of ${standardScore} for ${this._esc(NormativeData.displayNames[taskId] || taskId)}">`;
+        svg += `<desc>Normal distribution curve with patient score of ${standardScore} marked. Score falls in the ${standardScore <= 87 ? 'below average' : standardScore >= 113 ? 'above average' : 'average'} range.</desc>`;
 
         // Zone backgrounds
         svg += `<rect x="${xScale(minSS)}" y="${margin.top}" width="${xScale(87) - xScale(minSS)}" height="${ch}" fill="${this._colors.belowBg}" />`;
@@ -9874,6 +10456,7 @@
         const xPos = pts.map((_, i) => margin.left + (pts.length > 1 ? i * xStep : cw / 2));
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Trend chart for ${this._esc(NormativeData.displayNames[taskId] || taskId)}">`;
+        svg += `<desc>Score trend over ${pts.length} sessions for ${this._esc(NormativeData.displayNames[taskId] || taskId)}.</desc>`;
 
         // Zone backgrounds
         svg += `<rect x="${margin.left}" y="${yScale(maxSS)}" width="${cw}" height="${yScale(113) - yScale(maxSS)}" fill="${this._colors.aboveBg}" />`;
@@ -9990,6 +10573,7 @@
         const chartHeight = totalRows * (barHeight + 4) + 40;
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Domain grouped bar chart">`;
+        svg += '<desc>Bar chart of cognitive task scores grouped by domain: STM, Reasoning, Verbal, and Concentration.</desc>';
 
         // Defs
         svg += `<defs>
@@ -10081,6 +10665,7 @@
         };
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Questionnaire score bars">`;
+        svg += `<desc>Score bars for ${questionnaireResults.length} administered questionnaires showing scores relative to their maximum.</desc>`;
 
         questionnaireResults.forEach((qr, i) => {
           const y = 20 + i * (barHeight + 12);
@@ -10111,6 +10696,663 @@
 
         svg += '</svg>';
         return svg;
+      },
+
+      // ================================================================
+      //  (f) ENHANCED QUESTIONNAIRE SCORE VISUALIZATION
+      //  Shows severity zones, cutoff markers, subscales
+      // ================================================================
+      renderEnhancedQuestionnaireBar(qr, options) {
+        options = options || {};
+        const width = options.width || 600;
+        const height = 80;
+        const margin = { top: 6, right: 120, bottom: 20, left: 10 };
+        const barAreaWidth = width - margin.left - margin.right;
+        const barHeight = 24;
+        const barY = margin.top + 12;
+
+        const inst = QuestionnaireEngine.getInstrument(qr.instrumentId);
+        if (!inst) return '';
+
+        const maxScore = inst.scoring.max;
+        const score = qr.totalScore || 0;
+        const xScale = (v) => margin.left + (v / maxScore) * barAreaWidth;
+
+        const severityColors = {
+          minimal: '#27AE60', low: '#27AE60', negative: '#27AE60',
+          mild: '#F39C12',
+          moderate: '#E67E22',
+          'moderately-severe': '#E74C3C',
+          high: '#E74C3C', severe: '#C0392B', positive: '#E74C3C'
+        };
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Score bar for ${this._esc(inst.abbreviation)}: ${score}/${maxScore}">`;
+        svg += `<desc>Score of ${score} out of ${maxScore} for ${this._esc(inst.name)}. Severity: ${qr.severity ? qr.severity.label : 'N/A'}.</desc>`;
+
+        // Draw severity zone backgrounds
+        if (inst.cutoffs && inst.cutoffs.length > 0) {
+          for (const cutoff of inst.cutoffs) {
+            const x1 = xScale(cutoff.min);
+            const x2 = xScale(Math.min(cutoff.max + 1, maxScore));
+            const zoneColor = severityColors[cutoff.cssClass] || this._colors.average;
+            svg += `<rect x="${x1}" y="${barY}" width="${x2 - x1}" height="${barHeight}" fill="${zoneColor}" opacity="0.12" />`;
+          }
+
+          // Cutoff markers as vertical dashed lines
+          for (let i = 1; i < inst.cutoffs.length; i++) {
+            const cutVal = inst.cutoffs[i].min;
+            const cx = xScale(cutVal);
+            svg += `<line x1="${cx}" y1="${barY - 4}" x2="${cx}" y2="${barY + barHeight + 4}" stroke="#666" stroke-width="1" stroke-dasharray="3,2" opacity="0.5" />`;
+            svg += `<text x="${cx}" y="${barY + barHeight + 14}" text-anchor="middle" font-size="7" fill="${this._colors.textLight}">${cutVal}</text>`;
+          }
+        }
+
+        // Background outline
+        svg += `<rect x="${margin.left}" y="${barY}" width="${barAreaWidth}" height="${barHeight}" rx="3" fill="none" stroke="${this._colors.text}" stroke-width="0.5" opacity="0.2" />`;
+
+        // Patient score marker (prominent)
+        const scoreX = xScale(score);
+        const sevClass = qr.severity ? qr.severity.cssClass : 'minimal';
+        const markerColor = severityColors[sevClass] || this._colors.average;
+
+        // Filled bar up to score
+        svg += `<rect x="${margin.left}" y="${barY}" width="${Math.max(scoreX - margin.left, 2)}" height="${barHeight}" rx="3" fill="${markerColor}" opacity="0.65" />`;
+
+        // Score marker line
+        svg += `<line x1="${scoreX}" y1="${barY - 6}" x2="${scoreX}" y2="${barY + barHeight + 6}" stroke="${markerColor}" stroke-width="2.5" />`;
+        svg += `<circle cx="${scoreX}" cy="${barY + barHeight / 2}" r="4" fill="${markerColor}" stroke="white" stroke-width="1.5" />`;
+
+        // Score text
+        svg += `<text x="${margin.left + barAreaWidth + 8}" y="${barY + 10}" font-size="11" font-weight="700" fill="${markerColor}">${score}/${maxScore}</text>`;
+        const sevLabel = qr.severity ? qr.severity.label : '';
+        svg += `<text x="${margin.left + barAreaWidth + 8}" y="${barY + 22}" font-size="8" fill="${this._colors.textLight}">${this._esc(sevLabel)}</text>`;
+
+        // Scale endpoints
+        svg += `<text x="${margin.left}" y="${barY + barHeight + 14}" font-size="7" fill="${this._colors.textLight}">0</text>`;
+        svg += `<text x="${margin.left + barAreaWidth}" y="${barY + barHeight + 14}" text-anchor="end" font-size="7" fill="${this._colors.textLight}">${maxScore}</text>`;
+
+        svg += '</svg>';
+        return svg;
+      },
+
+      /**
+       * Render subscale breakdown for a questionnaire result.
+       */
+      renderSubscaleBreakdown(qr) {
+        if (!qr.subscales || Object.keys(qr.subscales).length === 0) return '';
+
+        let html = '<div style="margin-top:var(--space-2);">';
+        html += '<div style="font-size:0.75rem; font-weight:700; color:var(--color-text-secondary); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:var(--space-1);">Subscales</div>';
+        html += '<table class="score-table" style="font-size:0.8rem;"><thead><tr><th>Subscale</th><th>Score</th><th>Detail</th></tr></thead><tbody>';
+
+        for (const [name, data] of Object.entries(qr.subscales)) {
+          const scoreVal = typeof data === 'object' ? (data.score !== undefined ? data.score : data.mean || '-') : data;
+          const detail = typeof data === 'object' ? (data.endorsedItems !== undefined ? data.endorsedItems + '/' + data.totalItems + ' endorsed' : (data.average !== undefined ? 'avg: ' + data.average : '')) : '';
+          html += `<tr><td>${this._esc(name)}</td><td style="font-weight:600;">${scoreVal}</td><td style="font-size:0.75rem;color:var(--color-text-secondary);">${this._esc(detail)}</td></tr>`;
+        }
+
+        html += '</tbody></table></div>';
+        return html;
+      },
+
+      // ================================================================
+      //  (g) MULTI-SESSION HEATMAP
+      // ================================================================
+      renderHeatmap(patientId) {
+        const sessions = DataLayer.getPatientSessions(patientId);
+        const history = DataLayer.getPatientTaskHistory(patientId);
+
+        // Only render when 3+ sessions exist
+        if (sessions.length < 3) return '';
+
+        // Get unique task IDs from history
+        const taskIds = Object.keys(history);
+        if (taskIds.length === 0) return '';
+
+        // Sort sessions by date
+        const sortedSessions = [...sessions]
+          .filter(s => (s.taskResults || []).length > 0)
+          .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        if (sortedSessions.length < 3) return '';
+
+        // Group tasks by domain
+        const domainOrder = ['STM', 'Reasoning', 'Verbal', 'Concentration'];
+        const tasksByDomain = {};
+        for (const taskId of taskIds) {
+          const domain = NormativeData.taskDomains[taskId] || 'Other';
+          if (!tasksByDomain[domain]) tasksByDomain[domain] = [];
+          tasksByDomain[domain].push(taskId);
+        }
+
+        // Build session index: sessionId -> column index
+        const sessionIndex = {};
+        sortedSessions.forEach((s, i) => { sessionIndex[s.id] = i; });
+
+        // Build score matrix: taskId -> [ss per session or null]
+        const matrix = {};
+        for (const taskId of taskIds) {
+          matrix[taskId] = new Array(sortedSessions.length).fill(null);
+          for (const entry of history[taskId]) {
+            const colIdx = sessionIndex[entry.sessionId];
+            if (colIdx !== undefined) {
+              matrix[taskId][colIdx] = entry.standardScore;
+            }
+          }
+        }
+
+        let html = '<div class="report-section">';
+        html += '<h2 class="report-section__title">Multi-Session Heatmap</h2>';
+        html += '<div class="heatmap-container">';
+        html += '<table class="heatmap-table">';
+
+        // Header row
+        html += '<thead><tr><th>Task</th>';
+        for (const s of sortedSessions) {
+          const d = new Date(s.date);
+          html += '<th>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + String(d.getFullYear()).slice(2) + '</th>';
+        }
+        html += '</tr></thead><tbody>';
+
+        // Rows grouped by domain
+        for (const domain of domainOrder) {
+          const tasks = tasksByDomain[domain];
+          if (!tasks || tasks.length === 0) continue;
+
+          // Domain header row
+          html += '<tr><td colspan="' + (sortedSessions.length + 1) + '" class="heatmap-domain-header">' + this._esc(domain) + '</td></tr>';
+
+          for (const taskId of tasks) {
+            const name = NormativeData.displayNames[taskId] || taskId;
+            html += '<tr><td>' + this._esc(name) + '</td>';
+
+            for (let i = 0; i < sortedSessions.length; i++) {
+              const ss = matrix[taskId][i];
+              if (ss === null) {
+                html += '<td><span class="heatmap-cell heatmap-cell--na">--</span></td>';
+              } else {
+                let cellClass = 'heatmap-cell--average';
+                if (ss <= 87) cellClass = 'heatmap-cell--below';
+                else if (ss >= 113) cellClass = 'heatmap-cell--above';
+                html += '<td><span class="heatmap-cell ' + cellClass + '">' + ss + '</span></td>';
+              }
+            }
+
+            html += '</tr>';
+          }
+        }
+
+        // Other domain tasks not in the standard order
+        const otherTasks = taskIds.filter(id => !domainOrder.includes(NormativeData.taskDomains[id] || 'Other'));
+        if (otherTasks.length > 0) {
+          html += '<tr><td colspan="' + (sortedSessions.length + 1) + '" class="heatmap-domain-header">Other</td></tr>';
+          for (const taskId of otherTasks) {
+            const name = NormativeData.displayNames[taskId] || taskId;
+            html += '<tr><td>' + this._esc(name) + '</td>';
+            for (let i = 0; i < sortedSessions.length; i++) {
+              const ss = matrix[taskId][i];
+              if (ss === null) {
+                html += '<td><span class="heatmap-cell heatmap-cell--na">--</span></td>';
+              } else {
+                let cellClass = 'heatmap-cell--average';
+                if (ss <= 87) cellClass = 'heatmap-cell--below';
+                else if (ss >= 113) cellClass = 'heatmap-cell--above';
+                html += '<td><span class="heatmap-cell ' + cellClass + '">' + ss + '</span></td>';
+              }
+            }
+            html += '</tr>';
+          }
+        }
+
+        html += '</tbody></table></div>';
+
+        // Legend
+        html += '<div style="display:flex;gap:var(--space-4);font-size:0.75rem;color:var(--color-text-secondary);margin-top:var(--space-2);flex-wrap:wrap;">';
+        html += '<span><span class="heatmap-cell heatmap-cell--below" style="padding:1px 6px;">SS</span> Below Average (SS &le; 87)</span>';
+        html += '<span><span class="heatmap-cell heatmap-cell--average" style="padding:1px 6px;">SS</span> Average (88-112)</span>';
+        html += '<span><span class="heatmap-cell heatmap-cell--above" style="padding:1px 6px;">SS</span> Above Average (SS &ge; 113)</span>';
+        html += '</div>';
+
+        html += '</div>';
+        return html;
+      },
+
+      // ================================================================
+      //  (h) PROTOCOL-SPECIFIC REPORT SUMMARIES
+      // ================================================================
+
+      /**
+       * Generate protocol-specific summary section.
+       * @param {object} session - session object from DataLayer
+       * @param {object} patient - patient object
+       * @returns {string} HTML
+       */
+      renderProtocolSummary(session, patient) {
+        if (!session.protocolId) return '';
+
+        const protocol = ProtocolManager.getProtocol(session.protocolId);
+        if (!protocol || !protocol.classification) return '';
+
+        const type = protocol.classification;
+
+        if (type === 'dementia-assessment') return this._renderDementiaSummary(session, patient, protocol);
+        if (type === 'adhd') return this._renderADHDSummary(session, patient, protocol);
+        if (type === 'concussion') return this._renderConcussionSummary(session, patient, protocol);
+        if (type === 'dementia-screener') return this._renderDementiaScreenerSummary(session, patient, protocol);
+
+        return '';
+      },
+
+      _renderDementiaSummary(session, patient, protocol) {
+        const taskResults = session.taskResults || [];
+        const qResults = session.questionnaireResults || [];
+
+        // Map tasks to DSM-5 domains
+        const domainMap = {
+          number_ladder: 'Complex Attention / Working Memory',
+          paired_associates: 'Learning and Memory',
+          feature_match: 'Perceptual-Motor',
+          rotations: 'Perceptual-Motor',
+          digit_span: 'Complex Attention',
+          double_trouble: 'Executive Function'
+        };
+
+        const domainScores = {};
+        for (const tr of taskResults) {
+          const domain = domainMap[tr.taskId] || NormativeData.taskDomains[tr.taskId];
+          if (!domain) continue;
+          if (!domainScores[domain]) domainScores[domain] = [];
+          if (tr.standardScore !== null && tr.standardScore !== undefined) {
+            domainScores[domain].push(tr.standardScore);
+          }
+        }
+
+        // Count impaired domains
+        let belowAvgDomains = 0;
+        const domainDetails = [];
+        for (const [domain, scores] of Object.entries(domainScores)) {
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+          const belowAvg = avg <= 87;
+          if (belowAvg) belowAvgDomains++;
+          domainDetails.push({ domain, average: Math.round(avg), belowAverage: belowAvg });
+        }
+
+        // IADL score
+        const iadlResult = qResults.find(q => q.instrumentId === 'iadl');
+        const iadlScore = iadlResult ? iadlResult.totalScore : null;
+
+        // Classify
+        let classLabel, classColor, severity;
+        if (belowAvgDomains >= 2 && iadlScore !== null && iadlScore <= 6) {
+          classLabel = 'Possible Major Neurocognitive Disorder';
+          classColor = 'var(--color-below-average)';
+          severity = 'major-ncd';
+        } else if (belowAvgDomains >= 1 && (iadlScore === null || (iadlScore >= 7 && iadlScore <= 8))) {
+          classLabel = 'Possible Mild Neurocognitive Disorder';
+          classColor = '#F39C12';
+          severity = 'mild-ncd';
+        } else {
+          classLabel = 'No Cognitive Impairment Detected';
+          classColor = 'var(--color-above-average)';
+          severity = 'no-impairment';
+        }
+
+        let html = '<div class="protocol-summary">';
+        html += '<h2 class="protocol-summary__heading">Cognitive Assessment &mdash; DSM-5 Classification</h2>';
+
+        // Classification result
+        html += '<div class="protocol-summary__classification" style="background:var(--color-bg);color:' + classColor + ';">' + this._esc(classLabel) + '</div>';
+
+        // Domain details
+        html += '<div class="protocol-summary__detail-grid">';
+        for (const dd of domainDetails) {
+          const borderColor = dd.belowAverage ? 'var(--color-below-average)' : 'var(--color-above-average)';
+          const icon = dd.belowAverage ? '&#9888;' : '&#10003;';
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:' + borderColor + ';">';
+          html += '<div class="protocol-summary__detail-label">' + icon + ' ' + this._esc(dd.domain) + '</div>';
+          html += '<div class="protocol-summary__detail-value">SS: ' + dd.average + ' &mdash; ' + (dd.belowAverage ? 'Impaired' : 'Within Normal Limits') + '</div>';
+          html += '</div>';
+        }
+
+        // IADL functional status
+        if (iadlScore !== null) {
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:var(--color-accent);">';
+          html += '<div class="protocol-summary__detail-label">IADL Functional Status</div>';
+          html += '<div class="protocol-summary__detail-value">' + iadlScore + ' / 8' + (iadlScore <= 6 ? ' (Functional Impairment)' : ' (Functional)') + '</div>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        // Questionnaire comorbidity context
+        const phq9 = qResults.find(q => q.instrumentId === 'phq9');
+        const gad7 = qResults.find(q => q.instrumentId === 'gad7');
+        if (phq9 || gad7) {
+          html += '<div style="margin:var(--space-4) 0;">';
+          html += '<div style="font-size:0.85rem; font-weight:700; margin-bottom:var(--space-2);">Comorbidity Context</div>';
+          html += '<div class="protocol-summary__detail-grid">';
+          if (phq9) {
+            html += '<div class="protocol-summary__detail-card" style="border-left-color:#8E44AD;">';
+            html += '<div class="protocol-summary__detail-label">PHQ-9 Depression</div>';
+            html += '<div class="protocol-summary__detail-value">' + phq9.totalScore + ' / 27 &mdash; ' + (phq9.severity ? phq9.severity.label : 'N/A') + '</div>';
+            html += '</div>';
+          }
+          if (gad7) {
+            html += '<div class="protocol-summary__detail-card" style="border-left-color:#E67E22;">';
+            html += '<div class="protocol-summary__detail-label">GAD-7 Anxiety</div>';
+            html += '<div class="protocol-summary__detail-value">' + gad7.totalScore + ' / 21 &mdash; ' + (gad7.severity ? gad7.severity.label : 'N/A') + '</div>';
+            html += '</div>';
+          }
+          html += '</div></div>';
+        }
+
+        // Clinical caveat
+        html += this._renderClinicalCaveat('This classification is algorithmically derived from cognitive test performance and functional assessment. It should be confirmed through comprehensive clinical evaluation including medical history, neurological examination, and additional diagnostic procedures.');
+
+        html += '</div>';
+        return html;
+      },
+
+      _renderADHDSummary(session, patient, protocol) {
+        const taskResults = session.taskResults || [];
+        const qResults = session.questionnaireResults || [];
+
+        // Build 14-marker table
+        const markerDefs = {
+          spatial_span: [
+            { marker: 'Working Memory Span', domain: 'STM' }
+          ],
+          token_search: [
+            { marker: 'Self-Ordered Search Efficiency', domain: 'STM' },
+            { marker: 'Revisit Errors', domain: 'STM' }
+          ],
+          feature_match: [
+            { marker: 'Processing Speed', domain: 'Concentration' },
+            { marker: 'Sustained Attention', domain: 'Concentration' }
+          ],
+          double_trouble: [
+            { marker: 'Response Inhibition', domain: 'Verbal' },
+            { marker: 'Interference Control', domain: 'Verbal' },
+            { marker: 'Reaction Time Variability', domain: 'Verbal' }
+          ],
+          spatial_planning: [
+            { marker: 'Planning Accuracy', domain: 'Reasoning' },
+            { marker: 'Planning Efficiency', domain: 'Reasoning' },
+            { marker: 'Impulsive Moves', domain: 'Reasoning' }
+          ]
+        };
+
+        // Additional derived markers
+        const allMarkerDefs = {
+          ...markerDefs,
+          _derived: [
+            { marker: 'Working Memory Index', domain: 'STM' },
+            { marker: 'Attention Composite', domain: 'Concentration' },
+            { marker: 'Executive Function Index', domain: 'Reasoning' },
+            { marker: 'Cognitive Variability', domain: 'Overall' }
+          ]
+        };
+
+        const markers = [];
+        for (const tr of taskResults) {
+          const defs = markerDefs[tr.taskId] || [];
+          for (const def of defs) {
+            const ss = tr.standardScore;
+            let status = 'Not Met';
+            let statusClass = 'marker-status--not-met';
+            if (ss !== null && ss <= 80) {
+              status = 'Met';
+              statusClass = 'marker-status--met';
+            } else if (ss !== null && ss <= 87) {
+              status = 'Partially Met';
+              statusClass = 'marker-status--partial';
+            }
+            markers.push({
+              name: def.marker,
+              domain: def.domain,
+              status: status,
+              statusClass: statusClass,
+              taskId: tr.taskId,
+              ss: ss
+            });
+          }
+        }
+
+        // Derived markers based on composites
+        const taskScoresForDerived = taskResults.map(tr => ({ taskId: tr.taskId, standardScore: tr.standardScore }));
+        const stmComp = ScoringEngine.computeDomainComposite('STM', taskScoresForDerived);
+        const concComp = ScoringEngine.computeDomainComposite('Concentration', taskScoresForDerived);
+        const reasonComp = ScoringEngine.computeDomainComposite('Reasoning', taskScoresForDerived);
+
+        const derivedMarkers = [
+          { name: 'Working Memory Index', domain: 'STM', ss: stmComp && !stmComp.insufficient ? stmComp.standardScore : null },
+          { name: 'Attention Composite', domain: 'Concentration', ss: concComp && !concComp.insufficient ? concComp.standardScore : null },
+          { name: 'Executive Function Index', domain: 'Reasoning', ss: reasonComp && !reasonComp.insufficient ? reasonComp.standardScore : null }
+        ];
+
+        // Variability marker
+        const allSS = taskResults.filter(tr => tr.standardScore !== null).map(tr => tr.standardScore);
+        const ssMean = allSS.length > 0 ? allSS.reduce((a, b) => a + b, 0) / allSS.length : null;
+        const ssSD = allSS.length > 1 ? Math.sqrt(allSS.reduce((sum, ss) => sum + Math.pow(ss - ssMean, 2), 0) / (allSS.length - 1)) : null;
+        derivedMarkers.push({
+          name: 'Cognitive Variability',
+          domain: 'Overall',
+          ss: ssSD !== null ? Math.round(100 - ssSD) : null // Higher SD = lower "score"
+        });
+
+        for (const dm of derivedMarkers) {
+          let status = 'Not Met', statusClass = 'marker-status--not-met';
+          if (dm.ss !== null && dm.ss <= 80) { status = 'Met'; statusClass = 'marker-status--met'; }
+          else if (dm.ss !== null && dm.ss <= 87) { status = 'Partially Met'; statusClass = 'marker-status--partial'; }
+          else if (dm.ss === null) { status = 'N/A'; statusClass = ''; }
+          markers.push({ name: dm.name, domain: dm.domain, status, statusClass, ss: dm.ss });
+        }
+
+        const metCount = markers.filter(m => m.status === 'Met').length;
+        const partialCount = markers.filter(m => m.status === 'Partially Met').length;
+
+        // Overall classification
+        const totalConcern = metCount + (partialCount * 0.5);
+        let classLabel, classColor;
+        if (totalConcern >= 3) {
+          classLabel = 'Cognitive profile consistent with ADHD';
+          classColor = '#F39C12';
+        } else if (totalConcern >= 1) {
+          classLabel = 'Some cognitive markers of concern';
+          classColor = '#E67E22';
+        } else {
+          classLabel = 'No significant cognitive markers of ADHD';
+          classColor = 'var(--color-above-average)';
+        }
+
+        let html = '<div class="protocol-summary">';
+        html += '<h2 class="protocol-summary__heading">ADHD Cognitive Marker Analysis</h2>';
+        html += '<div class="protocol-summary__classification" style="background:var(--color-bg);color:' + classColor + ';">' + this._esc(classLabel) + '</div>';
+        html += '<div style="text-align:center;font-size:0.9rem;margin-bottom:var(--space-4);color:var(--color-text-secondary);">' + metCount + ' of ' + markers.length + ' cognitive markers present (' + partialCount + ' partially met)</div>';
+
+        // Marker table
+        html += '<table class="marker-table">';
+        html += '<thead><tr><th>Marker</th><th>Domain</th><th>Status</th></tr></thead><tbody>';
+        for (const m of markers) {
+          html += '<tr><td>' + this._esc(m.name) + '</td><td>' + this._esc(m.domain) + '</td><td class="' + m.statusClass + '">' + m.status + '</td></tr>';
+        }
+        html += '</tbody></table>';
+
+        // Questionnaire integration
+        const asrs = qResults.find(q => q.instrumentId === 'asrs');
+        const swan = qResults.find(q => q.instrumentId === 'swan');
+        const behavioralQ = asrs || swan;
+        if (behavioralQ) {
+          const instQ = QuestionnaireEngine.getInstrument(behavioralQ.instrumentId);
+          const qLabel = instQ ? instQ.abbreviation : behavioralQ.instrumentId;
+          html += '<div style="margin:var(--space-4) 0;">';
+          html += '<div style="font-size:0.85rem; font-weight:700; margin-bottom:var(--space-2);">Behavioral Questionnaire: ' + this._esc(qLabel) + '</div>';
+          html += '<div class="protocol-summary__detail-grid">';
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:#2980B9;">';
+          html += '<div class="protocol-summary__detail-label">Total Score</div>';
+          html += '<div class="protocol-summary__detail-value">' + behavioralQ.totalScore + ' / ' + (instQ ? instQ.scoring.max : '?') + '</div>';
+          html += '</div>';
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:#2980B9;">';
+          html += '<div class="protocol-summary__detail-label">Severity</div>';
+          html += '<div class="protocol-summary__detail-value">' + (behavioralQ.severity ? behavioralQ.severity.label : 'N/A') + '</div>';
+          html += '</div>';
+          html += '</div></div>';
+        }
+
+        // Clinical caveat
+        html += this._renderClinicalCaveat('This cognitive marker analysis is designed to identify patterns consistent with ADHD but is not diagnostic. Results should be interpreted alongside clinical interview, developmental history, behavioral observation, and standardized rating scales. ADHD diagnosis requires evidence of symptoms across multiple settings.');
+
+        html += '</div>';
+        return html;
+      },
+
+      _renderConcussionSummary(session, patient, protocol) {
+        const taskResults = session.taskResults || [];
+        const qResults = session.questionnaireResults || [];
+
+        let totalSS = 0, count = 0;
+        const attentionTasks = [];
+        const memoryTasks = [];
+
+        for (const tr of taskResults) {
+          if (tr.standardScore !== null) {
+            totalSS += tr.standardScore;
+            count++;
+            const domain = NormativeData.taskDomains[tr.taskId];
+            if (domain === 'Concentration' || domain === 'Verbal') {
+              attentionTasks.push(tr);
+            } else if (domain === 'STM') {
+              memoryTasks.push(tr);
+            }
+          }
+        }
+
+        const avgSS = count > 0 ? Math.round(totalSS / count) : null;
+        const rpqResult = qResults.find(q => q.instrumentId === 'rpq');
+
+        const classLabel = avgSS !== null && avgSS <= 87
+          ? 'Cognitive deficits detected'
+          : 'Cognitive performance within normal limits';
+        const classColor = avgSS !== null && avgSS <= 87 ? 'var(--color-below-average)' : 'var(--color-above-average)';
+
+        let html = '<div class="protocol-summary">';
+        html += '<h2 class="protocol-summary__heading">Post-Concussion Cognitive Assessment</h2>';
+        html += '<div class="protocol-summary__classification" style="background:var(--color-bg);color:' + classColor + ';">' + this._esc(classLabel) + '</div>';
+
+        // Focus areas
+        html += '<div class="protocol-summary__detail-grid">';
+
+        // Attention summary
+        if (attentionTasks.length > 0) {
+          const attAvg = Math.round(attentionTasks.reduce((s, t) => s + t.standardScore, 0) / attentionTasks.length);
+          const attColor = attAvg <= 87 ? 'var(--color-below-average)' : 'var(--color-above-average)';
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:' + attColor + ';">';
+          html += '<div class="protocol-summary__detail-label">Attention / Processing Speed</div>';
+          html += '<div class="protocol-summary__detail-value">Average SS: ' + attAvg + '</div>';
+          html += '</div>';
+        }
+
+        // Memory summary
+        if (memoryTasks.length > 0) {
+          const memAvg = Math.round(memoryTasks.reduce((s, t) => s + t.standardScore, 0) / memoryTasks.length);
+          const memColor = memAvg <= 87 ? 'var(--color-below-average)' : 'var(--color-above-average)';
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:' + memColor + ';">';
+          html += '<div class="protocol-summary__detail-label">Working Memory</div>';
+          html += '<div class="protocol-summary__detail-value">Average SS: ' + memAvg + '</div>';
+          html += '</div>';
+        }
+
+        // RPQ symptom burden
+        if (rpqResult) {
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:#16A085;">';
+          html += '<div class="protocol-summary__detail-label">RPQ Symptom Burden</div>';
+          html += '<div class="protocol-summary__detail-value">' + rpqResult.totalScore + ' / 64 &mdash; ' + (rpqResult.severity ? rpqResult.severity.label : 'N/A') + '</div>';
+          html += '</div>';
+        }
+
+        // Baseline comparison hint
+        const previousSessions = DataLayer.getPatientSessions(patient.id);
+        const prevProtocolSessions = previousSessions.filter(s => s.id !== session.id && s.protocolId === 'concussion-protocol' && (s.taskResults || []).length > 0);
+        if (prevProtocolSessions.length > 0) {
+          const baselineSession = prevProtocolSessions[0];
+          const baselineTasks = baselineSession.taskResults || [];
+          let baselineSS = 0, baselineN = 0;
+          for (const bt of baselineTasks) {
+            if (bt.standardScore !== null) { baselineSS += bt.standardScore; baselineN++; }
+          }
+          const baselineAvg = baselineN > 0 ? Math.round(baselineSS / baselineN) : null;
+          if (baselineAvg !== null && avgSS !== null) {
+            const diff = avgSS - baselineAvg;
+            const diffLabel = diff > 0 ? '+' + diff : String(diff);
+            html += '<div class="protocol-summary__detail-card" style="border-left-color:var(--color-accent);">';
+            html += '<div class="protocol-summary__detail-label">Baseline Comparison</div>';
+            html += '<div class="protocol-summary__detail-value">Change: ' + diffLabel + ' SS (' + new Date(baselineSession.date).toLocaleDateString() + ' baseline)</div>';
+            html += '</div>';
+          }
+        } else {
+          html += '<div class="protocol-summary__detail-card" style="border-left-color:var(--color-text-secondary);">';
+          html += '<div class="protocol-summary__detail-label">Baseline Comparison</div>';
+          html += '<div class="protocol-summary__detail-value" style="font-style:italic;color:var(--color-text-secondary);">No prior baseline available</div>';
+          html += '</div>';
+        }
+
+        html += '</div>';
+
+        // Clinical caveat
+        html += this._renderClinicalCaveat('This assessment evaluates cognitive domains most commonly affected by concussion. Results should be interpreted in the context of injury history, symptom timeline, and clinical presentation. Cognitive deficits may be influenced by pain, sleep disruption, medication, or co-occurring conditions.');
+
+        html += '</div>';
+        return html;
+      },
+
+      _renderDementiaScreenerSummary(session, patient, protocol) {
+        const taskResults = session.taskResults || [];
+        let anyBelowAvg = false;
+
+        for (const tr of taskResults) {
+          if (tr.standardScore !== null && tr.standardScore <= 87) anyBelowAvg = true;
+        }
+
+        const classLabel = anyBelowAvg
+          ? 'Signs of impairment detected \u2014 full assessment recommended'
+          : 'No signs of impairment detected on screening tasks';
+        const classColor = anyBelowAvg ? 'var(--color-below-average)' : 'var(--color-above-average)';
+
+        let html = '<div class="protocol-summary">';
+        html += '<h2 class="protocol-summary__heading">Dementia Screening Result</h2>';
+        html += '<div class="protocol-summary__classification" style="background:var(--color-bg);color:' + classColor + ';font-size:1.05rem;">' + classLabel + '</div>';
+
+        if (anyBelowAvg) {
+          html += '<div style="text-align:center;font-size:0.9rem;color:var(--color-text-secondary);margin-bottom:var(--space-4);">One or more screening tasks fell below average. A comprehensive Dementia Assessment is recommended to evaluate cognitive status across multiple domains.</div>';
+        }
+
+        html += this._renderClinicalCaveat('Screening results are preliminary. A below-average screening does not confirm cognitive impairment. False positives may occur due to fatigue, anxiety, unfamiliarity with technology, or other factors. Follow up with comprehensive evaluation as indicated.');
+
+        html += '</div>';
+        return html;
+      },
+
+      /**
+       * Render the standard clinical caveat box.
+       */
+      _renderClinicalCaveat(text) {
+        return '<div class="clinical-caveat"><span class="clinical-caveat__icon">&#9888;</span><div>' + this._esc(text) + '</div></div>';
+      },
+
+      /**
+       * Get everyday activity examples for a task + classification + age.
+       */
+      _getActivityExamples(taskId, classification, age) {
+        const taskExamples = EverydayActivityExamples[taskId];
+        if (!taskExamples) return [];
+
+        const classExamples = taskExamples[classification];
+        if (!classExamples) return [];
+
+        let ageRange = '18-39';
+        if (age >= 65) ageRange = '65+';
+        else if (age >= 40) ageRange = '40-64';
+
+        return classExamples[ageRange] || classExamples['18-39'] || [];
       },
 
       // ================================================================
@@ -10153,16 +11395,26 @@
 
         let html = '';
 
-        // Print header
+        // Print header with protocol name
+        const protocolName = session.protocolName || session.protocolId || '';
         html += `<div class="print-header" id="report-print-header-content">
-          ${this._esc(patient.name)} &mdash; Assessment: ${new Date(session.date).toLocaleDateString()}
+          ${this._esc(patient.name)} &mdash; Assessment: ${new Date(session.date).toLocaleDateString()}${protocolName ? ' &mdash; ' + this._esc(protocolName) : ''}
         </div>`;
+
+        // Normative data caveat
+        html += '<div class="normative-caveat">Normative comparisons use synthetic data modeled on published cognitive aging research (Hampshire et al., 2012). Scores should not be used as sole basis for clinical diagnosis.</div>';
+
+        // --- Protocol-Specific Summary (if protocol session) ---
+        html += this.renderProtocolSummary(session, patient);
 
         // --- Section 1: Summary Bar Chart ---
         html += '<div class="report-section">';
         html += '<h2 class="report-section__title">Score Summary</h2>';
         html += '<div class="chart-container">' + this.renderHorizontalBarChart(taskScores) + '</div>';
         html += '</div>';
+
+        // --- Multi-Session Heatmap (3+ sessions) ---
+        html += this.renderHeatmap(patientId);
 
         // --- Section 2: Domain Grouped Bars ---
         html += '<div class="report-section">';
@@ -10194,7 +11446,7 @@
         html += '</div>';
         html += '</div>';
 
-        // --- Section 3: Individual Task Details ---
+        // --- Section 3: Individual Task Details with Everyday Activity Examples ---
         html += '<div class="report-section">';
         html += '<h2 class="report-section__title">Individual Task Results</h2>';
 
@@ -10235,6 +11487,20 @@
             </div>
           </div>`;
 
+          // Everyday activity examples
+          if (tr.classification && age !== null) {
+            const examples = this._getActivityExamples(tr.taskId, tr.classification, age);
+            if (examples.length > 0) {
+              html += '<div class="activity-examples">';
+              html += '<div class="activity-examples__title">Everyday Relevance</div>';
+              html += '<ul class="activity-examples__list">';
+              for (const ex of examples) {
+                html += '<li>' + this._esc(ex) + '</li>';
+              }
+              html += '</ul></div>';
+            }
+          }
+
           // Bell curve
           if (ss !== null) {
             html += '<div class="chart-container">' + this.renderBellCurve(ss, tr.taskId) + '</div>';
@@ -10251,11 +11517,40 @@
 
         html += '</div>'; // end section 3
 
-        // --- Section 4: Questionnaire results (if any) ---
+        // --- Section 4: Enhanced Questionnaire Results ---
         if (session.questionnaireResults && session.questionnaireResults.length > 0) {
           html += '<div class="report-section">';
           html += '<h2 class="report-section__title">Questionnaire Results</h2>';
-          html += '<div class="chart-container">' + this.renderQuestionnaireScoreBars(session.questionnaireResults) + '</div>';
+
+          for (const qr of session.questionnaireResults) {
+            const inst = QuestionnaireEngine.getInstrument(qr.instrumentId);
+            const label = inst ? inst.name : qr.instrumentId;
+            const abbrev = inst ? inst.abbreviation : '';
+
+            html += '<div class="q-score-detail">';
+            html += '<div class="q-score-detail__header">' + this._esc(label);
+            if (abbrev) html += ' <span style="font-size:0.8rem;color:var(--color-text-secondary);">(' + this._esc(abbrev) + ')</span>';
+            if (qr.severity) {
+              const sevColors = {
+                minimal: '#27AE60', low: '#27AE60', negative: '#27AE60',
+                mild: '#F39C12', moderate: '#E67E22',
+                'moderately-severe': '#E74C3C', high: '#E74C3C',
+                severe: '#C0392B', positive: '#E74C3C'
+              };
+              const sevColor = sevColors[qr.severity.cssClass] || '#95A5A6';
+              html += ' <span class="q-score-detail__severity" style="background:' + sevColor + '22;color:' + sevColor + ';">' + this._esc(qr.severity.label) + '</span>';
+            }
+            html += '</div>';
+
+            // Enhanced score bar with severity zones
+            html += '<div class="chart-container">' + this.renderEnhancedQuestionnaireBar(qr) + '</div>';
+
+            // Subscale breakdown
+            html += this.renderSubscaleBreakdown(qr);
+
+            html += '</div>';
+          }
+
           html += '</div>';
         }
 
@@ -13034,11 +14329,12 @@
         html += '<div class="questionnaire-item__text">' + this._esc(item.text) + '</div>';
 
         if (useHorizontal) {
-          html += '<div class="questionnaire-likert-h">';
+          html += '<div class="questionnaire-likert-h" role="radiogroup" aria-label="' + this._esc('Response options for question ' + item.id) + '">';
           for (const opt of options) {
             const isSelected = selected === opt.value;
             html += '<div class="questionnaire-likert-h__option">';
             html += '<button class="questionnaire-likert-h__btn' + (isSelected ? ' questionnaire-likert-h__btn--selected' : '') + '" ';
+            html += 'role="radio" aria-checked="' + isSelected + '" ';
             html += 'onclick="QuestionnaireEngine._selectResponse(' + item.id + ', ' + opt.value + ')" ';
             html += 'aria-pressed="' + isSelected + '">';
             html += this._esc(opt.label);
@@ -13047,12 +14343,12 @@
           }
           html += '</div>';
         } else {
-          html += '<div class="questionnaire-likert-v">';
+          html += '<div class="questionnaire-likert-v" role="radiogroup" aria-label="' + this._esc('Response options for question ' + item.id) + '">';
           for (const opt of options) {
             const isSelected = selected === opt.value;
             html += '<div class="questionnaire-likert-v__option' + (isSelected ? ' questionnaire-likert-v__option--selected' : '') + '" ';
             html += 'onclick="QuestionnaireEngine._selectResponse(' + item.id + ', ' + opt.value + ')" ';
-            html += 'role="radio" aria-checked="' + isSelected + '">';
+            html += 'tabindex="0" role="radio" aria-checked="' + isSelected + '" aria-label="' + this._esc(opt.label) + '">';
             html += '<div class="questionnaire-likert-v__radio"><div class="questionnaire-likert-v__radio-dot"></div></div>';
             html += '<div class="questionnaire-likert-v__label">' + this._esc(opt.label) + '</div>';
             html += '</div>';
@@ -13577,12 +14873,13 @@
         const html = ReportEngine.generateReport(patientId, sessionId);
         contentDiv.innerHTML = html;
 
-        // Update print header
+        // Update print header with patient name, date, and protocol
         const patient = DataLayer.getPatient(patientId);
         const session = DataLayer.getSession(sessionId);
         const printHeader = document.getElementById('report-print-header');
         if (printHeader && patient && session) {
-          printHeader.textContent = patient.name + ' \u2014 ' + new Date(session.date).toLocaleDateString();
+          const protoName = session.protocolName || session.protocolId || '';
+          printHeader.textContent = patient.name + ' \u2014 ' + new Date(session.date).toLocaleDateString() + (protoName ? ' \u2014 ' + protoName : '');
         }
 
         if (printBtn) printBtn.style.display = 'inline-flex';
