@@ -809,6 +809,418 @@
       clip: rect(0,0,0,0);
       border: 0;
     }
+
+    /* ----------------------------------------------------------------
+       13. Questionnaire Engine Styles
+       ---------------------------------------------------------------- */
+
+    /* Tab switcher in assessments view */
+    .assessments-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: var(--space-6);
+      border-bottom: 2px solid var(--color-border);
+    }
+    .assessments-tabs__btn {
+      padding: var(--space-3) var(--space-6);
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .assessments-tabs__btn:hover {
+      color: var(--color-text);
+    }
+    .assessments-tabs__btn--active {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+    }
+    .assessments-tab-panel {
+      display: none;
+    }
+    .assessments-tab-panel--active {
+      display: block;
+    }
+
+    /* Questionnaire instrument cards grid */
+    .questionnaire-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+    .questionnaire-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--color-accent);
+      transition: box-shadow 0.2s;
+    }
+    .questionnaire-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .questionnaire-card--depression { border-left-color: #8E44AD; }
+    .questionnaire-card--anxiety { border-left-color: #E67E22; }
+    .questionnaire-card--stress { border-left-color: #D35400; }
+    .questionnaire-card--trauma { border-left-color: #C0392B; }
+    .questionnaire-card--adhd { border-left-color: #2980B9; }
+    .questionnaire-card--brain-injury { border-left-color: #16A085; }
+    .questionnaire-card__name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: var(--space-1);
+    }
+    .questionnaire-card__abbrev {
+      display: inline-block;
+      background: var(--color-bg);
+      color: var(--color-text-secondary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 10px;
+      margin-left: var(--space-2);
+    }
+    .questionnaire-card__category {
+      font-size: 0.75rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-2);
+    }
+    .questionnaire-card__desc {
+      font-size: 0.8rem;
+      color: var(--color-text-secondary);
+      line-height: 1.45;
+      flex: 1;
+    }
+    .questionnaire-card__meta {
+      font-size: 0.72rem;
+      color: var(--color-text-secondary);
+      margin-top: var(--space-2);
+    }
+    .questionnaire-card__actions {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    /* Questionnaire rendering — container */
+    .questionnaire-container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .questionnaire-header {
+      text-align: center;
+      margin-bottom: var(--space-6);
+    }
+    .questionnaire-header__title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .questionnaire-header__instruction {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      margin-top: var(--space-2);
+      line-height: 1.5;
+    }
+
+    /* Progress bar */
+    .questionnaire-progress {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    .questionnaire-progress__bar {
+      flex: 1;
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .questionnaire-progress__fill {
+      height: 100%;
+      background: var(--color-accent);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    .questionnaire-progress__text {
+      font-size: 0.8rem;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Questionnaire items */
+    .questionnaire-item {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+    .questionnaire-item__number {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      margin-bottom: var(--space-1);
+    }
+    .questionnaire-item__text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-text);
+      margin-bottom: var(--space-4);
+      line-height: 1.5;
+    }
+
+    /* Likert horizontal (<=4 options) */
+    .questionnaire-likert-h {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .questionnaire-likert-h__option {
+      flex: 1;
+      min-width: 100px;
+    }
+    .questionnaire-likert-h__btn {
+      display: block;
+      width: 100%;
+      min-height: var(--touch-min);
+      padding: var(--space-2) var(--space-3);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.85rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      line-height: 1.35;
+    }
+    .questionnaire-likert-h__btn:hover {
+      border-color: var(--color-accent);
+      background: rgba(41, 128, 185, 0.04);
+    }
+    .questionnaire-likert-h__btn--selected {
+      border-color: var(--color-accent);
+      background: rgba(41, 128, 185, 0.12);
+      font-weight: 600;
+    }
+
+    /* Likert vertical (5+ options) */
+    .questionnaire-likert-v {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .questionnaire-likert-v__option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      min-height: var(--touch-min);
+    }
+    .questionnaire-likert-v__option:hover {
+      border-color: var(--color-accent);
+      background: rgba(41, 128, 185, 0.04);
+    }
+    .questionnaire-likert-v__option--selected {
+      border-color: var(--color-accent);
+      background: rgba(41, 128, 185, 0.12);
+    }
+    .questionnaire-likert-v__radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+    .questionnaire-likert-v__option--selected .questionnaire-likert-v__radio {
+      border-color: var(--color-accent);
+    }
+    .questionnaire-likert-v__radio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .questionnaire-likert-v__option--selected .questionnaire-likert-v__radio-dot {
+      opacity: 1;
+    }
+    .questionnaire-likert-v__label {
+      font-size: 0.9rem;
+      color: var(--color-text);
+      line-height: 1.35;
+    }
+
+    /* Running total (clinician mode) */
+    .questionnaire-running-total {
+      position: sticky;
+      top: 0;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: var(--space-2) var(--space-4);
+      margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-4);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Questionnaire nav buttons */
+    .questionnaire-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--space-6);
+      gap: var(--space-3);
+    }
+    .questionnaire-nav__btn {
+      min-height: var(--touch-min);
+      padding: var(--space-2) var(--space-6);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .questionnaire-nav__btn:hover {
+      border-color: var(--color-accent);
+    }
+    .questionnaire-nav__btn--primary {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: white;
+    }
+    .questionnaire-nav__btn--primary:hover {
+      background: #2471a3;
+      border-color: #2471a3;
+    }
+    .questionnaire-nav__btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Completion / results */
+    .questionnaire-complete {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+    }
+    .questionnaire-complete__icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-4);
+    }
+    .questionnaire-complete__title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+    }
+    .questionnaire-complete__subtitle {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+    }
+
+    /* Clinician results table */
+    .questionnaire-results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--space-4) 0;
+      font-size: 0.85rem;
+    }
+    .questionnaire-results-table th,
+    .questionnaire-results-table td {
+      padding: var(--space-2) var(--space-3);
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .questionnaire-results-table th {
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-secondary);
+    }
+
+    /* Severity badge */
+    .questionnaire-severity {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .questionnaire-severity--minimal { background: #d5f5e3; color: #1e8449; }
+    .questionnaire-severity--low { background: #d5f5e3; color: #1e8449; }
+    .questionnaire-severity--mild { background: #fef9e7; color: #b7950b; }
+    .questionnaire-severity--moderate { background: #fdebd0; color: #ca6f1e; }
+    .questionnaire-severity--moderately-severe { background: #fadbd8; color: #c0392b; }
+    .questionnaire-severity--high { background: #fadbd8; color: #c0392b; }
+    .questionnaire-severity--severe { background: #f2d7d5; color: #922b21; }
+    .questionnaire-severity--positive { background: #fadbd8; color: #c0392b; }
+    .questionnaire-severity--negative { background: #d5f5e3; color: #1e8449; }
+
+    /* Patient mode: larger text */
+    .questionnaire-container--patient .questionnaire-item__text {
+      font-size: 1.15rem;
+    }
+    .questionnaire-container--patient .questionnaire-likert-h__btn {
+      font-size: 0.95rem;
+      min-height: 52px;
+    }
+    .questionnaire-container--patient .questionnaire-likert-v__option {
+      min-height: 52px;
+    }
+    .questionnaire-container--patient .questionnaire-likert-v__label {
+      font-size: 1rem;
+    }
+
+    /* Clinician mode: denser */
+    .questionnaire-container--clinician .questionnaire-item {
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .questionnaire-container--clinician .questionnaire-item__text {
+      font-size: 0.9rem;
+      margin-bottom: var(--space-2);
+    }
+
+    /* Mobile pagination */
+    @media (max-width: 768px) {
+      .questionnaire-likert-h {
+        flex-direction: column;
+      }
+      .questionnaire-likert-h__option {
+        min-width: auto;
+      }
+      .questionnaire-container {
+        max-width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -848,7 +1260,7 @@
         </li>
       </ul>
       <div class="sidebar__footer">
-        <div>v0.4.0-alpha &middot; All 12 tasks</div>
+        <div>v0.5.0-alpha &middot; 12 tasks + 6 questionnaires</div>
         <div class="sidebar__data-actions">
           <button onclick="App.exportAllData()" title="Export all data as JSON">Export</button>
           <button onclick="App.showImportDialog()" title="Import data from JSON">Import</button>
@@ -910,12 +1322,40 @@
       <div class="view" id="view-assessments">
         <div class="main__header">
           <h1 class="main__title">Assessments</h1>
-          <p class="main__description">Configure and run cognitive assessment tasks. Tasks marked with a green badge are fully playable.</p>
+          <p class="main__description">Configure and run cognitive assessment tasks and clinical questionnaires.</p>
         </div>
-        <div class="card">
-          <h2 class="card__title">Available Tasks</h2>
-          <div id="task-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4);"></div>
+
+        <!-- Tab switcher -->
+        <div class="assessments-tabs" role="tablist">
+          <button class="assessments-tabs__btn assessments-tabs__btn--active" role="tab" aria-selected="true" data-tab="tasks" onclick="App.switchAssessmentTab('tasks')">Cognitive Tasks</button>
+          <button class="assessments-tabs__btn" role="tab" aria-selected="false" data-tab="questionnaires" onclick="App.switchAssessmentTab('questionnaires')">Questionnaires</button>
         </div>
+
+        <!-- Tasks tab -->
+        <div class="assessments-tab-panel assessments-tab-panel--active" id="tab-tasks" role="tabpanel">
+          <div class="card">
+            <h2 class="card__title">Available Tasks</h2>
+            <div id="task-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4);"></div>
+          </div>
+        </div>
+
+        <!-- Questionnaires tab -->
+        <div class="assessments-tab-panel" id="tab-questionnaires" role="tabpanel">
+          <div style="margin-bottom: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center;">
+            <span style="font-size: 0.85rem; color: var(--color-text-secondary);">Mode:</span>
+            <select class="input" id="questionnaire-mode-select" style="max-width: 160px;" onchange="App.renderQuestionnaireList()">
+              <option value="patient">Patient</option>
+              <option value="clinician">Clinician</option>
+            </select>
+            <select class="input" id="questionnaire-patient-select" style="max-width: 240px;">
+              <option value="">-- No Patient (Demo) --</option>
+            </select>
+          </div>
+          <div id="questionnaire-list" class="questionnaire-grid"></div>
+        </div>
+
+        <!-- Questionnaire execution area (replaces tab content during active questionnaire) -->
+        <div id="questionnaire-active-area" style="display: none;"></div>
       </div>
 
       <!-- Reports View -->
@@ -1044,7 +1484,7 @@
        13.  DataLayer (full implementation)
        14.  ReportEngine (stubs)
        15.  ProtocolManager (stubs)
-       16.  QuestionnaireEngine (stubs)
+       16.  QuestionnaireEngine (6 instruments: PHQ-9, GAD-7, PSS-10, PCL-5, ASRS, RPQ)
        17.  App Controller + Navigation + Task Launcher
        18.  Initialization
        ================================================================ */
@@ -9094,7 +9534,7 @@
       },
 
       // ================================================================
-      //  (e) QUESTIONNAIRE SCORE BARS — Stub renderer structure
+      //  (e) QUESTIONNAIRE SCORE BARS — Uses instrument definitions for labels
       // ================================================================
       renderQuestionnaireScoreBars(questionnaireResults, options) {
         options = options || {};
@@ -9106,17 +9546,44 @@
 
         const barHeight = 28;
         const labelWidth = 160;
-        const chartHeight = questionnaireResults.length * (barHeight + 8) + 40;
+        const barMaxWidth = width - labelWidth - 120;
+        const chartHeight = questionnaireResults.length * (barHeight + 12) + 40;
+
+        const severityColors = {
+          minimal: '#27AE60', low: '#27AE60', negative: '#27AE60',
+          mild: '#F39C12',
+          moderate: '#E67E22',
+          'moderately-severe': '#E74C3C',
+          high: '#E74C3C', severe: '#C0392B', positive: '#E74C3C'
+        };
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${chartHeight}" role="img" aria-label="Questionnaire score bars">`;
 
         questionnaireResults.forEach((qr, i) => {
-          const y = 20 + i * (barHeight + 8);
-          const label = qr.instrumentId || 'Questionnaire';
-          svg += `<text x="${labelWidth - 8}" y="${y + barHeight / 2 + 4}" text-anchor="end" font-size="10" fill="${this._colors.text}">${this._esc(label)}</text>`;
-          // Placeholder bar
-          svg += `<rect x="${labelWidth}" y="${y}" width="100" height="${barHeight}" rx="3" fill="${this._colors.average}" opacity="0.3" />`;
-          svg += `<text x="${labelWidth + 110}" y="${y + barHeight / 2 + 4}" font-size="9" fill="${this._colors.textLight}">Score: ${qr.totalScore || 'N/A'}</text>`;
+          const y = 20 + i * (barHeight + 12);
+          const inst = QuestionnaireEngine.getInstrument(qr.instrumentId);
+          const label = inst ? inst.abbreviation : (qr.instrumentId || 'Questionnaire');
+          const maxScore = inst ? inst.scoring.max : 100;
+          const score = qr.totalScore || 0;
+          const pct = Math.min(score / maxScore, 1);
+          const barWidth = Math.max(pct * barMaxWidth, 2);
+
+          // Determine bar color from severity
+          const sevClass = qr.severity ? qr.severity.cssClass : 'minimal';
+          const barColor = severityColors[sevClass] || this._colors.average;
+
+          // Label
+          svg += `<text x="${labelWidth - 8}" y="${y + barHeight / 2 + 4}" text-anchor="end" font-size="10" font-weight="600" fill="${this._colors.text}">${this._esc(label)}</text>`;
+
+          // Background bar (full range)
+          svg += `<rect x="${labelWidth}" y="${y}" width="${barMaxWidth}" height="${barHeight}" rx="3" fill="${this._colors.text}" opacity="0.06" />`;
+
+          // Score bar
+          svg += `<rect x="${labelWidth}" y="${y}" width="${barWidth}" height="${barHeight}" rx="3" fill="${barColor}" opacity="0.75" />`;
+
+          // Score text
+          const severityLabel = qr.severity ? qr.severity.label : '';
+          svg += `<text x="${labelWidth + barMaxWidth + 8}" y="${y + barHeight / 2 + 4}" font-size="9" fill="${this._colors.textLight}">${score}/${maxScore} ${this._esc(severityLabel)}</text>`;
         });
 
         svg += '</svg>';
@@ -9536,31 +10003,958 @@
 
 
     /* ================================================================
-       16. QUESTIONNAIRE ENGINE (Stubs)
+       16. QUESTIONNAIRE ENGINE (6 Instruments + Full Renderer/Scorer)
+           PHQ-9, GAD-7, PSS-10, PCL-5, ASRS v1.1, RPQ
        ================================================================ */
 
     const QuestionnaireEngine = {
-      instruments: {
-        // Placeholder instrument definitions — will be populated in Phase 2
-      },
 
-      renderQuestionnaire(instrumentId, containerId, mode) {
-        // Stub — mode: 'patient' | 'clinician'
-        const container = document.getElementById(containerId);
-        if (container) {
-          container.innerHTML = '<p>Questionnaire "' + instrumentId + '" rendering not yet implemented.</p>';
+      // ================================================================
+      //  INSTRUMENT DEFINITIONS
+      // ================================================================
+
+      instruments: {
+
+        // ---------------------------------------------------------------
+        //  1. PHQ-9 — Patient Health Questionnaire-9
+        // ---------------------------------------------------------------
+        phq9: {
+          id: 'phq9',
+          name: 'Patient Health Questionnaire-9',
+          abbreviation: 'PHQ-9',
+          category: 'Mental Health — Depression',
+          categoryClass: 'depression',
+          description: 'Screens for depression severity over the past 2 weeks. 9 items scored 0-3.',
+          timeframe: 'Over the last 2 weeks, how often have you been bothered by the following problems?',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Not at all' },
+            { value: 1, label: 'Several days' },
+            { value: 2, label: 'More than half the days' },
+            { value: 3, label: 'Nearly every day' }
+          ],
+          items: [
+            { id: 1, text: 'Little interest or pleasure in doing things' },
+            { id: 2, text: 'Feeling down, depressed, or hopeless' },
+            { id: 3, text: 'Trouble falling or staying asleep, or sleeping too much' },
+            { id: 4, text: 'Feeling tired or having little energy' },
+            { id: 5, text: 'Poor appetite or overeating' },
+            { id: 6, text: 'Feeling bad about yourself \u2014 or that you are a failure or have let yourself or your family down' },
+            { id: 7, text: 'Trouble concentrating on things, such as reading the newspaper or watching television' },
+            { id: 8, text: 'Moving or speaking so slowly that other people could have noticed? Or the opposite \u2014 being so fidgety or restless that you have been moving around a lot more than usual' },
+            { id: 9, text: 'Thoughts that you would be better off dead, or of hurting yourself in some way' }
+          ],
+          supplementalItems: [
+            {
+              id: 10,
+              text: 'If you checked off any problems, how difficult have these problems made it for you to do your work, take care of things at home, or get along with other people?',
+              responseOptions: [
+                { value: 0, label: 'Not difficult at all' },
+                { value: 1, label: 'Somewhat difficult' },
+                { value: 2, label: 'Very difficult' },
+                { value: 3, label: 'Extremely difficult' }
+              ]
+            }
+          ],
+          scoring: {
+            method: 'sum',
+            min: 0,
+            max: 27,
+            reverseItems: []
+          },
+          cutoffs: [
+            { min: 0,  max: 4,  label: 'Minimal',            cssClass: 'minimal' },
+            { min: 5,  max: 9,  label: 'Mild',               cssClass: 'mild' },
+            { min: 10, max: 14, label: 'Moderate',            cssClass: 'moderate' },
+            { min: 15, max: 19, label: 'Moderately Severe',   cssClass: 'moderately-severe' },
+            { min: 20, max: 27, label: 'Severe',              cssClass: 'severe' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  2. GAD-7 — Generalized Anxiety Disorder-7
+        // ---------------------------------------------------------------
+        gad7: {
+          id: 'gad7',
+          name: 'Generalized Anxiety Disorder-7',
+          abbreviation: 'GAD-7',
+          category: 'Mental Health — Anxiety',
+          categoryClass: 'anxiety',
+          description: 'Screens for generalized anxiety disorder severity over the past 2 weeks. 7 items scored 0-3.',
+          timeframe: 'Over the last 2 weeks, how often have you been bothered by the following problems?',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Not at all' },
+            { value: 1, label: 'Several days' },
+            { value: 2, label: 'More than half the days' },
+            { value: 3, label: 'Nearly every day' }
+          ],
+          items: [
+            { id: 1, text: 'Feeling nervous, anxious, or on edge' },
+            { id: 2, text: 'Not being able to stop or control worrying' },
+            { id: 3, text: 'Worrying too much about different things' },
+            { id: 4, text: 'Trouble relaxing' },
+            { id: 5, text: 'Being so restless that it is hard to sit still' },
+            { id: 6, text: 'Becoming easily annoyed or irritable' },
+            { id: 7, text: 'Feeling afraid, as if something awful might happen' }
+          ],
+          scoring: {
+            method: 'sum',
+            min: 0,
+            max: 21,
+            reverseItems: [],
+            screeningCutoff: 8
+          },
+          cutoffs: [
+            { min: 0,  max: 4,  label: 'Minimal',   cssClass: 'minimal' },
+            { min: 5,  max: 9,  label: 'Mild',       cssClass: 'mild' },
+            { min: 10, max: 14, label: 'Moderate',    cssClass: 'moderate' },
+            { min: 15, max: 21, label: 'Severe',      cssClass: 'severe' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  3. PSS — Perceived Stress Scale-10
+        // ---------------------------------------------------------------
+        pss10: {
+          id: 'pss10',
+          name: 'Perceived Stress Scale-10',
+          abbreviation: 'PSS-10',
+          category: 'Mental Health — Stress',
+          categoryClass: 'stress',
+          description: 'Measures perceived stress over the last month. 10 items with 4 reverse-scored. Range 0-40.',
+          timeframe: 'In the last month, how often have you...',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Never' },
+            { value: 1, label: 'Almost never' },
+            { value: 2, label: 'Sometimes' },
+            { value: 3, label: 'Fairly often' },
+            { value: 4, label: 'Very often' }
+          ],
+          items: [
+            { id: 1,  text: 'Been upset because of something that happened unexpectedly?' },
+            { id: 2,  text: 'Felt that you were unable to control the important things in your life?' },
+            { id: 3,  text: 'Felt nervous and stressed?' },
+            { id: 4,  text: 'Felt confident about your ability to handle your personal problems?', reverse: true },
+            { id: 5,  text: 'Felt that things were going your way?', reverse: true },
+            { id: 6,  text: 'Found that you could not cope with all the things that you had to do?' },
+            { id: 7,  text: 'Been able to control irritations in your life?', reverse: true },
+            { id: 8,  text: 'Felt that you were on top of things?', reverse: true },
+            { id: 9,  text: 'Been angered because of things that happened that were outside of your control?' },
+            { id: 10, text: 'Felt difficulties were piling up so high that you could not overcome them?' }
+          ],
+          scoring: {
+            method: 'sum',
+            min: 0,
+            max: 40,
+            reverseItems: [4, 5, 7, 8],
+            reverseMax: 4
+          },
+          cutoffs: [
+            { min: 0,  max: 13, label: 'Low',      cssClass: 'low' },
+            { min: 14, max: 26, label: 'Moderate',  cssClass: 'moderate' },
+            { min: 27, max: 40, label: 'High',      cssClass: 'high' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  4. PCL-5 — PTSD Checklist for DSM-5
+        // ---------------------------------------------------------------
+        pcl5: {
+          id: 'pcl5',
+          name: 'PTSD Checklist for DSM-5',
+          abbreviation: 'PCL-5',
+          category: 'Trauma — PTSD',
+          categoryClass: 'trauma',
+          description: 'Assesses PTSD symptom severity over the past month. 20 items across 4 DSM-5 symptom clusters.',
+          timeframe: 'In the past month, how much were you bothered by:',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Not at all' },
+            { value: 1, label: 'A little bit' },
+            { value: 2, label: 'Moderately' },
+            { value: 3, label: 'Quite a bit' },
+            { value: 4, label: 'Extremely' }
+          ],
+          items: [
+            { id: 1,  text: 'Repeated, disturbing, and unwanted memories of the stressful experience?', cluster: 'B' },
+            { id: 2,  text: 'Repeated, disturbing dreams of the stressful experience?', cluster: 'B' },
+            { id: 3,  text: 'Suddenly feeling or acting as if the stressful experience were actually happening again (as if you were actually back there reliving it)?', cluster: 'B' },
+            { id: 4,  text: 'Feeling very upset when something reminded you of the stressful experience?', cluster: 'B' },
+            { id: 5,  text: 'Having strong physical reactions when something reminded you of the stressful experience (for example, heart pounding, trouble breathing, sweating)?', cluster: 'B' },
+            { id: 6,  text: 'Avoiding memories, thoughts, or feelings related to the stressful experience?', cluster: 'C' },
+            { id: 7,  text: 'Avoiding external reminders of the stressful experience (for example, people, places, conversations, activities, objects, or situations)?', cluster: 'C' },
+            { id: 8,  text: 'Trouble remembering important parts of the stressful experience?', cluster: 'D' },
+            { id: 9,  text: 'Having strong negative beliefs about yourself, other people, or the world (for example, having thoughts such as: I am bad, there is something seriously wrong with me, no one can be trusted, the world is completely dangerous)?', cluster: 'D' },
+            { id: 10, text: 'Blaming yourself or someone else for the stressful experience or what happened after it?', cluster: 'D' },
+            { id: 11, text: 'Having strong negative feelings such as fear, horror, anger, guilt, or shame?', cluster: 'D' },
+            { id: 12, text: 'Loss of interest in activities that you used to enjoy?', cluster: 'D' },
+            { id: 13, text: 'Feeling distant or cut off from other people?', cluster: 'D' },
+            { id: 14, text: 'Trouble experiencing positive feelings (for example, being unable to feel happiness or have loving feelings for people close to you)?', cluster: 'D' },
+            { id: 15, text: 'Irritable behavior, angry outbursts, or acting aggressively?', cluster: 'E' },
+            { id: 16, text: 'Taking too many risks or doing things that could cause you harm?', cluster: 'E' },
+            { id: 17, text: 'Being \u201csuperalert\u201d or watchful or on guard?', cluster: 'E' },
+            { id: 18, text: 'Feeling jumpy or easily startled?', cluster: 'E' },
+            { id: 19, text: 'Having difficulty concentrating?', cluster: 'E' },
+            { id: 20, text: 'Trouble falling or staying asleep?', cluster: 'E' }
+          ],
+          scoring: {
+            method: 'sum',
+            min: 0,
+            max: 80,
+            reverseItems: [],
+            clusters: {
+              'B': { name: 'Re-experiencing', items: [1, 2, 3, 4, 5] },
+              'C': { name: 'Avoidance', items: [6, 7] },
+              'D': { name: 'Negative Cognitions/Mood', items: [8, 9, 10, 11, 12, 13, 14] },
+              'E': { name: 'Arousal/Reactivity', items: [15, 16, 17, 18, 19, 20] }
+            },
+            provisionalDiagnosisCutoff: 31,
+            symptomEndorsedThreshold: 2
+          },
+          cutoffs: [
+            { min: 0,  max: 30, label: 'Below Threshold',         cssClass: 'minimal' },
+            { min: 31, max: 80, label: 'Provisional PTSD Diagnosis', cssClass: 'severe' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  5. ASRS v1.1 Part A — Adult ADHD Self-Report Scale
+        // ---------------------------------------------------------------
+        asrs: {
+          id: 'asrs',
+          name: 'Adult ADHD Self-Report Scale v1.1 (Part A)',
+          abbreviation: 'ASRS',
+          category: 'ADHD',
+          categoryClass: 'adhd',
+          description: 'Screens for adult ADHD. 6 items with variable thresholds. 4+ items above threshold = positive screen.',
+          timeframe: 'How often do you...',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Never' },
+            { value: 1, label: 'Rarely' },
+            { value: 2, label: 'Sometimes' },
+            { value: 3, label: 'Often' },
+            { value: 4, label: 'Very Often' }
+          ],
+          items: [
+            { id: 1, text: 'Have trouble wrapping up the final details of a project, once the challenging parts have been done?', threshold: 2 },
+            { id: 2, text: 'Have difficulty getting things in order when you have to do a task that requires organization?', threshold: 2 },
+            { id: 3, text: 'Have problems remembering appointments or obligations?', threshold: 2 },
+            { id: 4, text: 'When you have a task that requires a lot of thought, how often do you avoid or delay getting started?', threshold: 3 },
+            { id: 5, text: 'How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?', threshold: 3 },
+            { id: 6, text: 'How often do you feel overly active and compelled to do things, like you were driven by a motor?', threshold: 3 }
+          ],
+          scoring: {
+            method: 'asrs_threshold',
+            min: 0,
+            max: 6,
+            reverseItems: [],
+            positiveScreenThreshold: 4
+          },
+          cutoffs: [
+            { min: 0, max: 3, label: 'Negative Screen',  cssClass: 'negative' },
+            { min: 4, max: 6, label: 'Positive Screen \u2014 Recommend Full Evaluation', cssClass: 'positive' }
+          ]
+        },
+
+        // ---------------------------------------------------------------
+        //  6. RPQ — Rivermead Post-Concussion Symptoms Questionnaire
+        // ---------------------------------------------------------------
+        rpq: {
+          id: 'rpq',
+          name: 'Rivermead Post-Concussion Symptoms Questionnaire',
+          abbreviation: 'RPQ',
+          category: 'Brain Injury',
+          categoryClass: 'brain-injury',
+          description: 'Assesses post-concussion symptom burden. 16 items; only items rated 2+ contribute to total. Range 0-64.',
+          timeframe: 'Compared with before the injury, do you now (i.e., over the last 24 hours) suffer from:',
+          renderer: 'likert',
+          responseOptions: [
+            { value: 0, label: 'Not experienced at all' },
+            { value: 1, label: 'No more of a problem' },
+            { value: 2, label: 'A mild problem' },
+            { value: 3, label: 'A moderate problem' },
+            { value: 4, label: 'A severe problem' }
+          ],
+          items: [
+            { id: 1,  text: 'Headaches', subscale: 'RPQ-3' },
+            { id: 2,  text: 'Feelings of dizziness', subscale: 'RPQ-3' },
+            { id: 3,  text: 'Nausea and/or vomiting', subscale: 'RPQ-3' },
+            { id: 4,  text: 'Noise sensitivity, easily upset by loud noise', subscale: 'RPQ-13' },
+            { id: 5,  text: 'Sleep disturbance', subscale: 'RPQ-13' },
+            { id: 6,  text: 'Fatigue, tiring more easily', subscale: 'RPQ-13' },
+            { id: 7,  text: 'Being irritable, easily angered', subscale: 'RPQ-13' },
+            { id: 8,  text: 'Feeling depressed or tearful', subscale: 'RPQ-13' },
+            { id: 9,  text: 'Feeling frustrated or impatient', subscale: 'RPQ-13' },
+            { id: 10, text: 'Forgetfulness, poor memory', subscale: 'RPQ-13' },
+            { id: 11, text: 'Poor concentration', subscale: 'RPQ-13' },
+            { id: 12, text: 'Taking longer to think', subscale: 'RPQ-13' },
+            { id: 13, text: 'Blurred vision', subscale: 'RPQ-13' },
+            { id: 14, text: 'Light sensitivity, easily upset by bright light', subscale: 'RPQ-13' },
+            { id: 15, text: 'Double vision', subscale: 'RPQ-13' },
+            { id: 16, text: 'Restlessness', subscale: 'RPQ-13' }
+          ],
+          scoring: {
+            method: 'rpq',
+            min: 0,
+            max: 64,
+            reverseItems: [],
+            subscales: {
+              'RPQ-3':  { name: 'RPQ-3 (Early Symptoms)', items: [1, 2, 3] },
+              'RPQ-13': { name: 'RPQ-13 (Late Symptoms)', items: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] }
+            }
+          },
+          cutoffs: [
+            { min: 0,  max: 15, label: 'Low Symptom Burden',      cssClass: 'low' },
+            { min: 16, max: 32, label: 'Moderate Symptom Burden',  cssClass: 'moderate' },
+            { min: 33, max: 64, label: 'High Symptom Burden',      cssClass: 'high' }
+          ]
         }
       },
 
-      scoreQuestionnaire(instrumentId, responses) {
-        // Stub
-        return { totalScore: 0, subscales: {}, severity: null };
+      // ================================================================
+      //  INTERNAL STATE
+      // ================================================================
+
+      _activeInstrumentId: null,
+      _activeMode: 'patient',
+      _activeResponses: {},        // { itemId: selectedValue }
+      _activeSupplemental: {},     // supplemental item responses
+      _activePatientId: null,
+      _activeSessionId: null,
+      _activePage: 0,
+      _itemsPerPage: 20,          // all at once on desktop; recalculated on mobile
+
+      // ================================================================
+      //  PUBLIC API
+      // ================================================================
+
+      /**
+       * Get an instrument definition by ID.
+       */
+      getInstrument(instrumentId) {
+        return this.instruments[instrumentId] || null;
       },
 
+      /**
+       * List all available instrument IDs.
+       */
+      listInstruments() {
+        return Object.keys(this.instruments);
+      },
+
+      /**
+       * Render a questionnaire into a DOM container.
+       * @param {string} instrumentId
+       * @param {string} containerId - DOM element ID to render into
+       * @param {string} mode - 'patient' | 'clinician'
+       * @param {object} options - { patientId, sessionId }
+       */
+      renderQuestionnaire(instrumentId, containerId, mode, options) {
+        const instrument = this.instruments[instrumentId];
+        if (!instrument) {
+          const container = document.getElementById(containerId);
+          if (container) container.innerHTML = '<p>Unknown instrument: ' + instrumentId + '</p>';
+          return;
+        }
+
+        options = options || {};
+        this._activeInstrumentId = instrumentId;
+        this._activeMode = mode || 'patient';
+        this._activeResponses = {};
+        this._activeSupplemental = {};
+        this._activePatientId = options.patientId || null;
+        this._activeSessionId = options.sessionId || null;
+        this._activePage = 0;
+
+        // Calculate pagination
+        const isMobile = window.innerWidth < 768;
+        this._itemsPerPage = isMobile ? 3 : instrument.items.length;
+
+        this._renderPage(containerId);
+      },
+
+      /**
+       * Score a questionnaire given an instrument ID and response map.
+       * @param {string} instrumentId
+       * @param {object} responses - { itemId: selectedValue }
+       * @returns {{ totalScore, subscales, severity, details }}
+       */
+      scoreQuestionnaire(instrumentId, responses) {
+        const instrument = this.instruments[instrumentId];
+        if (!instrument) return { totalScore: 0, subscales: {}, severity: null };
+
+        const scoring = instrument.scoring;
+
+        if (scoring.method === 'asrs_threshold') {
+          return this._scoreASRS(instrument, responses);
+        }
+
+        if (scoring.method === 'rpq') {
+          return this._scoreRPQ(instrument, responses);
+        }
+
+        // Standard sum scoring (PHQ-9, GAD-7, PSS-10, PCL-5)
+        return this._scoreSum(instrument, responses);
+      },
+
+      /**
+       * Get the last completed result. Returns null if none.
+       */
       getResults() {
-        // Stub
-        return null;
-      }
+        if (!this._lastResult) return null;
+        return this._lastResult;
+      },
+
+      // ================================================================
+      //  SCORING IMPLEMENTATIONS
+      // ================================================================
+
+      _scoreSum(instrument, responses) {
+        const scoring = instrument.scoring;
+        const reverseItems = scoring.reverseItems || [];
+        const reverseMax = scoring.reverseMax || (instrument.responseOptions.length - 1);
+
+        let total = 0;
+        const itemScores = {};
+
+        for (const item of instrument.items) {
+          let raw = responses[item.id];
+          if (raw === undefined || raw === null) raw = 0;
+          raw = Number(raw);
+
+          let scored = raw;
+          if (reverseItems.includes(item.id) || item.reverse) {
+            scored = reverseMax - raw;
+          }
+
+          itemScores[item.id] = scored;
+          total += scored;
+        }
+
+        // Determine severity from cutoffs
+        const severity = this._classifyScore(instrument, total);
+
+        // Compute cluster/subscale scores (PCL-5)
+        const subscales = {};
+        if (scoring.clusters) {
+          for (const [key, cluster] of Object.entries(scoring.clusters)) {
+            let clusterTotal = 0;
+            let endorsedCount = 0;
+            for (const itemId of cluster.items) {
+              const s = itemScores[itemId] || 0;
+              clusterTotal += s;
+              if (s >= (scoring.symptomEndorsedThreshold || 2)) endorsedCount++;
+            }
+            subscales['Cluster ' + key + ' (' + cluster.name + ')'] = {
+              score: clusterTotal,
+              endorsedItems: endorsedCount,
+              totalItems: cluster.items.length
+            };
+          }
+        }
+
+        // Additional info
+        const details = {};
+        if (scoring.screeningCutoff) {
+          details.screenPositive = total >= scoring.screeningCutoff;
+        }
+        if (scoring.provisionalDiagnosisCutoff) {
+          details.provisionalDiagnosis = total >= scoring.provisionalDiagnosisCutoff;
+        }
+
+        return {
+          totalScore: total,
+          maxScore: scoring.max,
+          subscales: subscales,
+          severity: severity,
+          itemScores: itemScores,
+          details: details
+        };
+      },
+
+      _scoreASRS(instrument, responses) {
+        let aboveThreshold = 0;
+        const itemDetails = {};
+
+        for (const item of instrument.items) {
+          const raw = Number(responses[item.id] || 0);
+          const threshold = item.threshold;
+          const isAbove = raw >= threshold;
+          if (isAbove) aboveThreshold++;
+          itemDetails[item.id] = {
+            response: raw,
+            threshold: threshold,
+            aboveThreshold: isAbove
+          };
+        }
+
+        const isPositive = aboveThreshold >= instrument.scoring.positiveScreenThreshold;
+        const severity = this._classifyScore(instrument, aboveThreshold);
+
+        return {
+          totalScore: aboveThreshold,
+          maxScore: instrument.scoring.max,
+          subscales: {},
+          severity: severity,
+          itemScores: itemDetails,
+          details: {
+            itemsAboveThreshold: aboveThreshold,
+            screenPositive: isPositive
+          }
+        };
+      },
+
+      _scoreRPQ(instrument, responses) {
+        let total = 0;
+        const itemScores = {};
+        const subscaleScores = {};
+
+        // Initialize subscales
+        for (const [key, sub] of Object.entries(instrument.scoring.subscales)) {
+          subscaleScores[sub.name] = { score: 0, items: sub.items };
+        }
+
+        for (const item of instrument.items) {
+          const raw = Number(responses[item.id] || 0);
+          // Items rated 0 or 1 contribute 0; items rated 2+ contribute face value
+          const scored = raw >= 2 ? raw : 0;
+          itemScores[item.id] = scored;
+          total += scored;
+
+          // Add to subscale
+          for (const [key, sub] of Object.entries(instrument.scoring.subscales)) {
+            if (sub.items.includes(item.id)) {
+              subscaleScores[sub.name].score += scored;
+            }
+          }
+        }
+
+        const severity = this._classifyScore(instrument, total);
+
+        // Flatten subscale output
+        const subscales = {};
+        for (const [name, data] of Object.entries(subscaleScores)) {
+          subscales[name] = { score: data.score };
+        }
+
+        return {
+          totalScore: total,
+          maxScore: instrument.scoring.max,
+          subscales: subscales,
+          severity: severity,
+          itemScores: itemScores,
+          details: {}
+        };
+      },
+
+      _classifyScore(instrument, score) {
+        for (const cutoff of instrument.cutoffs) {
+          if (score >= cutoff.min && score <= cutoff.max) {
+            return { label: cutoff.label, cssClass: cutoff.cssClass };
+          }
+        }
+        return { label: 'Unknown', cssClass: 'minimal' };
+      },
+
+      // ================================================================
+      //  RENDERING
+      // ================================================================
+
+      _renderPage(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const instrument = this.instruments[this._activeInstrumentId];
+        if (!instrument) return;
+
+        const isMobile = window.innerWidth < 768;
+        this._itemsPerPage = isMobile ? 3 : instrument.items.length;
+
+        const totalPages = Math.ceil(instrument.items.length / this._itemsPerPage);
+        const startIdx = this._activePage * this._itemsPerPage;
+        const endIdx = Math.min(startIdx + this._itemsPerPage, instrument.items.length);
+        const pageItems = instrument.items.slice(startIdx, endIdx);
+
+        const isLastPage = endIdx >= instrument.items.length;
+        const isFirstPage = this._activePage === 0;
+        const allItemsOnPage = this._itemsPerPage >= instrument.items.length;
+
+        const modeClass = this._activeMode === 'clinician' ? 'questionnaire-container--clinician' : 'questionnaire-container--patient';
+
+        let html = '<div class="questionnaire-container ' + modeClass + '">';
+
+        // Header
+        html += '<div class="questionnaire-header">';
+        html += '<div class="questionnaire-header__title">' + this._esc(instrument.name) + '</div>';
+        html += '<div class="questionnaire-header__instruction">' + this._esc(instrument.timeframe) + '</div>';
+        html += '</div>';
+
+        // Progress bar
+        const answeredCount = Object.keys(this._activeResponses).length;
+        const totalItems = instrument.items.length;
+        const pct = Math.round((answeredCount / totalItems) * 100);
+        html += '<div class="questionnaire-progress">';
+        html += '<div class="questionnaire-progress__bar"><div class="questionnaire-progress__fill" style="width:' + pct + '%"></div></div>';
+        html += '<div class="questionnaire-progress__text">' + answeredCount + ' / ' + totalItems + '</div>';
+        html += '</div>';
+
+        // Clinician running total
+        if (this._activeMode === 'clinician') {
+          const runningResult = this.scoreQuestionnaire(this._activeInstrumentId, this._activeResponses);
+          html += '<div class="questionnaire-running-total">';
+          html += '<span>Running Total: ' + runningResult.totalScore + ' / ' + (instrument.scoring.max || '?') + '</span>';
+          if (runningResult.severity) {
+            html += '<span class="questionnaire-severity questionnaire-severity--' + runningResult.severity.cssClass + '">' + runningResult.severity.label + '</span>';
+          }
+          html += '</div>';
+        }
+
+        // Items
+        for (const item of pageItems) {
+          html += this._renderItem(instrument, item);
+        }
+
+        // Supplemental items on last page
+        if (isLastPage && instrument.supplementalItems) {
+          html += '<div style="margin-top: var(--space-6); padding-top: var(--space-4); border-top: 2px solid var(--color-border);">';
+          html += '<div style="font-size: 0.8rem; color: var(--color-text-secondary); margin-bottom: var(--space-2); font-weight: 600;">Additional Question (Optional)</div>';
+          for (const supItem of instrument.supplementalItems) {
+            html += this._renderSupplementalItem(instrument, supItem);
+          }
+          html += '</div>';
+        }
+
+        // Navigation
+        html += '<div class="questionnaire-nav">';
+
+        if (!allItemsOnPage) {
+          html += '<button class="questionnaire-nav__btn" onclick="QuestionnaireEngine._prevPage(\'' + containerId + '\')" ' + (isFirstPage ? 'disabled' : '') + '>Previous</button>';
+
+          // Page indicator
+          html += '<span style="font-size:0.8rem; color:var(--color-text-secondary);">Page ' + (this._activePage + 1) + ' of ' + totalPages + '</span>';
+        } else {
+          html += '<span></span>';
+          html += '<span></span>';
+        }
+
+        if (isLastPage) {
+          const allAnswered = answeredCount === totalItems;
+          html += '<button class="questionnaire-nav__btn questionnaire-nav__btn--primary" onclick="QuestionnaireEngine._submitQuestionnaire(\'' + containerId + '\')" ' + (allAnswered ? '' : 'disabled') + '>Submit</button>';
+        } else {
+          html += '<button class="questionnaire-nav__btn questionnaire-nav__btn--primary" onclick="QuestionnaireEngine._nextPage(\'' + containerId + '\')">Next</button>';
+        }
+
+        html += '</div>';
+
+        // Cancel button
+        html += '<div style="text-align:center; margin-top: var(--space-4);">';
+        html += '<button class="questionnaire-nav__btn" onclick="QuestionnaireEngine._cancel(\'' + containerId + '\')" style="font-size:0.8rem; color:var(--color-text-secondary);">Cancel</button>';
+        html += '</div>';
+
+        html += '</div>'; // end container
+
+        container.innerHTML = html;
+      },
+
+      _renderItem(instrument, item) {
+        const selected = this._activeResponses[item.id];
+        const options = instrument.responseOptions;
+        const useHorizontal = options.length <= 4;
+
+        let html = '<div class="questionnaire-item">';
+        html += '<div class="questionnaire-item__number">Q' + item.id + (item.reverse ? ' (R)' : '') + '</div>';
+        html += '<div class="questionnaire-item__text">' + this._esc(item.text) + '</div>';
+
+        if (useHorizontal) {
+          html += '<div class="questionnaire-likert-h">';
+          for (const opt of options) {
+            const isSelected = selected === opt.value;
+            html += '<div class="questionnaire-likert-h__option">';
+            html += '<button class="questionnaire-likert-h__btn' + (isSelected ? ' questionnaire-likert-h__btn--selected' : '') + '" ';
+            html += 'onclick="QuestionnaireEngine._selectResponse(' + item.id + ', ' + opt.value + ')" ';
+            html += 'aria-pressed="' + isSelected + '">';
+            html += this._esc(opt.label);
+            html += '</button>';
+            html += '</div>';
+          }
+          html += '</div>';
+        } else {
+          html += '<div class="questionnaire-likert-v">';
+          for (const opt of options) {
+            const isSelected = selected === opt.value;
+            html += '<div class="questionnaire-likert-v__option' + (isSelected ? ' questionnaire-likert-v__option--selected' : '') + '" ';
+            html += 'onclick="QuestionnaireEngine._selectResponse(' + item.id + ', ' + opt.value + ')" ';
+            html += 'role="radio" aria-checked="' + isSelected + '">';
+            html += '<div class="questionnaire-likert-v__radio"><div class="questionnaire-likert-v__radio-dot"></div></div>';
+            html += '<div class="questionnaire-likert-v__label">' + this._esc(opt.label) + '</div>';
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+
+        html += '</div>';
+        return html;
+      },
+
+      _renderSupplementalItem(instrument, supItem) {
+        const selected = this._activeSupplemental[supItem.id];
+        const options = supItem.responseOptions || instrument.responseOptions;
+        const useHorizontal = options.length <= 4;
+
+        let html = '<div class="questionnaire-item">';
+        html += '<div class="questionnaire-item__text">' + this._esc(supItem.text) + '</div>';
+
+        if (useHorizontal) {
+          html += '<div class="questionnaire-likert-h">';
+          for (const opt of options) {
+            const isSelected = selected === opt.value;
+            html += '<div class="questionnaire-likert-h__option">';
+            html += '<button class="questionnaire-likert-h__btn' + (isSelected ? ' questionnaire-likert-h__btn--selected' : '') + '" ';
+            html += 'onclick="QuestionnaireEngine._selectSupplemental(' + supItem.id + ', ' + opt.value + ')">';
+            html += this._esc(opt.label);
+            html += '</button>';
+            html += '</div>';
+          }
+          html += '</div>';
+        } else {
+          html += '<div class="questionnaire-likert-v">';
+          for (const opt of options) {
+            const isSelected = selected === opt.value;
+            html += '<div class="questionnaire-likert-v__option' + (isSelected ? ' questionnaire-likert-v__option--selected' : '') + '" ';
+            html += 'onclick="QuestionnaireEngine._selectSupplemental(' + supItem.id + ', ' + opt.value + ')" ';
+            html += 'role="radio" aria-checked="' + isSelected + '">';
+            html += '<div class="questionnaire-likert-v__radio"><div class="questionnaire-likert-v__radio-dot"></div></div>';
+            html += '<div class="questionnaire-likert-v__label">' + this._esc(opt.label) + '</div>';
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+
+        html += '</div>';
+        return html;
+      },
+
+      // ================================================================
+      //  INTERACTION HANDLERS
+      // ================================================================
+
+      _selectResponse(itemId, value) {
+        this._activeResponses[itemId] = value;
+
+        // Re-render current page to update UI
+        const containerId = this._getActiveContainerId();
+        if (containerId) this._renderPage(containerId);
+      },
+
+      _selectSupplemental(itemId, value) {
+        this._activeSupplemental[itemId] = value;
+
+        const containerId = this._getActiveContainerId();
+        if (containerId) this._renderPage(containerId);
+      },
+
+      _nextPage(containerId) {
+        const instrument = this.instruments[this._activeInstrumentId];
+        const totalPages = Math.ceil(instrument.items.length / this._itemsPerPage);
+        if (this._activePage < totalPages - 1) {
+          this._activePage++;
+          this._renderPage(containerId);
+          // Scroll to top of container
+          document.getElementById(containerId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+
+      _prevPage(containerId) {
+        if (this._activePage > 0) {
+          this._activePage--;
+          this._renderPage(containerId);
+          document.getElementById(containerId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+
+      _getActiveContainerId() {
+        // The active container is always 'questionnaire-active-area'
+        return 'questionnaire-active-area';
+      },
+
+      _submitQuestionnaire(containerId) {
+        const instrument = this.instruments[this._activeInstrumentId];
+        if (!instrument) return;
+
+        // Check all items answered
+        const totalItems = instrument.items.length;
+        const answeredCount = Object.keys(this._activeResponses).length;
+        if (answeredCount < totalItems) {
+          App.showNotification('Please answer all items before submitting.', 'warning');
+          return;
+        }
+
+        // Score
+        const result = this.scoreQuestionnaire(this._activeInstrumentId, this._activeResponses);
+
+        // Add supplemental responses
+        result.supplementalResponses = Object.keys(this._activeSupplemental).length > 0 ? this._activeSupplemental : null;
+        result.responses = Object.entries(this._activeResponses).map(([id, val]) => ({ itemId: Number(id), value: val }));
+
+        // Store in DataLayer if we have a session
+        if (this._activeSessionId) {
+          DataLayer.addQuestionnaireResult(this._activeSessionId, this._activeInstrumentId, result);
+        }
+
+        // Store last result
+        this._lastResult = result;
+
+        // Render completion screen
+        this._renderCompletion(containerId, instrument, result);
+      },
+
+      _cancel(containerId) {
+        this._activeInstrumentId = null;
+        this._activeResponses = {};
+        this._activeSupplemental = {};
+
+        // Restore the assessments tabs view
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.style.display = 'none';
+          container.innerHTML = '';
+        }
+
+        // Show the tabs and questionnaire tab content again
+        const tabs = document.querySelector('.assessments-tabs');
+        const panel = document.getElementById('tab-questionnaires');
+        if (tabs) tabs.style.display = '';
+        if (panel) panel.style.display = '';
+
+        App.showNotification('Questionnaire cancelled.', 'info');
+      },
+
+      _renderCompletion(containerId, instrument, result) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        let html = '<div class="questionnaire-container">';
+        html += '<div class="questionnaire-complete">';
+        html += '<div class="questionnaire-complete__icon">&#10003;</div>';
+        html += '<div class="questionnaire-complete__title">' + this._esc(instrument.name) + '</div>';
+
+        if (this._activeMode === 'patient') {
+          // Patient mode — neutral message, no scores
+          html += '<div class="questionnaire-complete__subtitle">Thank you for completing this questionnaire. Your responses have been recorded.</div>';
+        } else {
+          // Clinician mode — show scores
+          html += '<div class="questionnaire-complete__subtitle">Assessment complete. Results below.</div>';
+
+          // Score summary
+          html += '<table class="questionnaire-results-table">';
+          html += '<tr><th>Measure</th><th>Score</th><th>Classification</th></tr>';
+
+          if (instrument.scoring.method === 'asrs_threshold') {
+            html += '<tr><td>Items Above Threshold</td><td>' + result.totalScore + ' / ' + result.maxScore + '</td>';
+          } else {
+            html += '<tr><td>Total Score</td><td>' + result.totalScore + ' / ' + result.maxScore + '</td>';
+          }
+          if (result.severity) {
+            html += '<td><span class="questionnaire-severity questionnaire-severity--' + result.severity.cssClass + '">' + this._esc(result.severity.label) + '</span></td>';
+          } else {
+            html += '<td>-</td>';
+          }
+          html += '</tr>';
+
+          // Subscales
+          for (const [name, data] of Object.entries(result.subscales || {})) {
+            html += '<tr>';
+            html += '<td style="padding-left:var(--space-6);">' + this._esc(name) + '</td>';
+            if (typeof data === 'object' && data.score !== undefined) {
+              html += '<td>' + data.score;
+              if (data.endorsedItems !== undefined) {
+                html += ' (' + data.endorsedItems + '/' + data.totalItems + ' endorsed)';
+              }
+              html += '</td>';
+            } else {
+              html += '<td>' + data + '</td>';
+            }
+            html += '<td></td>';
+            html += '</tr>';
+          }
+
+          html += '</table>';
+
+          // Additional details
+          if (result.details) {
+            if (result.details.screenPositive !== undefined) {
+              html += '<p style="margin-top:var(--space-3); font-size:0.85rem;">';
+              html += '<strong>Screening Result:</strong> ';
+              html += result.details.screenPositive ? '<span style="color:#c0392b;">Positive</span>' : '<span style="color:#1e8449;">Negative</span>';
+              html += '</p>';
+            }
+            if (result.details.provisionalDiagnosis !== undefined) {
+              html += '<p style="font-size:0.85rem;">';
+              html += '<strong>Provisional PTSD Diagnosis:</strong> ';
+              html += result.details.provisionalDiagnosis ? '<span style="color:#c0392b;">Meets threshold (\u226531)</span>' : '<span style="color:#1e8449;">Below threshold</span>';
+              html += '</p>';
+            }
+          }
+
+          // Supplemental response
+          if (result.supplementalResponses && instrument.supplementalItems) {
+            html += '<div style="margin-top:var(--space-4); padding-top:var(--space-3); border-top:1px solid var(--color-border);">';
+            html += '<div style="font-size:0.8rem; font-weight:600; color:var(--color-text-secondary); margin-bottom:var(--space-1);">Supplemental</div>';
+            for (const supItem of instrument.supplementalItems) {
+              const supVal = result.supplementalResponses[supItem.id];
+              if (supVal !== undefined) {
+                const supOpt = (supItem.responseOptions || instrument.responseOptions).find(o => o.value === supVal);
+                html += '<p style="font-size:0.85rem;">Item ' + supItem.id + ': ' + (supOpt ? supOpt.label : supVal) + '</p>';
+              }
+            }
+            html += '</div>';
+          }
+        }
+
+        // Action buttons
+        html += '<div style="margin-top:var(--space-6); display:flex; gap:var(--space-3); justify-content:center; flex-wrap:wrap;">';
+        html += '<button class="questionnaire-nav__btn" onclick="QuestionnaireEngine._returnToList()">Back to Questionnaires</button>';
+        html += '</div>';
+
+        html += '</div></div>'; // complete + container
+
+        container.innerHTML = html;
+      },
+
+      _returnToList() {
+        this._activeInstrumentId = null;
+        this._activeResponses = {};
+        this._activeSupplemental = {};
+
+        const container = document.getElementById('questionnaire-active-area');
+        if (container) {
+          container.style.display = 'none';
+          container.innerHTML = '';
+        }
+
+        // Show tabs and questionnaire panel
+        const tabs = document.querySelector('.assessments-tabs');
+        const panel = document.getElementById('tab-questionnaires');
+        if (tabs) tabs.style.display = '';
+        if (panel) panel.style.display = '';
+      },
+
+      // ================================================================
+      //  HELPERS
+      // ================================================================
+
+      _esc(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+      },
+
+      _lastResult: null
+
     };
 
 
@@ -9619,6 +11013,10 @@
           this.renderDashboardAnalytics();
         }
         if (view === 'patients') this.renderPatientList();
+        if (view === 'assessments') {
+          this._populateQuestionnairePatientSelector();
+          this.renderQuestionnaireList();
+        }
         if (view === 'reports') this._populatePatientSelectors();
       },
 
@@ -10073,6 +11471,142 @@
           TaskScoringIntegration.launchTask(taskId, patients[0].id);
           this.showNotification('Starting ' + (NormativeData.displayNames[taskId] || taskId) + ' for ' + patients[0].name + '...', 'info');
         }
+      },
+
+      // --- Assessment Tab Switching ---
+
+      switchAssessmentTab(tab) {
+        // Update tab buttons
+        document.querySelectorAll('.assessments-tabs__btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tab;
+          btn.classList.toggle('assessments-tabs__btn--active', isActive);
+          btn.setAttribute('aria-selected', isActive);
+        });
+
+        // Update tab panels
+        document.querySelectorAll('.assessments-tab-panel').forEach(panel => {
+          panel.classList.toggle('assessments-tab-panel--active', panel.id === 'tab-' + tab);
+        });
+
+        // Render questionnaire list when switching to that tab
+        if (tab === 'questionnaires') {
+          this._populateQuestionnairePatientSelector();
+          this.renderQuestionnaireList();
+        }
+      },
+
+      // --- Questionnaire List ---
+
+      _populateQuestionnairePatientSelector() {
+        const sel = document.getElementById('questionnaire-patient-select');
+        if (!sel) return;
+
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">-- No Patient (Demo) --</option>';
+
+        const patients = DataLayer.listPatients();
+        for (const p of patients) {
+          const age = DataLayer.getPatientAge(p.id);
+          const ageStr = age !== null ? ' (' + age + 'y)' : '';
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.name + ageStr;
+          sel.appendChild(opt);
+        }
+
+        if (currentVal && patients.some(p => p.id === currentVal)) {
+          sel.value = currentVal;
+        }
+      },
+
+      renderQuestionnaireList() {
+        const container = document.getElementById('questionnaire-list');
+        if (!container) return;
+
+        const instrumentIds = QuestionnaireEngine.listInstruments();
+        const categoryColors = {
+          depression:     '#8E44AD',
+          anxiety:        '#E67E22',
+          stress:         '#D35400',
+          trauma:         '#C0392B',
+          adhd:           '#2980B9',
+          'brain-injury': '#16A085'
+        };
+
+        container.innerHTML = instrumentIds.map(id => {
+          const inst = QuestionnaireEngine.getInstrument(id);
+          if (!inst) return '';
+
+          const catColor = categoryColors[inst.categoryClass] || '#95A5A6';
+          const itemCount = inst.items.length;
+          const maxScore = inst.scoring.max;
+
+          return '<div class="questionnaire-card questionnaire-card--' + inst.categoryClass + '">' +
+            '<div>' +
+              '<div class="questionnaire-card__name">' +
+                this._escapeHtml(inst.abbreviation) +
+                '<span class="questionnaire-card__abbrev">' + this._escapeHtml(inst.name) + '</span>' +
+              '</div>' +
+              '<div class="questionnaire-card__category">' + this._escapeHtml(inst.category) + '</div>' +
+              '<div class="questionnaire-card__desc">' + this._escapeHtml(inst.description) + '</div>' +
+              '<div class="questionnaire-card__meta">' + itemCount + ' items &middot; Max score: ' + maxScore + '</div>' +
+            '</div>' +
+            '<div class="questionnaire-card__actions">' +
+              '<button class="btn btn--primary" style="font-size:0.85rem; min-height:38px; padding:var(--space-1) var(--space-4);" ' +
+                'onclick="App.startQuestionnaire(\'' + id + '\')">Start</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      },
+
+      startQuestionnaire(instrumentId) {
+        const modeSelect = document.getElementById('questionnaire-mode-select');
+        const patientSelect = document.getElementById('questionnaire-patient-select');
+        const mode = modeSelect ? modeSelect.value : 'patient';
+        let patientId = patientSelect ? patientSelect.value : '';
+
+        // Create a session if patient is selected, or create a demo patient
+        let sessionId = null;
+        if (patientId) {
+          sessionId = DataLayer.createSession(patientId, 'questionnaire');
+        } else {
+          // Check for existing demo patient or create one
+          const patients = DataLayer.listPatients();
+          let demoPatient = patients.find(p => p.name === 'Demo Participant');
+          if (!demoPatient) {
+            patientId = DataLayer.createPatient({
+              name: 'Demo Participant',
+              dob: '1990-01-15',
+              sex: 'male',
+              notes: 'Auto-created demo participant'
+            });
+            this._populatePatientSelectors();
+            this._populateQuestionnairePatientSelector();
+          } else {
+            patientId = demoPatient.id;
+          }
+          sessionId = DataLayer.createSession(patientId, 'questionnaire');
+        }
+
+        // Hide tabs and tab content, show active area
+        const tabs = document.querySelector('.assessments-tabs');
+        const taskPanel = document.getElementById('tab-tasks');
+        const qPanel = document.getElementById('tab-questionnaires');
+        const activeArea = document.getElementById('questionnaire-active-area');
+
+        if (tabs) tabs.style.display = 'none';
+        if (taskPanel) taskPanel.classList.remove('assessments-tab-panel--active');
+        if (qPanel) qPanel.style.display = 'none';
+        if (activeArea) activeArea.style.display = 'block';
+
+        const instrument = QuestionnaireEngine.getInstrument(instrumentId);
+        const displayName = instrument ? instrument.abbreviation : instrumentId;
+        this.showNotification('Starting ' + displayName + '...', 'info');
+
+        QuestionnaireEngine.renderQuestionnaire(instrumentId, 'questionnaire-active-area', mode, {
+          patientId: patientId,
+          sessionId: sessionId
+        });
       },
 
       _escapeHtml(str) {
