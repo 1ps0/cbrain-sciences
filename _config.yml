@@ -1,0 +1,14 @@
+# GitHub Pages configuration
+include:
+  - _headers
+
+# No Jekyll processing needed — serving static HTML
+exclude:
+  - docs/
+  - cognitive-assessment-design-doc.docx
+  - AGENTS.md
+  - BLOCKERS.md
+  - PERSONAS.md
+  - BUILD-PLAN.md
+  - V2-PLAN.md
+  - tmp/

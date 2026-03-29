@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude Code
+.claude/
+
+# Temporary
+tmp/
+*.tmp
+
+# Node (if build tools added later)
+node_modules/
+dist/
+
+# Research / local notes
+.research/
